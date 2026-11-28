@@ -1,5 +1,5 @@
 # -- Proje bilgileri -----------------------------------------------------
-project = 'Rust Programlama Dİli'
+project = 'Python Programlama Dİli'
 copyright = '2026, C ve Sistem Programcıları Derneği'
 author = 'Kaan ASLAN'
 release = '1.0.0'
@@ -69,8 +69,8 @@ latex_additional_files = ['_static/fontawesome7.sty']
 html_meta = {
     "description": "Rust Programlama Dili",
     "keywords": (
-        "Rust, Rust Programlama Dili, Rust'a Giriş, "
-        "C ve Sistem Programcıları Derneği,  Sistem Programlama"
+        "Python, Python Programlama Dili, Python Programlama, "
+        "C ve Sistem Programcıları Derneği,  Yapay Zeka"
     ),
 }
 
