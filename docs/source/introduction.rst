@@ -3208,3 +3208,7242 @@ Burada aslında ``1 > 0`` gibi bir karşılaştırma yapılmıştır. Dolayısı
    result = True > False
    print(result)       # True
 
+Karşılaştırma, Mantıksal ve Atama Operatörleri
+==============================================
+
+Karşılaştırma Operatörlerinin Kombine Edilmesi
+----------------------------------------------
+
+Python'da karşılaştırma operatörleri kombine edildiğinde *and* etkisi oluşmaktadır. Örneğin ``a < b < c`` ifadesi
+geçerlidir ve bu ifade ``a < b and b < c`` anlamına gelmektedir. Ya da örneğin ``a == b != c`` ifadesi geçerlidir.
+Bu ifade ``a == b and b != c`` anlamına gelmektedir. Örneğin:
+
+.. code-block:: python
+
+    a == b == c
+
+işlemi ``a == b and b == c`` anlamına gelmektedir. Yani burada bu üç değerin birbirine eşit olup olmadığı
+sorgulanmıştır.
+
+Tabii ikiden fazla karşılaştırma operatörü de bu biçimde kombine edilebilir. Örneğin ``a > b < c > d`` işleminin
+eşdeğeri ``a > b and b < c and c > d`` biçimindedir.
+
+.. code-block:: python
+
+    val = int(input('Bir değer giriniz:'))
+
+    result = 10 < val < 20      # eşdeğeri: 10 < val and val < 20
+    print(result)
+
+Karşılaştırma Operatörlerinin Önceliği
+--------------------------------------
+
+Karşılaştırma operatörleri öncelik tablosunda aritmetik operatörlerden düşük öncelikli gruplardadır.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30
+
+   * - Operatör
+     - Grup
+   * - ``()``
+     - soldan sağa
+   * - ``**``
+     - sağdan sola
+   * - ``+  -``
+     - sağdan sola
+   * - ``*  /  //  %``
+     - soldan sağa
+   * - ``+  -``
+     - soldan sağa
+   * - ``<  >  <=  >= == !=``
+     - soldan sağa
+   * - ``=``
+     - sağdan sola
+
+Yani örneğin:
+
+.. code-block:: python
+
+    result = a + b > c + d
+
+gibi bir işlemde ``a + b`` ile ``c + d`` karşılaştırılmaktadır.
+
+Mantıksal Operatörler
+---------------------
+
+Python'da üç mantıksal operatör vardır: and, or ve not operatörleri. and ve or operatörleri iki operandlı araek
+(binary infix), not operatörü ise tek operandlı önek (unary prefix) operatörlerdir.
+
+Python'da mantıksal operatörlerin operand'ları herhangi bir türden olabilir. Halbuki Java ve C# gibi bazı dillerde
+mantıksal operatörlerin operand'ları ``bool`` türden olmak zorundadır. Yani örneğin Python'da aşağıdaki gibi bir işlem
+geçerlidir:
+
+.. code-block:: python
+
+    result = 3 and -3.5
+
+Python'da mantıksal operatörler karşılaştırma operatörlerinden daha düşük önceliklidir. Ancak mantıksal not operatörü
+pek çok programlama dilinde yüksek bir önceliğe sahipken Python'da o dillere göre düşük bir önceliğe sahiptir:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30
+
+   * - Operatör
+     - Grup
+   * - ``()``
+     - soldan sağa
+   * - ``**``
+     - sağdan sola
+   * - ``+  -``
+     - sağdan sola
+   * - ``*  /  //  %``
+     - soldan sağa
+   * - ``+  -``
+     - soldan sağa
+   * - ``<  >  <=  >= == !=``
+     - soldan sağa
+   * - ``not``
+     - sağdan sola
+   * - ``and``
+     - soldan sağa
+   * - ``or``
+     - soldan sağa
+   * - ``=``
+     - sağdan sola
+
+Genellikle mantıksal operatörler karşılaştırma operatörlerinin çıktıları üzerinde işlem yapmak için kullanılırlar.
+Örneğin:
+
+.. code-block:: python
+
+    result = a > b and c > d
+
+Burada ``a > b`` ve ``c > d`` koşulunun aynı anda sağlanıp sağlanmadığına bakılmıştır.
+
+and ve or Operatörlerinin Çalışması ve Kısa Devre Özelliği
+----------------------------------------------------------
+
+and ve or operatörleri şöyle çalışmaktadır: Bu operatörlerin diğer programlama dillerinde olduğu gibi
+*kısa devre (short circuit)* özellikleri vardır. Bu operatörlerin önce her zaman sol tarafındaki ifade yapılır. Sağ
+tarafında ne kadar yüksek öncelikli operatör bulunursa bulunsun önce yalnızca sol tarafları yapılmaktadır. Bu
+operatörler operandlarını ``True``/``False`` olarak yorumlarlar. ``int`` ve ``float`` operand'larda sıfır değeri
+``False``, sıfır dışı herhangi bir değer ``True`` anlamına gelmektedir. and operatörünün sol tarafındaki ifade
+``False`` ise bu operatörün sağ tarafındaki ifade hiç yapılmaz, operatör sol tarafındaki ifadenin değerini üretir.
+and operatörünün sol tarafındaki ifade ``True`` ise bu kez sağ tarafındaki ifade yapılır. Operatör sağ tarafındaki
+ifadenin değerini üretir. or operatörü de benzerdir. Bu operatörün de önce sol tarafındaki ifade yapılır. Bu ifade
+``True`` ise sağ tarafındaki ifade hiç yapılmaz operatör sol tarafındaki ifadenin değeri üretir, eğer bu operatörün
+sol tarafındaki ifade ``False`` ise bu kez sağ tarafındaki ifade yapılır, operatör sağ tarafındaki değeri üretir.
+and ve or operatörlerinin ``True``-``False`` değil *sol tarafındaki ya da sağ tarafındaki ifadenin değerini
+ürettiğine* dikkat ediniz. Örneğin:
+
+.. code-block:: python
+
+    result = -3 and 6.7
+    print(result)       # 6.7
+
+Burada ``-3`` ``True`` olarak ele alınır. Bu durumda and operatörünün sağ tarafı yapılır ve operatör sağ taraftaki
+ifadenin değerini üretecektir. Bu da ``6.7``'dir.
+
+Örneğin:
+
+.. code-block:: python
+
+    result = 0 and 6.7
+    print(result)       # 0
+
+Burada and operatörünün sol tarafındaki ifade ``False`` olarak ele alınır. Bu durumda operatörün sağ tarafı hiç
+yapılmaz. Operatör sol taraftaki ifadenin değerini üretir. O da ``0``'dır.
+
+Örneğin:
+
+.. code-block:: python
+
+    result = 3 + 2 or False
+    print(result)               # 5
+
+Burada ``3 + 2`` işleminden ``5`` değeri elde edilecektir. Bu değer ``True`` olarak ele alınır ve sağ taraf yapılmaz
+doğrudan ``5`` değeri elde edilir. Örneğin:
+
+.. code-block:: python
+
+    result = 3 > 2 and 5 < 0
+    print(result)               # False
+
+Burada sol tarafta ``3 > 2`` işleminden ``True`` değeri elde edilir. Bu durumda sağ taraf yapılır. ``5 < 0``
+işleminden ``False`` değeri elde edilecektir. Operatör sağ taraftaki ifadenin değeri olan ``False`` değerini
+üretecektir. Örneğin:
+
+.. code-block:: python
+
+    result = -1.2 and 0
+    print(result)       # 0
+
+Burada ``-1.2`` ``True`` olarak ele alınır. Bu durumda and operatörünün sağ tarafı yapılır ve onun değeri üretilir.
+O da ``0``'dır. Örneğin:
+
+.. code-block:: python
+
+    result = 10 and 20
+    print(result)       # 20
+
+Burada ``10`` değeri ``True`` olduğu için and operatörünün sağ tarafındaki değer üretilecektir. O da ``20``'dir.
+
+and ve or Operatörlerinin Birlikte Kullanılması
+-----------------------------------------------
+
+Teknik olarak and operatörü or operatöründen daha önceliklidir. Ancak kısa devre özelliğinden dolayı ifadelerin
+yapılış sırası programcıların kafasını karıştırabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    ifade1 and ifade2 or ifade3
+
+ifadesi aslında aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    (ifade1 and ifade2) or ifade3
+
+Örneğin:
+
+.. code-block:: python
+
+    ifade1 or ifade2 and ifade3
+
+ifadesi de aslında aşağıdaki ile eşdeğerdir:
+
+.. code-block:: python
+
+    ifade1 or (ifade2 and ifade3)
+
+Kısa devre özelliği and operatörünün or operatöründen öncelikli biçimde ele alınmasıyla aynı sonucu ancak daha az
+işlem yapılarak elde edilmesini sağlamaktadır. Dolayısıyla and ve or operatörleri aynı ifadede kullanıldığında her
+zaman sol taraftaki operatörün sol tarafı önce yapılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    ifade1 and ifade2 or ifade3
+
+Bu ifade aslında aşağıdaki ile eşdeğerdir:
+
+.. code-block:: python
+
+    (ifade1 and ifade2) or ifade3
+
+Burada or operatörünün sol tarafı önce yapılacaktır. Ancak or operatörünün solunda da and operatörü vardır. and
+operatörünün de sol tarafı önce yapılacağına göre burada önce ``ifade1`` yapılır. Eğer ``ifade1`` ``False`` ise
+``ifade2`` yapılmaz ancak ``ifade3`` yapılır. Eğer ``ifade1`` ``True`` ise ``ifade2`` yapılır. ``ifade2`` de ``True``
+ise ``ifade3`` yapılmaz. Bu ifadeden yine ``ifade2`` ya da ``ifade3``'ün sonucu elde edilecektir. Örneğin:
+
+.. code-block:: python
+
+    ifade1 or ifade2 and ifade3
+
+Bu ifade aslında aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    ifade1 or (ifade2 and ifade3)
+
+O halde burada önce ``ifade1`` yapılır. ``ifade1`` ``True`` ise başka bir şey yapılmaz. Tüm ifadenin sonucu
+``ifade1``'in sonucu olarak elde edilir. Eğer ``ifade1`` ``False`` ise bu durumda ``ifade2`` yapılır. ``ifade2`` de
+``False`` ise ``ifade3`` yapılmaz. Toplam sonuç ``ifade2``'nin sonucu olur. Eğer ``ifade1`` ``False``, ``ifade2``
+``True`` ise ``ifade3`` yapılır. Toplam sonuç ``ifade3``'ün sonucu olur.
+
+Özetle and ve or operatörleri aynı ifadede kullanıldığında her zaman soldaki operatörün sol tarafı önce yapılmaktadır.
+Diğer taraflar duruma göre yapılacaktır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> 10 and 2.3 or 7
+    2.3
+    >>> 10 and 0 or 20
+    20
+    >>> 10 or 20 and 30
+    10
+    >>> 0 or 20 and 0
+    0
+
+.. code-block:: python
+
+    result = 10 and 0 or 5
+    print(result)       # 5
+
+    result = 0 and -5 or 5
+    print(result)       # 5
+
+    result = 100 or -5 and 5
+    print(result)       # 100
+
+    result = 0 or 0 and 5
+    print(result)       # 0
+
+not Operatörü
+-------------
+
+not operatörü tek operandlı önek (unary prefix) mantıksal operatördür. Bu operatör ``True`` değerini ``False``,
+``False`` değerini ``True`` yapar. Operatörün ürettiği değer her zaman ``bool`` türdendir. Bu operatörün de operandları
+``int`` ya da ``float`` türünden olabilir. Sıfır dışı değerler (nonzero değerler) ``True`` olarak sıfır değeri
+``False`` olarak ele alınır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> not 10
+    False
+    >>> not 0.2
+    False
+    >>> not 0
+    True
+
+.. code-block:: python
+
+    result = not 23.4
+    print(result)        # False
+
+    result = not False
+    print(result)       # True
+
+    result = not 0
+    print(result)       # True
+
+not operatörü öncelik tablosunda and ve or operatörlerinden daha yüksek önceliklidir ve kendi içerisinde sağdan sola
+grupta bulunmaktadır.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30
+
+   * - Operatör
+     - Grup
+   * - ``()``
+     - soldan sağa
+   * - ``**``
+     - sağdan sola
+   * - ``+  -``
+     - sağdan sola
+   * - ``*  /  //  %``
+     - soldan sağa
+   * - ``+  -``
+     - soldan sağa
+   * - ``<  >  <=  >= == !=``
+     - soldan sağa
+   * - ``not``
+     - sağdan sola
+   * - ``and``
+     - soldan sağa
+   * - ``or``
+     - soldan sağa
+   * - ``=``
+     - sağdan sola
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> not not not not 10
+    True
+    >>> not not True
+    True
+
+.. code-block:: python
+
+    result = not not not not True
+    print(result)           # True
+
+not Operatörünün Diğer Dillerle Karşılaştırılması
+-------------------------------------------------
+
+Python'da mantıksal not operatörü C, C++, Java ve C# gibi dillerle kıyaslandığında düşük önceliklidir. Özellikle bu
+dillerden geçen kişiler Python'da not operatörünün aritmetik ve karşılaştırma operatörlerinden daha düşük öncelikli
+olduğuna dikkat etmelidir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> not 1 - 1
+    True
+    >>> not 3 * 2
+    False
+
+Örneğin:
+
+.. code-block:: python
+
+    result = not a + b
+
+işleminde ya da:
+
+.. code-block:: python
+
+    result = not a < b
+
+işleminde Python'da önce toplama ve karşılaştırma operatörleri yapılıp sonra not operatörü yapılmaktadır. Halbuki C,
+C++ gibi dillerde önce not işlemi yapılmaktadır. Bu yukarıdaki ifadenin C karşılığı C'de farklı bir biçimde sonuç elde
+edilmesine yol açacaktır:
+
+.. code-block:: c
+
+    result = !a < b;
+
+String'lerin ve None Değerinin Mantıksal Olarak Ele Alınması
+------------------------------------------------------------
+
+Python'da boş olmayan bir string mantıksal olarak ``True``, boş bir string ``False`` biçiminde ele alınmaktadır. Başka
+bir deyişle dolu string'ler ``bool`` türüne ``True`` olarak boş string'ler ``False`` olarak dönüştürülmektedir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> 'ankara' or 0
+    'ankara'
+    >>> '' or 100
+    100
+    >>> '0' or 100
+    '0'
+    >>> ' ' or 100
+    ' '
+
+İçinde SPACE karakteri olan string'lerin de dolu string olarak ele alındığına dikkat ediniz. Boş string'ten
+kastettiğimiz uzunluğu 0 olan string'lerdir.
+
+.. code-block:: python
+
+    result = 'ankara' or 12.3
+    print(result)           # 'ankara'
+
+    result = 'istanbul' and 'ankara'
+    print(result)           # 'ankara'
+
+    result = not ''
+    print(result)           # True
+
+    result = not '0'
+    print(result)           # False
+
+Python'da ``None`` değeri mantıksal olarak ele alınacağı zaman her zaman ``False`` biçimde ele alınır. Başka bir
+deyişle ``None`` değeri ``bool`` türüne her zaman ``False`` olarak dönüştürülür.
+
+.. code-block:: python
+
+    result = not None
+    print(result)           # True
+
+    result = None or 'ankara'
+    print(result)           # 'ankara'
+
+Ayrıca henüz görmemiş olsak da önemli türler ``bool`` türüne şöyle dönüştürülmektedir:
+
+- Dolu bir liste ``True`` olarak, boş liste ``False`` olarak.
+- Dolu bir demet ``True`` olarak, boş bir demet ``False`` olarak.
+- Dolu bir sözlük ``True`` olarak, boş bir sözlük ``False`` olarak.
+- Dolu bir küme ``True`` olarak, boş bir küme ``False`` olarak.
+
+Atama Operatörü
+---------------
+
+Python'da atama işlemi aslında bir operatör değil bir deyim statüsündedir. Ancak biz geleneksel olarak burada atama
+işlemi için *operatör* terimini kullanacağız. Bir operatör olarak atama operatörü iki operandlı araek bir
+operatördür. Anımsanacağı gibi Python'da tüm atama işlemleri aslında adres ataması anlamına gelmektedir. Örneğin:
+
+.. code-block:: python
+
+    a = b
+
+Burada ``b``'nin içerisindeki değer ``a``'ya atanmamaktadır. ``b``'nin içerisindeki adres ``a``'ya atanmaktadır.
+Çünkü bütün değişkenler adres tutmaktadır. Bu işlemin sonucunda ``a is b`` ifadesi ``True`` değerini verecektir.
+Örneğin:
+
+.. code-block:: python
+
+    a = 10
+
+Burada ``a``'nın içerisine ``10`` atanmamaktadır. ``10`` bir ``int`` nesneye yerleştirilip ``a``'ya o ``int``
+nesnenin adresi atanmaktadır. Atama operatörü öncelik tablosunun en düşük düzeyinde ve sağdan sola öncelikli
+gruptadır.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30
+
+   * - Operatör
+     - Grup
+   * - ``()``
+     - soldan sağa
+   * - ``**``
+     - sağdan sola
+   * - ``+  -``
+     - sağdan sola
+   * - ``*  /  //  %``
+     - soldan sağa
+   * - ``+  -``
+     - soldan sağa
+   * - ``<  >  <=  >= == !=``
+     - soldan sağa
+   * - ``not``
+     - sağdan sola
+   * - ``and``
+     - soldan sağa
+   * - ``or``
+     - soldan sağa
+   * - ``=``
+     - sağdan sola
+
+Örneğin:
+
+.. code-block:: python
+
+    a = b = 10
+
+.. code-block:: text
+
+    İ1: b = 10
+    İ2: a = İ1
+
+Yani burada ``10`` değeri bir nesneye yerleştirilecek, o nesnenin adresi hem ``b``'ye hem de ``a``'ya atanacaktır.
+
+Atama İşleminden Değer Elde Edilememesi
+---------------------------------------
+
+Yukarıda da belirttiğimiz gibi Python'da atama işlemi aslında bir operatör olarak değil deyim olarak
+değerlendirilmektedir. Dolayısıyla atama işleminden bir değer elde edilmez. Örneğin biz C, C++, Java ve C# gibi
+dillerde atama operatörünü parantez içerisine alıp oradan elde edilen değeri diğer operatörlerle işleme sokabiliriz.
+Ancak Python'da bunu yapamayız. Aşağıdaki gibi bir ifade C, C++, Java ve C#'ta geçerli olduğu halde Python'da
+geçersizdir:
+
+.. code-block:: python
+
+    a = (b = 10) + 20       # C, C++, Java ve C#'ta geçerli, Python'da geçersiz!
+
+Atama işleminden Python'da bir değer elde edilememesi yüzünden diğer dillerde yapılan bazı faydalı işlemler Python'da
+atama işlemiyle yapılamamaktadır. Örneğin:
+
+.. code-block:: python
+
+    while (a = int(input())) != 0:      # Python'da geçersiz, ama benzeri diğer dillerde geçerli
+        pass
+
+Walrus Operatörü
+----------------
+
+Python'a 3.8 versiyonu ile birlikte (2019 Ekim) *Walrus operatörü* diye isimlendirilen değer üreten bir atama
+operatörü de eklendi. Bu operatör sayesinde artık diğer dillerde yapılan faydalı birtakım işlemler Python'da da
+yapılabilir hale getirilmiştir. Walrus operatörü ``:=`` sembolü ile temsil edilmektedir. Walrus operatörü iki
+operandlı araek (binary infix) bir operatördür. Örneğin:
+
+.. code-block:: python
+
+    a = (b := 10) + 5       # Python 3.8 ile birlikte geçerli
+
+    print(a, b)     # 15 10
+
+.. code-block:: python
+
+    a = (b := 10) + 20
+    print(a, b)     # 30 10
+
+Python'da tasarımsal bakımdan gereksiz bir biçimde Walrus operatörünün kullanılması istenmemiştir. Bu nedenle atama
+operatörünün kullanılabileceği bir bağlamda Walrus operatörü kullanılırsa bu durum error oluşturmaktadır. Başka bir
+deyişle walrus operatörü *atamadan elde edilen değerin kullanılması için* dile eklenmiştir. Atamadan elde edilen
+değerin kullanılmadığı ifadelerdeki Walrus kullanımı error oluşturmaktadır. Örneğin:
+
+.. code-block:: python
+
+    a := 10
+
+Burada walrus operatörüne hiç gerek yoktur. Bu nedenle bu kullanım error oluşturur. Ancak örneğin:
+
+.. code-block:: python
+
+    a = (b := 10) + 20
+
+Burada walrus operatörü yerine atama operatörünü kullanamayız. Buradaki walrus operatörü doğru kullanılmıştır ve
+error oluşturmayacaktır. Örneğin:
+
+.. code-block:: python
+
+    a := b := 10
+
+Burada walrus operatörü gereksiz kullanılmıştır. Error oluşacaktır. Çünkü bu işlem atama operatörleriyle de
+yapılabilmektedir. walrus operatörü paranteze alınırsa her zaman geçerli kabul edilmektedir. Örneğin:
+
+.. code-block:: python
+
+    a := 10         # geçersiz!
+    (a := 10)       # geçerli
+
+Parantezler aslında *elde edilen değerin kullanılması* anlamına gelmektedir. Örneğin:
+
+.. code-block:: python
+
+    b := (a := 10)              # error!
+
+Fakat örneğin:
+
+.. code-block:: python
+
+    b = (a := 10)           # geçerli
+    (b := (a := 10))        # geçerli
+
+Örneğin:
+
+.. code-block:: python
+
+    print(a := 10)          # geçerli parantez zaten vardır
+
+Bu kod aşağıdaki ile eşdeğerdir:
+
+.. code-block:: python
+
+    a = 10
+    print(a)
+
+Özetle atama operatörü ile yapabileceğimiz bir işlemi walrus operatörü ile yapmaya çalışırsak bu durum error
+oluşturur. Eğer error oluşturmasın istiyorsak walrus operatörünü paranteze almalıyız. Fakat atama operatörü ile
+yapamadığımız bir şeyi Walrus operatörüyle yapabiliyorsak bu durum error oluşturmaz. Örneğin:
+
+.. code-block:: python
+
+    print(a := 10)
+
+Biz bu işlemi atama operatörü ile yapamazdık. O halde burada walrus operatörünün kullanılması geçerlidir. Ancak
+örneğin:
+
+.. code-block:: python
+
+    a := 10     # error!
+
+Biz bu işlemi atama operatörü ile yapabilirdik. Burada paranteze alınmadan walrus operatörünün kullanılması error
+oluşturur.
+
+``if``, ``while`` gibi deyimlerde zaten atama operatörü kullanılamadığı için Walrus operatörünün paranteze alınması
+gerekmez. Bu tür deyimlerde atanan değer doğrudan işleme sokulabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    while s := input():
+        pass
+
+Biz burada walrus operatörü yerine atama operatörünü kullanamayız. Bu örnekte walrus operatörünün en dıştan ayrıca
+paranteze alınması gerekmemektedir.
+
+walrus operatörü öncelik tablosunda atama operatörü ile aynı gruptadır:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30
+
+   * - Operatör
+     - Grup
+   * - ``()``
+     - soldan sağa
+   * - ``**``
+     - sağdan sola
+   * - ``+  -``
+     - sağdan sola
+   * - ``*  /  //  %``
+     - soldan sağa
+   * - ``+  -``
+     - soldan sağa
+   * - ``<  >  <=  >= == !=``
+     - soldan sağa
+   * - ``not``
+     - sağdan sola
+   * - ``and``
+     - soldan sağa
+   * - ``or``
+     - soldan sağa
+   * - ``=  :=``
+     - sağdan sola
+
+Bu nedenle aşağıdaki gibi bir kodda parantez gereklidir:
+
+.. code-block:: python
+
+    while (a := int(input('Bir değer giriniz:'))) != 0:
+        print(a * a)
+
+İşlemli Atama Operatörleri, print Fonksiyonu ve Tür Dönüştürmeleri
+==================================================================
+
+Python'da ++ ve -- Operatörlerinin Bulunmaması
+----------------------------------------------
+
+Python'da ``++`` ve ``--`` biçiminde operatörler yoktur. ``++`` ve ``--`` operatörleri C, C++, Java ve C# gibi
+dillerde vardır ve bu dillerde programcılar bu operatörleri çokça kullanmaktadır. Bu dillerdeki ``++`` operatörü
+değişkenin içerisindeki değeri 1 artırmak için, ``--`` operatörü ise değişkenin içerisindeki değeri 1 eksiltmek için
+kullanılmaktadır. Python'da bir değişkenin gösterdiği nesne içerisindeki değeri 1 artırmak ya da eksiltmek için iki
+yol vardır. Birincisi bu artırmayı ya da eksiltmeyi açıkça yapmaktır. Örneğin:
+
+.. code-block:: python
+
+    a = a + 1
+    b = b - 1
+
+İkincisi ise işlemli atama operatörlerini kullanmaktır. Bu operatörleri izleyen paragraflarda ele alacağız. Örneğin:
+
+.. code-block:: python
+
+    a += 1
+    b -= 1
+
+İşlemli Atama Operatörleri
+--------------------------
+
+Python'da ``+=``, ``-=``, ``*=``, ``/=``, ``//=``, ``%=`` biçiminde bir grup işlemli atama operatörü (augmented
+assignment statements) vardır. Bu operatörler iki operand'lı araek operatörlerdir. ``op`` bir operatör belirtmek
+üzere:
+
+.. code-block:: python
+
+    a op= b
+
+işlemi aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    a = a op b
+
+Bu durumda örneğin ``a += 2`` işlemi ``a = a + 2`` ile, ``a *= 10`` işlemi ``a = a * 10`` ile eşdeğerdir. and, or ve
+not operatörlerinin işlemli biçimi yoktur. Python'da bir değişkeni 1 artırmak için en pratik yöntem ``+=``
+operatörünü kullanmaktadır. Örneğin:
+
+.. code-block:: python
+
+    a += 1
+
+Benzer biçimde bir değişkeni 1 eksiltmek için en pratik yöntem de ``-=`` operatörünü kullanmaktır:
+
+.. code-block:: python
+
+    a -= 1
+
+Tabii işlemli atama operatörleri temel türlerle kullanıldığında bu temel türler *değiştirilemez (immutable)* olduğu
+için işlem yeni nesnelerin yaratılmasına yol açacaktır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> id(a)
+    140712253256776
+    >>> a += 1
+    >>> a
+    11
+    >>> id(a)
+    140712253256808
+
+Biz kursumuzda atama işlemi için kullanılan ``=`` sembolünü ve işlemli atamalar için kullanılan ``op=``
+sembollerini birer *operatör* olarak ele alıyoruz. Halbuki bu semboller aslında *Python Language Reference*
+içerisinde operatör değil *deyim (statement)* olarak ele alınmaktadır.
+
+İşlemli Atama Operatörlerinin Önceliği
+--------------------------------------
+
+İşlemli atama operatörleri atama operatörleriyle sağdan sola aynı öncelik grubunda bulunmaktadır:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30
+
+   * - Operatör
+     - Grup
+   * - ``()``
+     - soldan sağa
+   * - ``**``
+     - sağdan sola
+   * - ``+  -``
+     - sağdan sola
+   * - ``*  /  //  %``
+     - soldan sağa
+   * - ``+  -``
+     - soldan sağa
+   * - ``<  >  <=  >= == !=``
+     - soldan sağa
+   * - ``not``
+     - sağdan sola
+   * - ``and``
+     - soldan sağa
+   * - ``or``
+     - soldan sağa
+   * - ``=  := , +=, -=, *=, ...``
+     - sağdan sola
+
+``*=``, ``/=`` ve ``//=`` operatörlerinin atama operatörü önceliğinde olduğuna dikkat ediniz.
+
+.. code-block:: python
+
+    a = 10
+
+    a *= 2 + 1
+
+    print(a)        # 30
+
+print Fonksiyonu
+----------------
+
+Anımsanacağı gibi ``print`` fonksiyonu çıktıları imlecin (cursor) bulunduğu yerden itibaren ekrana (stdout
+dosyasına) yazdırıp imleci yazdırdığı karakter sayısı kadar ilerletmektedir. ``print`` fonksiyonu değişken sayıda
+argüman alabilmektedir. Yani biz ``print`` fonksiyonu ile birden fazla ifadeyi yazdırabiliriz. Bu durumda ``print``
+fonksiyonu her argümanın değerini yazdırdıktan sonra bir SPACE boşluk bırakır. ``print`` fonksiyonu tüm işlemini
+bitirince de ``'\n'`` karakterini ekrana (stdout dosyasına) yazdırmaktadır. Yani ``print`` işleminden sonra imleç
+aşağı satırın başına geçmektedir. Örneğin:
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+    d = 40
+
+    print(a, b, c)
+    print(d)
+
+Burada ``print`` önce ``a`` değerini ekrana yazdırır sonra bir SPACE boşluk bırakarak ``b`` değerini ekrana
+yazdırır, sonra da yine bir SPACE boşluk bırakarak ``c``'yi ekrana yazdırır. İşini bitirdikten sonra ``'\n'``
+karakterini de ekrana yazdırarak sonlanır. Bu ``'\n'`` karakteri imlecin aşağı satırın başına geçmesini
+sağlamaktadır. Böylece akış diğer ``print`` çağrısına geldiğinde artık imleç aşağı satırın başında olduğu için ``d``
+değeri aşağıdaki satırın başına yazdırılacaktır. Yani yazdırılan değerler şöyle görünecektir:
+
+.. code-block:: text
+
+    10 20 30
+    40
+
+Örneğin:
+
+.. code-block:: python
+
+    a = 10
+    print('a =', a)
+
+Burada ``print`` önce *a =* yazısını ekrana yazdırır. Sonra bir SPACE boşluk bırakmak için SPACE karakterini ekrana
+yazdırır, sonra da ``a``'nın değerini ekrana yazdırır. Şöyle bir görüntü elde edilecektir:
+
+.. code-block:: text
+
+    a = 10
+
+.. code-block:: python
+
+    print('ali', 'veli', 'selami')  # ali veli selami
+
+    a = 10; b = 20; c = 30
+    print(a, b, c)                  # 10 20 30
+
+sep Parametresi
+~~~~~~~~~~~~~~~
+
+Yukarıda da belirttiğimiz gibi ``print`` fonksiyonuyla birden fazla argümanı yazdırırken her argümandan sonra
+``print`` araya bir SPACE karakteri bırakmaktadır. Ancak programcı isterse ``sep`` isimli parametreyle boşluk yerine
+argümanlar arasında istenilen yazının bastırılmasını da sağlayabilir. ``sep`` için girilen yazının tek karakter
+olması gerekmemektedir. Örneğin:
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+
+    print(a, b, c, sep=', ')
+
+Burada artık değerler arasında SPACE yazdırılmayacak ``', '`` yazısı yazdırılacaktır. Böylece aşağıdaki gibi bir
+görüntü elde edilecektir:
+
+.. code-block:: text
+
+    10, 20, 30
+
+``sep`` parametresinin aynı çağrıda birden fazla argüman varsa bir etki oluşturacağına dikkat ediniz. Eğer çağrıda
+tek bir argüman kullanılıyorsa ``sep`` parametresi zaten hiç kullanılmayacaktır. Örneğin:
+
+.. code-block:: python
+
+    a = 10
+    print(a, sep='*')
+
+Burada ``sep`` parametresinin girilmesine hiç gerek yoktur.
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+
+    print(a, b, c, sep='***')     # 10***20***30
+    print('Ok')
+
+``sep`` parametresi için hiç argüman girilmemesiyle bunun ``sep=' '`` biçiminde girilmesi arasında bir fark
+olmadığına dikkat ediniz. Yani ``sep`` parametresinin default değerini ``' '`` olarak düşünebilirsiniz.
+
+Aşağıdaki örnekte her argümandan sonra ``print`` ``', '`` yazısını ekrana (stdout dosyasına) bastırmaktadır.
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+
+    print(a, b, c, sep=', ')        # 10, 20, 30
+    print('Ok')
+
+Aşağıdaki örnekte her argüman yazdırıldıktan sonra imleç aşağıda satırın başına geçirilecek ve dolayısıyla argümanlar
+satır satır alt alta yazdırılmış olacaktır.
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+
+    print(a, b, c, sep='\n')
+
+end Parametresi
+~~~~~~~~~~~~~~~
+
+``print`` fonksiyonunun ``end`` isimli parametresi tüm yazdırma işlemi bittiğinde ekrana basılacak yazıyı
+belirtmektedir. Default durumda bu yazı ``'\n'`` biçimindedir. Yani imleç aşağı satırın başına geçirilir. Ancak biz
+``end`` parametresi yoluyla ``print`` fonksiyonunun işlemini bitirdikten sonra istediğimiz bir yazıyı ekrana
+yazdırmasını isteyebiliriz. Örneğin:
+
+.. code-block:: python
+
+    print(10, 20, 30, sep='*', end='---')
+    print('ankara')
+
+Burada ekranda şunları göreceğiz:
+
+.. code-block:: text
+
+    10*20*30---ankara
+
+``print`` çağrısında ``sep`` ile ``end`` kullanılırken bunların sırası farklı girilebilir. Ancak önce ``sep`` sonra
+``end`` parametreleri için argüman girmek daha anlaşılır bir yazım oluşturmaktadır.
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+
+    print(a, b, c, sep='xxx', end='yyy')
+    print('Ok')
+
+    # 10xxx20xxx30yyyOk
+
+Tür Dönüştürmeleri
+------------------
+
+Bilindiği gibi bir değişkenin içerisinde belli bir türden nesnenin adresi olabilir. Örneğin:
+
+.. code-block:: python
+
+    a = 12.3
+
+Burada ``a`` değişkeninin içerisinde ``float`` bir nesnenin adresi vardır. Yani biz ``a``'yı kullandığımızda
+``float`` bir değeri işleme sokmuş oluruz. İşte bir nesnenin içerisindeki değeri değiştirerek başka bir türden bir
+nesne biçiminde elde etme işlemine programlama dillerinde *tür dönüştürmesi (type conversion / type cast)*
+denilmektedir. Örneğin biz yukarıdaki ``a`` değişkeninin gösterdiği nesnenin içerisindeki değeri ``int`` bir nesne
+biçiminde elde etmek isteyebiliriz.
+
+Tür dönüştürme işleminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+    <dönüştürülecek tür>(<ifade>)
+
+Örneğin:
+
+.. code-block:: python
+
+    a = 13.2
+
+    b = int(a)
+
+Tür dönüştürme işlemiyle yeni bir nesne yaratılmaktadır. Her tür dönüştürme işlemi yeni bir nesnenin yaratılmasına
+yol açmaktadır. Yani tür dönüştürmesi mevcut nesnenin türünü değiştirmemektedir. Mevcut nesnenin değerinden hareketle
+arzu edilen türden yeni bir nesnenin yaratılmasını sağlamaktadır. Örneğin:
+
+.. code-block:: python
+
+    a = 10
+    b = float(a)
+
+Burada ``a``'nın türü değişmemektedir. Ancak yeni bir ``float`` nesne yaratılacak ve bu ``float`` nesnenin
+içerisinde ``10.0`` biçiminde bir değer bulunacaktır.
+
+Aslında ``T`` bir tür belirtmek üzere ``T`` türünden bir nesnenin yaratılması ``T(...)`` biçiminde bir ifadeyle
+yapılmaktadır. Bu konu ileride *sınıflar* konusunda ayrıntılarıyla ele alınacaktır.
+
+Eğer bir ifade aynı türe dönüştürülüyormuş gibi yapılırsa ve o tür değiştirilemez bir tür ise (temel türlerin
+değiştirilemez olduğunu anımsayınız) yorumlayıcı yeni bir nesne yaratmayabilir. Bu konu yorumlayıcıların
+inisiyatifinde bulunan *optimizasyon* ile ilgidir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> b = int(a)
+    >>> id(a)
+    140708645475400
+    >>> id(b)
+    140708645475400
+
+Burada CPython yorumlayıcısının zaten ``int`` türünden olan değişkenin ``int`` türüne dönüştürülmesi sırasında yeni
+bir nesne yaratmadığı görülmektedir. Yorumlayıcının yeni bir nesne yaratması ya da yaratmaması programın anlamı
+bağlamında hiçbir değişikliğe yol açmayacaktır. İşte bu tür durumlarda yorumlayıcılar kodun daha etkin hale
+getirilmesi amacıyla durumu istedikleri gibi ele alabilmektedir.
+
+Python'daki tüm temel türler ``T(...)`` sentaksıyla birbirlerine dönüştürülebilmektedir. Python programcısının
+``T1`` türünün ``T2`` türüne dönüştürülmesi sonucunda nelerin olacağını bilmesi gerekir. Biz de izleyen
+paragraflarda hangi tür hangi türe dönüştürüldüğünde ne olacağını tek tek ele alacağız.
+
+int Türüne Dönüştürme
+~~~~~~~~~~~~~~~~~~~~~
+
+1\) ``float`` bir değer ``int`` türüne dönüştürüldüğünde noktadan sonraki kısmı atılmış olan bir ``int`` değer elde
+edilir. Burada yuvarlama yapılmadığına ``float`` değer negatif de olsa pozitif de olsa noktadan sonraki kısmın
+atıldığına dikkat ediniz. Bir noktalı sayının bu biçimde bir tamsayıya dönüştürülmesine İngilizce
+*truncation toward zero* denilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 3.99
+    >>> b = int(a)
+    >>> b
+    3
+    >>> a = -3.99
+    >>> b = int(a)
+    >>> b
+    -3
+
+Buradaki işlemin *floor* ya da *ceil* işlemi olmadığına dikkat ediniz. Yukarıda da belirttiğimiz gibi bu
+biçimdeki dönüştürmelere İngilizce *truncation toward zero* denilmektedir.
+
+.. code-block:: python
+
+    a = 13.99
+
+    print(id(a))
+
+    b = int(a)
+
+    print(id(b))
+
+    print(a)        # 13.99
+    print(b)        # 13
+
+    a = -13.99
+
+    b = int(a)
+    print(b)        # -13
+
+2\) Bir string'i ``int`` türüne dönüştürürken string içerisindeki yazı ``int`` türü için anlamlı sayısal
+karakterlerden oluşuyorsa yeni bir ``int`` nesne yaratılır ve yazı ``int`` bir nesne biçiminde ifade edilir. Ancak
+yazının içerisindeki karakterler ``int`` türü için anlamlı değilse bu durumda exception (``ValueError``) oluşur. Daha
+önceden de belirttiğimiz gibi bir exception oluştuğunda eğer exception programcı tarafından ele alınmadıysa program
+çökmektedir. Bir yazının başındaki boşluk karakterlerine İngilizce *leading space*, yazının sonundaki boşluk
+karakterlerine ise *trailing space* denilmektedir. Dönüştürme sırasında yazının başındaki ve sonundaki boşluk
+karakterleri dikkate alınmamaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = '123'
+    >>> b = int(a)
+    >>> b
+    123
+    >>> a = '12.3'
+    >>> b = int(a)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: invalid literal for int() with base 10: '12.3'
+    >>> a = '     -123    '
+    >>> b = int(a)
+    >>> b
+    -123
+
+.. code-block:: python
+
+    a = '123'
+
+    b = int(a)
+
+    print(b)        # 123
+
+    a = 'ali'
+
+    b = int(a)      # exception oluşur!
+
+    print('unreachable code')
+
+Bir string'i ``int`` türüne dönüştürürken string içerisindeki yazının kaçlık sistemde bir sayı belirttiğini de
+``int`` fonksiyonunun ikinci parametresiyle belirleyebiliriz. Örneğin:
+
+.. code-block:: python
+
+    a = '100'
+
+    b = int(a)
+
+Default durumda ``a`` içerisindeki yazının 10'luk sistemde bir sayı belirttiği varsayılmaktadır. Fakat örneğin:
+
+.. code-block:: python
+
+    a = '100'
+
+    b = int(a, 16)
+
+Burada artık biz ``'100'`` yazısında belirtilen sayının 16'lık sistemde bir sayı olması gerektiğini belirtiyoruz.
+Örneğin:
+
+.. code-block:: python
+
+    a = '100'
+
+    b = int(a, 2)
+
+Burada ``a`` yazısının belirttiği sayı 2'lik sistemde yorumlanacaktır. 16'lık, 8'lik ya da 2'lik sistemden yazı
+dönüştürürken yazının başında taban belirten önekler de bulunabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = '0x1234'
+    >>> a = int(s, 16)
+    >>> a
+    4660
+    >>> s = '0o1234'
+    >>> a = int(s, 8)
+    >>> a
+    668
+    >>> s = '0b10101'
+    >>> a = int(s, 2)
+    >>> a
+    21
+
+3\) ``bool`` bir değer ``int`` türüne dönüştürülürse eğer değer ``True`` ise 1, ``False`` ise 0 olarak
+dönüştürülür. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = True
+    >>> b = int(a)
+    >>> b
+    1
+
+.. code-block:: python
+
+    a = True
+
+    b = int(a)
+
+    print(b)        # 1
+
+    a = False
+
+    b = int(a)
+
+    print(b)        # 0
+
+4\) Bir ``complex`` türünden değer ``int`` türüne dönüştürülememektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> z = 3j+2
+    >>> a = int(z)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: int() argument must be a string, a bytes-like object or a real number, not 'complex'
+
+Benzer biçimde ``None`` değeri de ``int`` türüne dönüştürülememektedir.
+
+O halde ``int`` türüne dönüştürme özetle şöyle yürütülmektedir:
+
+- ``float`` bir değer ``int`` türüne dönüştürüldüğünde noktadan sonraki kısım atılır (*truncation toward zero*)
+
+- ``str`` türü ``int`` türüne dönüştürüldüğünde eğer yazının içerisindeki karakterler ``int`` türü için anlamlıysa
+  dönüştürme yapılır değilse exception (``ValueError``) oluşur.
+
+- ``bool`` bir değer ``int`` türüne dönüştürüldüğünde ``False`` için 0, ``True`` için 1 elde edilmektedir.
+
+- ``complex`` türü ``int`` türüne dönüştürülemez. Dönüştürülmeye çalışılırsa exception (``TypeError``) oluşur.
+
+- ``None`` değeri (``NoneType`` türü) ``int`` türüne dönüştürülemez. Dönüştürülmeye çalışılırsa exception
+  (``TypeError``) oluşur.
+
+float Türüne Dönüştürme
+~~~~~~~~~~~~~~~~~~~~~~~
+
+5\) ``int`` bir değer ``float`` türüne dönüştürülürken eğer ``int`` değer ``float`` formatıyla (IEEE 754 long real
+format) tam olarak ifade edilebiliyorsa ``.0`` biçiminde ``float`` türüne kayıp olmadan dönüştürülür. Ancak Python'da
+``int`` değerlerin bir sınırının olmadığını anımsayınız. Bu nedenle çok büyük ``int`` değerler ``float`` türüne
+dönüştürülemeyecektir. İşte bu tür durumlarda exception (``OverflowError``) oluşmaktadır. Bazı ``int`` değerler
+mantis kayıplarıyla basamaksal bir kayıp olmadan ``float`` türüne dönüştürülebilmektedir. Bu durumda bir exception
+oluşmaz. Sayı ``float`` türüyle tam olarak ifade edilemese bile mantis kaybıyla ona en yakın büyük ya da ona en yakın
+küçük ``float`` sayı elde edilmektedir. Ancak yukarıda da belirttiğimiz gibi basamaksal kayıplar exception'a
+(``OverflowError``) yol açmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 12345678901234567890123456789
+    >>> b = float(a)
+    >>> b
+    1.2345678901234568e+28
+    >>> int(b)
+    12345678901234568227576610816
+
+    >>> a = 1817236817263817263871263871263871263871623876123876128736187263871263817263871263871623812638716238716
+    238761238761283761827361872368712638172638712638712638712638172638126387126387123618723618273618273618723681723
+    618236182361827361283612836128361872361872361823681726381726387126387126381723687126381726387126387126381723618
+    276387126387126387123
+    >>> b = float(a)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    OverflowError: int too large to convert to float
+
+Özetle ``int`` türünden ``float`` türüne dönüştürme şöyle yapılmaktadır:
+
+- Eğer ``int`` değer ``float`` türü ile tam olarak ifade edilebiliyorsa herhangi bir kayıp olmadan sayı ``.0``
+  biçiminde dönüştürülür.
+
+- Eğer ``int`` değer ``float`` türüyle tam ifade edilemiyorsa ancak basamaksal bir kayıp oluşmuyorsa bu durumda mantis
+  kaybıyla dönüştürme yapılır. Dönüştürme sonucunda orijinal ``int`` değere en yakın o değerden büyük olan ya da o
+  değerden küçük olan ``float`` sayı değer elde edilir.
+
+- Eğer ``int`` değer ``float`` türüne basamaksal kayıp olmadan dönüştürülemiyorsa bu durumda exception
+  (``OverflowError``) oluşmaktadır.
+
+6\) Bir string ``float`` türüne de dönüştürülebilir. Bu durumda string ``float`` türü ile ifade edilebiliyorsa (yani
+string'i oluşturan karakterler ``float`` sayı için anlamlıysa) dönüştürme yapılır. String ``float`` türüyle
+ifade edilemiyorsa yani string'in içerisinde ``float`` bir sayı için anlamlı olmayan karakterler varsa exception
+(``ValueError``) oluşur. ``float`` fonksiyonu her zaman tek parametrelidir. ``float`` türü ile ifade edilemeyecek çok
+büyük ya da küçük yazısal değerlerin ``float`` türüne dönüştürülmesi sırasında ne olacağı konusunda *Python Standard
+Library Reference* açık bir şey söylememiştir. Mevcut CPython gerçekleştirimi bu durumda ``+inf`` ya da ``-inf``
+değerlerini üretmektedir. Yine yazının başındaki sonundaki boşluk karakterleri (*leading space* ve *trailing space*)
+bir sorun oluşturmamaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = '123.456'
+    >>> f = float(s)
+    >>> print(f)
+    123.456
+
+.. code-block:: python
+
+    a = '  123.45   '
+
+    b = float(a)
+    print(b)
+
+    a = '123.23ali'
+
+    b = float(a)        # exception oluşur
+    print(b)
+
+    a = '0x10'
+
+    b = int(a, 16)
+    print(b)            # 16
+
+    a = '0b1010'
+
+    b = int(a, 2)
+    print(b)            # 10
+
+    a = '0x10'
+    b = int(a)          # exception oluşur!
+
+    print(b)
+
+7\) ``complex`` türünden bir değer de ``float`` türüne dönüştürülememektedir. Benzer biçimde ``None`` değeri de
+``float`` türüne dönüştürülemez. Bu dönüştürmelerde exception (``TypeError``) oluşmaktadır.
+
+O halde ``float`` türüne dönüştürme özetle şöyle yürütülmektedir:
+
+- ``int`` bir değer ``float`` türüne bilgi kaybı olmadan, mantis kaybıyla dönüştürülebilir. Ancak basamaksal bir kayıp
+  oluşacaksa dönüştürme exception (``OverflowError``) ile sonuçlanır.
+
+- ``str`` türü ``float`` türüne dönüştürülebilir. Tabii bunun için yazının karakterlerinin ``float`` türü için
+  anlamlı olması gerekir. Aksi takdirde dönüştürme exception (``ValueError``) ile sonuçlanır.
+
+- ``bool`` türü ``float`` türüne dönüştürülürse ``True`` için ``1.0``, ``False`` için ``0.0`` değeri elde edilir.
+
+- ``complex`` türü ``float`` türüne dönüştürülemez. Dönüştürülmek istenirse exception (``TypeError``) oluşur.
+
+- ``None`` değeri (``NoneType`` türü) ``float`` türüne dönüştürülemez. Dönüştürülmek istenirse exception
+  (``TypeError``) oluşur.
+
+bool Türüne Dönüştürme
+~~~~~~~~~~~~~~~~~~~~~~
+
+8\) ``int`` bir değer ``bool`` türüne dönüştürülürken eğer değer sıfır dışı bir değerse (sıfır dışı değer demekle
+0'ın dışında pozitif ya da negatif herhangi bir değer kastedilmektedir.) dönüştürme ``True`` olarak değer 0 ise
+dönüştürme ``False`` olarak yapılmaktadır. ``float`` bir değer de ``bool`` türüne aynı biçimde dönüştürülmektedir.
+``None`` değeri ``bool`` türüne her zaman ``False`` olarak dönüştürülmektedir. ``complex`` bir değer ``bool``
+türüne dönüştürülürken ``complex`` sayının gerçek ya da sanal kısmı sıfır değilse dönüştürme ``True`` olarak, her
+iki kısmı da sıfır ise dönüştürme ``False`` olarak yapılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> b = bool(123)
+    >>> b
+    True
+    >>> b = bool(0.01)
+    >>> b
+    True
+    >>> b = bool(None)
+    >>> b
+    False
+    >>> b = bool(1j+0)
+    >>> b
+    True
+    >>> b = bool(0j+0)
+    >>> b
+    False
+
+9\) Bir string ``bool`` türüne dönüştürülürken string'in içerisindeki yazıya bakılmaz. String'in boş mu dolu mu
+olduğuna bakılır. Dolu bir string ``bool`` türüne ``True`` olarak, boş bir string ``False`` olarak
+dönüştürülmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'False'
+    >>> b = bool(s)
+    >>> b
+    True
+    >>> s = ''
+    >>> b = bool(s)
+    >>> b
+    False
+
+.. code-block:: python
+
+    a = 'ankara'
+
+    b = bool(a)
+    print(b)            # True
+
+    a = 'False'
+
+    b = bool(a)
+    print(b)            # True
+
+    a = ''
+
+    b = bool(a)
+    print(b)            # False
+
+10\) Ayrıca boş listeler, boş demetler, boş sözlükler, boş kümeler ``bool`` türüne ``False`` olarak, dolu listeler,
+dolu demetler, dolu sözlükler ve dolu kümeler de ``True`` olarak dönüştürülürler. Listeler, demetler, sözlükler ve
+kümeler konusu izleyen bölümlerde ele alınmaktadır.
+
+complex Türüne Dönüştürme
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+11\) Bir ``int`` değer ya da bir ``float`` değer ``complex`` türüne dönüştürülebilir. Bu durumda sanal kısmı 0 olan
+bir ``complex`` sayı elde edilir. ``bool`` bir değer ``complex`` türüne dönüştürülürse gerçek kısmı 1 ya da 0 olan
+sanal kısmı 0 olan bir ``complex`` sayı elde edilmektedir. Dönüştürülecek tür ne olursa olsun ``complex`` türünün
+gerçek ve sanal kısımları ``float`` türdendir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> z = complex(10)
+    >>> z
+    (10+0j)
+    >>> z = complex(3.14)
+    >>> z
+    (3.14+0j)
+    >>> z = complex(True)
+    >>> z
+    (1+0j)
+
+``complex`` sayılar ``print`` edilirken her gerçek ve sanal kısımları tamsayı ise güzel bir görüntü oluşturmak için
+nokta kullanılmamaktadır. Ancak aslında her durumda ``complex`` türünün gerçek ve sanal kısımları ``float`` bir sayı
+biçimindedir.
+
+.. code-block:: python
+
+    a = 10
+
+    b = complex(a)
+    print(b)            # (10+0j)
+
+    a = 10.5
+
+    b = complex(a)
+    print(b)            # (10.5+0j)
+
+    a = True
+
+    b = complex(a)
+    print(b)           # (1+0j)
+
+12\) Bir string de ``complex`` türüne dönüştürülebilir. Bunun için yazının ``'a+bj'`` biçiminde olması gerekir.
+Yazının başındaki ve sonundaki boşluk karakterleri yine dikkate alınmamaktadır. Ancak yazının arasında boşluk
+karakteri bulunamaz. Ayrıca yazı ``'aj+b'`` biçiminde de belirtilemektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = '2+3j'
+    >>> z = complex(s)
+    >>> print(z)
+    (2+3j)
+    >>> s = '10'
+    >>> z = complex(s)
+    >>> print(z)
+    (10+0j)
+    >>> s = '3j-2'
+    >>> z = complex(s)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: complex() arg is a malformed string
+
+``None`` türü ``complex`` türüne dönüştürülemez.
+
+.. code-block:: python
+
+    a = '3+2j'
+
+    b = complex(a)
+    print(b)            # (3+2j)
+
+    a = '10'
+
+    b = complex(a)
+    print(b)            # (10+0j)
+
+    a = 10.5
+
+    b = complex(a)
+    print(b)            # (10.5+0j)
+
+str Türüne Dönüştürme
+~~~~~~~~~~~~~~~~~~~~~
+
+13\) Temel türlerin hepsi ``str`` türüne dönüştürülebilir. Yani örneğin ``int`` bir değer, ``float`` bir değer,
+``bool`` bir değer, ``complex`` bir değer, ``None`` değeri ``str`` türüne dönüştürülebilmektedir. Dönüştürme
+sonucunda o değere ilişkin bir yazı elde edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> s = str(a)
+    >>> s
+    '10'
+    >>> a = 12.34
+    >>> s = str(a)
+    >>> s
+    '12.34'
+    >>> a = True
+    >>> s = str(a)
+    >>> s
+    'True'
+    >>> a = None
+    >>> s = str(a)
+    >>> s
+    'None'
+    >>> a = 3j+2
+    >>> s = str(a)
+    >>> s
+    '(2+3j)'
+
+Parantezlerin İçlerinin Boş Bırakılması
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+14\) Temel türlere dönüştürme yaparken parantezlerin içleri boş bırakılabilir. Bu durumda ``int`` için ``0``,
+``float`` için ``0.0``, ``complex`` için ``0+0j``, ``bool`` için ``False`` ve ``str`` için ``''`` elde
+edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> int()
+    0
+    >>> float()
+    0.0
+    >>> str()
+    ''
+    >>> complex()
+    0j
+    >>> bool()
+    False
+
+input Fonksiyonu ve Tür Dönüştürmesi
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Şimdi artık klavyeden (stdin dosyasından) belli bir tür için okumanın neden tür dönüştürmesi gibi yapıldığını
+anlayabiliriz. ``input`` fonksiyonu her zaman string okuması yapmaktadır. Dolayısıyla okunan değerler ``T`` türüne
+``T(input(....))`` biçiminde dönüştürülmektedir. Örneğin:
+
+.. code-block:: python
+
+    a = int(input('Bir sayı giriniz:'))
+
+    print(a * a)
+
+Ya da örneğin:
+
+.. code-block:: python
+
+    a = float(input('Bir sayı giriniz:'))
+
+    print(a * a)
+
+Farklı Türlerle İşlem Yapılması
+-------------------------------
+
+Programlama dillerinde farklı türler ile işlem yapıldığında nasıl bir sonucun elde edileceği programcı tarafından
+biliniyor olması gerekir. C, C++, Java, C# ve Python gibi dillerde farklı türlerle işlem yapılabilmektedir. Ancak
+Swift gibi bazı dillerde farklı türlerle işlemler yapılamamaktadır.
+
+Python'da iki ``int`` iki operand'lı aritmetik operatörlerle işleme sokarsak sonuç ``int`` türden çıkar. Benzer
+biçimde iki ``float`` değeri de aritmetik operatörlerle işleme sokarsak sonuç ``float`` türden çıkacaktır. Ancak
+``int`` bir değer ile ``float`` bir değeri aritmetik işleme sokarsak sonuç yine ``float`` türünden elde
+edilmektedir. Yani:
+
+.. code-block:: text
+
+    int <op> int        => int
+    float <op> float    => float
+    int <op> float      => float
+    float <op> int      => float
+
+Tabii özel bir durum olarak ``/`` operatörünün her zaman ``float`` değer ürettiğine dikkat ediniz. Yani biz iki
+``int`` değeri ``/`` operatörüyle işleme sokarsak sonuç ``int`` türden değil ``float`` türden çıkacaktır.
+Karşılaştırma operatörlerin de her zaman ``bool`` türden değerler ürettiğine dikkat ediniz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> b  = 3.14
+    >>> c = a + b
+    >>> type(c)
+    <class 'float'>
+    >>> b = 10 > 2.3
+    >>> b
+    True
+
+.. code-block:: python
+
+    a = 10
+    b = 3.14
+    c = a + b
+    print(c, type(c))       # 13.14 <class 'float'>
+
+``bool`` türü ile ``int`` türü aritmetik işleme sokulursa sonuç ``int`` türünden, ``bool`` türü ile ``float`` türü
+aritmetik işleme sokulursa sonuç ``float`` türünden, ``bool`` türü ile ``complex`` türü işleme sokulursa sonuç
+``complex`` türünden elde edilmektedir. Bu tür işlemlerde ``bool`` değer ``True`` ise 1 olarak, ``False`` ise 0
+olarak işleme sokulmaktadır. Başka bir deyişle aslında ``bool`` türü aritmetik işlemlere sokulurken yorumlayıcı
+tarafından otomatik olarak ``int`` türüne dönüştürülmektedir. Bu nedenle iki ``bool`` türü de aritmetik işlemlere
+sokulduğunda sonuç ``int`` türünden elde edilmektedir. (``/`` operatörünün ürettiği değer her zaman ``float``
+türdendir.) Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = True + False
+    >>> a
+    1
+    >>> type(a)
+    <class 'int'>
+    >>> a = True * 3.14
+    >>> a
+    3.14
+    >>> type(a)
+    <class 'float'>
+    >>> True / True
+    1.0
+    >>> z = 3j + 2
+    >>> a = z + 1.2
+    >>> a
+    (3.2+3j)
+    >>> type(a)
+    <class 'complex'>
+
+``bool`` türünün diğer türlerle aritmetik işlemlere sokulabilmesi nedeniyle örneğin ``(a > 0) + 10`` gibi ifadeler
+Python'da (tıpkı C'de olduğu gibi) geçerlidir. Java ve C# gibi bazı dillerde ``bool`` türü hiçbir türle aritmetik
+işlemlere sokulamamaktadır.
+
+.. code-block:: python
+
+    a = 10
+    b = True
+    c = a + b
+    print(c, type(c))       # 11 <class 'int'>
+
+    a = 12.34
+    c = a + b
+    print(c, type(c))       # 13.34 <class 'float'>
+
+    a = 3j+2
+    c = a + b
+    print(c, type(c))       # (3+3j) <class 'complex'>
+
+Yukarıda da belirttiğimiz gibi ``int`` bir değerle ``float`` bir değer işleme sokulduğunda sonuç ``float`` türden
+çıkacaktır ancak sonuç üzerinde mantis kayıpları oluşabilir. Eğer oluşan kayıp basamaksal değilse bu bir hata olarak
+değerlendirilmez. Gerçek değere en yakın gerçek değerden büyük olan ya da gerçek değerden küçük olan değer elde edilir.
+Ancak basamaksal bir kayıp söz konusu olursa exception (``OverflowError``) oluşmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> result = 1234567890123456789 + 1.0
+    >>> result
+    1.2345678901234568e+18
+    >>> a = 19872398127398172398172398712938719283719872398172398172398712938712983719827398123798127391827398127
+    398172398172398712398712938712983719823791827398172398172398712983719283791827398172398172983798273498273498
+    723498723984729384792837498273498273498273498723984729384792837498237498237498237498237498237498237123423423
+    4234
+    >>> b = a * 2.0
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    OverflowError: int too large to convert to float
+
+``complex`` türü ile ``int`` türü, ``float`` türü ve ``bool`` türü aritmetik işleme sokulursa sonuç ``complex``
+türünden elde edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 3j+2
+    >>> b = 1
+    >>> c = a + b
+    >>> c
+    (3+3j)
+    >>> b = 1.2
+    >>> c = a + b
+    >>> c
+    (3.2+3j)
+    >>> b = True
+    >>> c = a + b
+    >>> c
+    (3+3j)
+
+str Türünün Toplama ve Çarpma İşlemlerine Sokulması
+---------------------------------------------------
+
+Python'da iki ``str`` türünden değer toplama işlemine sokulabilir ancak diğer aritmetik işlemlere sokulamaz. İki
+``str`` değeri toplandığında yeni bir ``str`` nesnesi yaratılır. Bu yeni ``str`` nesnesinin içerisinde operand olan
+iki string'in birleşiminden oluşan string bulunacaktır. Yani iki ``str`` nesnesinin toplanması iki yazının
+birleştirilmesi (concatenate edilmesi) anlamına gelmektedir. Java, C# gibi pek çok dilde de bu özellik benzer biçimde
+vardır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> k = 'istanbul'
+    >>> result = s + k
+    >>> result
+    'ankaraistanbul'
+
+Java ve C# gibi bazı dillerde ``+`` operatörünün bir operand'ı string ise diğer operand'ı herhangi bir türden
+olabilmektedir. Bu durumda bu dillerde string olmayan operand otomatik olarak string türüne dönüştürülüp yazılar
+birleştirilmektedir. Ancak Python'da ``str`` türü ile diğer türler ``+`` operatörüyle işleme sokulamamaktadır. Bu tür
+durumlarda programcının diğer operand'ı açıkça ``str`` türüne dönüştürmesi gerekir.
+
+.. code-block:: pycon
+
+    >>> s = 'Ankara-'
+    >>> a = 6
+    >>> b = s + a
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: can only concatenate str (not "int") to str
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'Ankara-'
+    >>> a = 6
+    >>> b = s + str(a)
+    >>> b
+    'Ankara-6'
+
+String'lerle ilgili diğer özellikler izleyen bölümlerde ele alınmaktadır.
+
+Python'da bir string ``int`` türden bir değerle çarpılabilir. (Ancak ``int`` türden bir değerle diğer işlemlere
+sokulamaz.) Bu işleme Python dünyasında *yineleme (repetition)* denilmektedir. Örneğin:
+
+.. code-block:: python
+
+    s = 'ali' * 3           # Python'da geçerli
+
+Bu işlem Python'da geçerlidir. (Diğer pek çok programlama dilinde geçerli değildir.) Tabii çarpma işleminin değişme
+özelliği olduğu için operand'ların yerleri de değiştirilebilmektedir. Örneğin:
+
+.. code-block:: python
+
+    s = 3 * 'ali'          # Python'da geçerli
+
+Bir string ``int`` bir değerle çarpıldığında aslında çarpılan değer kadar toplama yapılmaktadır. Yani örneğin:
+
+.. code-block:: python
+
+    s = 'ali' * 3
+
+işlemi aşağıdaki ile eşdeğerdir:
+
+.. code-block:: python
+
+    s = 'ali' + 'ali' + 'ali'
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ali' * 3
+    >>> s
+    'alialiali'
+    >>> s = ' ' * 5 + 'Ankara' + ' ' * 5
+    >>> s
+    '     Ankara     '
+    >>> s = '-' * 10
+    >>> s
+    '----------'
+
+Bir string negatif bir değerle çarpılırsa ya da 0 ile çarpılırsa boş string elde edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ali' * -3
+    >>> s
+    ''
+    >>> s = 'ali' * 0
+    >>> s
+    ''
+
+Veri Yapıları ve Dolaşılabilir Nesneler
+=======================================
+
+Veri Yapıları
+-------------
+
+Aralarında fiziksel ya da mantıksal ilişki olan bir grup nesneden oluşan topluluğa *veri yapısı (data structure)*
+denilmektedir. Veri yapısı her ne kadar tekil bir tamlama gibi söyleniyorsa da aslında çoğul bir anlam ifade
+etmektedir. Python'da ismine *liste (list)*, *demet (tuple)*, *sözlük (dictionary)*, *küme (set)* ve *string (str)*
+denilen built-in biçimde bulunan veri yapıları vardır. Python'daki bu built-in veri yapıları doğrudan dilin
+sentaksıyla desteklenmiş durumdadır. Bu da Python programlamayı oldukça kolaylaştırmaktadır. Biz de kursumuzun bu
+bölümünde Python'daki built-in veri yapıları üzerinde duracağız.
+
+Dolaşılabilir Nesneler
+----------------------
+
+Python'da bazı sınıflara ilişkin nesneler *dolaşılabilir (iterable)* özellik göstermektedir. Bir nesnenin
+dolaşılabilir olması dolaşıldıkça o nesneden birtakım değerlerin elde edilmesi anlamına gelmektedir. Yani
+dolaşılabilir nesneler üzerinde dolaşım (iteration) işlemi yapılabilir. Dolaşım işlemi sırasında biz dolaşılabilir
+nesneden birtakım değerler elde ederiz. Dolaşılabilir nesneler genellikle kendi içlerinde birtakım nesneleri
+tutarlar. Dolaşıldıkça da o tuttukları nesneleri bize verirler. Başka nesneleri tutan nesnelere Java ve C# gibi
+dillerde *collection*, C++'da ise *container* denilmektedir. Şimdiye kadar görmüş olduğumuz temel türlerden yalnızca
+``str`` türü dolaşılabilir bir türdür. Dolayısıyla şimdiye kadar gördüğümüz nesnelerden yalnızca ``str`` nesneleri
+dolaşılabilir nesnelerdir. Yukarıda da belirttiğimiz gibi dolaşılabilir bir nesne dolaşıldığında birtakım değerler
+elde edilmektedir. Örneğin bir string nesnesi dolaşıldığında string'in içerisindeki karakterler elde edilir.
+Örneğin:
+
+.. code-block:: python
+
+    s = 'ankara'
+
+Burada ``s`` dolaşılabilir bir nesnedir. Biz bu ``s`` nesnesini dolaştığımızda sırasıyla ``'a'``, ``'n'``, ``'k'``,
+``'a'``, ``'r'`` ve ``'a'`` string'lerini elde ederiz. Özetle:
+
+- Bir nesne dolaşılabilir ise o nesne dolaşıldığında bize nesneler vermektedir.
+
+- Dolaşılabilir nesnelerin dolaşıldığında bize hangi nesneleri vereceği o dolaşılabilir nesne öğrenilirken
+  öğrenilmelidir. Örneğin string nesneleri dolaşıldığında yazının karakterleri elde edilmektedir.
+
+Dolaşılabilir (iterable) nesnelere çok benzeyen ismine *dolaşım (iterator)* nesneleri de denilen nesneler vardır.
+Dolaşım nesneleri (iterator) de aynı zamanda dolaşılabilir (iterable) nesnelerdir. Dolaşılabilir nesnelerle dolaşım
+nesneleri arasında küçük bir fark vardır. Bir dolaşılabilir nesne dolaşıldıktan sonra yeniden dolaşılabilir. Biz ondan
+yine aynı nesneleri elde ederiz. Ancak bir dolaşım (iterator) nesnesi bir kez dolaşıldıktan sonra artık biter. Biz onu
+bir daha dolaşmak istesek bir şey elde edemeyiz. Başka bir deyişle dolaşılabilir nesneler tekrar tekrar
+dolaşılabilir. Bu durumda her dolaşımda biz yeniden aynı değerleri elde ederiz. Ancak bir dolaşım nesnesi bir kez
+dolaşıldığında artık biter. Biz o nesneyi bir daha dolaşmak istediğimizde artık bir şey elde edemeyiz.
+
+Listeler
+========
+
+Listelerin Yaratılması
+----------------------
+
+Python'da en çok kullanılan veri yapısı liste (list) denilen veri yapısıdır. Listeler diğer programlama
+dillerindeki *dizilere (arrays)* benzetilebilir. Listeler elemanlara sahiptir. Elemanların birer indeks numarası
+vardır. Elimizde bir liste nesnesi varsa biz indeks belirterek onun belli bir elemanına erişebiliriz.
+
+Bir liste yaratmanın çeşitli yolları vardır. Liste yaratmak için en çok kullanılan yöntem köşeli parantez
+sentaksıdır. Köşeli parantezler içerisine ``','`` atomu ile ayrılmış ifadeler girilirse bir liste nesnesi
+yaratılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 'ali', 2.3, True, 20]
+
+Burada ``a`` değişkeni ``list`` türünden bir nesnenin adresini tutmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> x = ['ali', 'veli', 123, True, 3.14]
+    >>> x
+    ['ali', 'veli', 123, True, 3.14]
+    >>> type(x)
+    <class 'list'>
+
+Köşeli parantezler içerisinde listeler için elemanlar girilirken herhangi birer ifade kullanılabilir. Ancak
+programcılar genellikle liste elemanlarını sabit ifadeleri girerek yaratırlar. Örneğin:
+
+.. code-block:: pycon
+
+    >>> x = ['ali', 'veli', 123, True, 3.14]
+    >>> x
+    ['ali', 'veli', 123, True, 3.14]
+    >>> type(x)
+    <class 'list'>
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+    print(a)                    # [10, 20, 30, 40, 50]
+    print(type(a))              # <class 'list'>
+
+Listenin elemanları aynı türden olmak zorunda değildir. (Halbuki C, C++, Java ve C# gibi pek çok dilde diziler aynı
+türden elemanlara sahip olmak zorundadır.) Örneğin:
+
+.. code-block:: python
+
+    a = [10, 3.14, 'ankara', True]
+
+Tabii aslında genellikle liste elemanları aynı türden olur. Örneğin:
+
+.. code-block:: python
+
+    names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+.. code-block:: python
+
+    a = [1, 3.14, 'ankara', False]
+    print(a)                # [1, 3.14, 'ankara', False]
+
+Liste Elemanlarına Erişim
+-------------------------
+
+Listenin belli bir elemanına ``[]`` operatörü ile erişebiliriz. Yani listelerin elemanları bu sayede sanki bağımsız
+nesnelermiş gibi kullanılabilmektedir. Listenin ilk elemanı 0'ıncı indekstedir. Bu durumda ``n`` elemanlı bir listenin
+son elemanı ``(n - 1)``'nci indekste olacaktır. Köşeli parantez içerisine bir ifade yerleştirilebilir. Örneğin ``a``
+bir liste belirtmek üzere ``a[2]``, ``a[i + 2]``, ``a[i + k - 1]`` gibi kullanımlar geçerlidir. Bu durumda önce
+köşeli parantezin içerisindeki ifadenin sayısal değeri hesaplanır. Sonra o değerdeki indekse erişilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> a[1 + 2]
+    40
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    val = a[2] + 100
+    print(val)          # 130
+
+Köşeli parantez içerisindeki indeks belirten ifade ``int`` türden olmak zorundadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a[1.2 + 1]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: list indices must be integers or slices, not float
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    i = 1
+
+    val = a[i + 1]      # köşeli parantez içerisindeki ifade int türden geçerli
+    print(val)
+
+    i = 1.0
+    val = a[i]          # exception! köşeli parantez içerisindeki ifade int türden olmak zorunda
+
+    i = 1
+
+    val = a[i + 2.]     # exception! köşeli parantez içerisindeki ifade int türden olmak zorunda
+
+Bir listenin olmayan bir elemanına erişmeye çalışırsak ``IndexError`` isimli bir exception oluşur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> a[5]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    IndexError: list index out of range
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    val = a[100]            # IndexError oluşur
+
+Listelerin Adres Tutması
+------------------------
+
+Bir ``list`` nesnesi elemanların kendilerini değil adreslerini tutmaktadır. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 'ali', 12.3]
+
+Aslında burada bu listenin ilk elemanı (yani ``a[0]`` elemanı) içerisinde ``10`` değeri bulunan ``int`` türden
+nesnenin adresini, sonraki elemanı (yani ``a[1]`` elemanı) içerisinde *ali* yazısı bulunan ``str`` türünden bir
+nesnenin adresini, son elemanı ise (yani ``a[2]`` elemanı) içerisinde ``12.3`` değeri bulunan ``float`` türden
+nesnenin adresini tutmaktadır. Yani listeleri biz nesnelerin adreslerinden oluşan bir dizi gibi düşünebiliriz.
+
+.. code-block:: pycon
+
+    >>> a = [10, 'ali', 12.3]
+    >>> id(a[0])
+    140710430112472
+    >>> id(a[1])
+    2525876807568
+    >>> id(a[2])
+    2525876929296
+
+Listelerin Değiştirilebilir Olması
+----------------------------------
+
+Listeler *değiştirilebilir (mutable)* türlerdir. Bir türün değiştirilebilir olması demek o türden bir nesnenin
+içeriğinde değişiklik yapılabilmesi demektir. Yani ``list`` türü değiştirilebilir olduğu için biz bir listenin
+elemanlarını atama yoluyla değiştirebiliriz. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+    print(a[0])                 # 10
+    a[0] = 'ali'
+    print(a[0])                 # ali
+    print(a)                    # ['ali', 20, 30, 40, 50]
+
+Listenin bir elemanına değer atadığımızda aslında o elemanın başka bir nesneyi göstermesini sağlamış oluruz.
+Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+
+.. code-block:: text
+
+    a ---------> list_nesnesi
+                 a[0] -----------------> 10 (int nesne)
+                 a[1] -----------------> 20 (int nesne)
+                 a[2] -----------------> 30 (int nesne)
+
+.. code-block:: python
+
+    a[1] = 'ankara'
+
+.. code-block:: text
+
+    a ---------> list_nesnesi
+                 a[0] -----------------> 10 (int nesne)
+                 a[1] -----------------> 'ankara' (str nesnesi)
+                 a[2] -----------------> 30 (int nesne)
+
+Listelerin değiştirilebilir olması liste elemanlarının değiştirilebilir olması anlamına gelmektedir, bu elemanların
+gösterdiği nesnelerin değiştirilebilir olduğu anlamına gelmemektedir.
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    print(a)         # [10, 20, 30, 40, 50]
+
+    a[2] = 'ali'
+
+    print(a)         # [10, 20, 'ali', 40, 50]
+
+Yukarıda da belirttiğimiz gibi listelerin değiştirilebilir olması demek liste elemanlarına başka adreslerin
+atanabilmesi demektir. Örneğin:
+
+.. code-block:: python
+
+    a = [1, 2, 3]
+
+Burada biz listenin 1'inci indisli elemanını değiştirelim:
+
+.. code-block:: python
+
+    a[1] = 100
+
+Burada biz içerisinde ``2`` değeri olan ``int`` nesneyi değiştirmedik. Listenin 1'inci indisli elemanındaki adresi
+değiştirdik. Yani artık listenin 1'inci indisli elemanı içerisinde ``100`` olan başka bir ``int`` nesneyi
+göstermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3]
+    >>> id(a[1])
+    1667362351440
+    >>> a[1] = 100
+    >>> id(a[1])
+    1667362543056
+
+``len`` Fonksiyonu
+------------------
+
+Bir listedeki eleman sayısı built-in ``len`` isimli fonksiyonla elde edilebilir. ``len`` fonksiyonu bize listenin
+eleman sayısını ``int`` bir değer olarak vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> len(a)
+    5
+    >>> b = ['ali', 'veli', 'selami']
+    >>> len(b)
+    3
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    n = len(a)
+    print(n)            # 5
+
+Boş Listeler ve ``list`` Fonksiyonu
+-----------------------------------
+
+Boş liste de söz konusu olabilir. Boş bir liste 0 eleman uzunluğundadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = []
+    >>> len(a)
+    0
+
+.. code-block:: python
+
+    a = []
+
+    n = len(a)
+    print(n)            # 0
+
+Daha önceden de belirttiğimiz gibi ``T`` bir tür belirtmek üzere ``T(...)`` hem ``T`` türüne dönüştürme anlamına
+gelir hem de ``T`` türünden nesne yaratma anlamına gelir. Zaten dönüştürme bir nesne yaratma yoluyla yapılmaktadır.
+Biz tür dönüştürme işlemlerini anlatırken parantezlerin içinin boş bırakılabileceğini de belirtmiştik. Örneğin
+``int()`` ifadesinden içinde ``0`` olan bir ``int`` nesne, ``float()`` ifadesinden içinde ``0`` olan bir ``float``
+nesne elde ederiz. ``bool()`` ifadesi ise bize içerisinde ``False`` değeri olan bir nesne verir. İşte ``list()``
+ifadesi de içi boş bir listeyi bize vermektedir. Yani aşağıdaki iki ifade eşdeğerdir:
+
+.. code-block:: python
+
+    a = list()
+    a = []
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = int()
+    >>> a
+    0
+    >>> b = float()
+    >>> b
+    0.0
+    >>> c = bool()
+    >>> c
+    False
+    >>> d = str()
+    >>> d
+    ''
+    >>> e = complex()
+    >>> e
+    0j
+    >>> f = list()
+    >>> f
+    []
+
+.. code-block:: python
+
+    a = list()
+
+    n = len(a)
+    print(n)            # 0
+
+``list`` fonksiyonuna Dolaşılabilir Nesne Verilmesi
+---------------------------------------------------
+
+``list`` sınıfının tür fonksiyonu olan ``list`` fonksiyonuna biz dolaşılabilir bir nesne verebiliriz. Bu durumda bu
+nesne dolaşılır. Dolaşım sonucunda elde edilen değerlerden liste oluşturulur. Örneğin ``str`` nesneleri dolaşılabilir
+nesnelerdir. Yani ``str`` sınıfı dolaşılabilir bir sınıftır. Bir ``str`` nesnesi dolaşıldığında tek tek string'in
+karakterleri elde edilmektedir. O halde biz ``list`` fonksiyonuna bir string nesnesi verirsek ``list`` fonksiyonu o
+string'i dolaşıp o string'in karakterlerini elde edecek ve o karakterlerden liste oluşturacaktır. Örneğin:
+
+.. code-block:: python
+
+    s = 'ankara'
+    a = list(s)
+
+Burada ``s`` string'i dolaşıldığında sırasıyla ``'a'``, ``'n'``, ``'k'``, ``'a'``, ``'r'``, ``'a'`` ``str``
+nesneleri elde edilmektedir. İşte bu nesnelerden liste oluşturulmuştur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> a = list(s)
+    >>> a
+    ['a', 'n', 'k', 'a', 'r', 'a']
+
+``int`` türü, ``float`` türü, ``bool`` türü, ``complex`` türü, ``NoneType`` türü *dolaşılabilir (iterable)* türler
+değildir. Bu nedenle biz ``list`` fonksiyonuna argüman olarak bu türden değerler veremeyiz. Eğer bunu yaparsak
+exception (``TypeError``) oluşur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> a = list(s)
+    >>> a
+    ['a', 'n', 'k', 'a', 'r', 'a']
+    >>> k = 123
+    >>> a = list(k)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: 'int' object is not iterable
+
+.. code-block:: python
+
+    s = 'ankara'
+
+    a = list(s)
+    print(a)            # ['a', 'n', 'k', 'a', 'r', 'a']
+
+``list`` sınıfının kendisi de dolaşılabilir bir sınıftır. Yani ``list`` nesneleri de dolaşılabilir nesnelerdir. Bir
+``list`` nesnesi dolaşıldığında tek tek liste içerisindeki değerler elde edilmektedir. Örneğin:
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+    b = list(a)
+
+Burada ``a`` listesi dolaşıldığında sırasıyla ``1``, ``2``, ``3``, ``4``, ``5`` değerleri elde edilecektir. İşte bu
+değerlerden yeni bir ``list`` nesnesi oluşturulmuştur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> b = list(a)
+    >>> a
+    [10, 20, 30, 40, 50]
+    >>> b
+    [10, 20, 30, 40, 50]
+    >>> id(a)
+    2525878408576
+    >>> id(b)
+    2525878486912
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+    b = list(a)
+
+    print(a, id(a))
+    print(b, id(b))
+
+Bir liste nesnesi dolaşıldığında listenin elemanları elde edilir demiştik. Tabii burada kastettiğimiz şey listenin
+elemanlarındaki adreslerdir. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+
+Burada biz bu ``a`` listesini dolaştığımızda içerisinde ``10``, ``20``, ``30`` olan ``int`` nesnelerin adreslerini
+elde ederiz. Default durumda *listenin elemanları elde edilir* demekle *bu elemanları gösteren adresler elde edilir*
+demiş oluruz. Dolayısıyla ``list(a)`` işlemi sonucunda aslında ``a`` listesindeki elemanların adreslerinden bir ``b``
+listesi oluşturulmuş olur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30]
+    >>> b = list(a)
+    >>> id(a)
+    2525878486784
+    >>> id(b)
+    2525878487104
+    >>> id(a[0])
+    140710430112472
+    >>> id(b[0])
+    140710430112472
+
+String'lerin Saklanma Biçimi
+----------------------------
+
+Python'da string'ler liste gibi saklanmamaktadır. Örneğin:
+
+.. code-block:: python
+
+    s = 'ali'
+
+Burada ``s``'in gösterdiği yerdeki ``str`` nesnesinin elemanları ``'a'``, ``'l'``, ``'i'`` string'lerini tutan bir
+yapıda değildir. Buradaki string doğrudan *ali* yazısının kendisini tutmaktadır. Dolayısıyla string'in bir
+karakterine eriştiğimizde Python o karakterden yeni bir ``str`` nesnesi yapıp onun adresini vermektedir.
+
+İç İçe Listeler ve Matrisler
+----------------------------
+
+Bir listenin bir elemanı başka bir liste olabilir. Örneğin:
+
+.. code-block:: python
+
+    a = [10, [20, 30, 40], 50]
+
+Burada bu listenin 1'inci indisli elemanı başka bir ``list`` nesnesini göstermektedir. Buradaki organizasyonu
+şekilsel olarak şöyle temsil edebiliriz:
+
+.. code-block:: text
+
+    a ------------> list_nesnesi
+                    ------------------> 10 (int)
+                    ------------------> list_nesnesi
+                                        -----------------> 20 (int)
+                                        -----------------> 30 (int)
+                                        -----------------> 40 (int)
+                    ------------------> 50 (int)
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, [20, 30, 40], 50]
+    >>> a[0]
+    10
+    >>> a[1]
+    [20, 30, 40]
+    >>> a[2]
+    50
+
+Bir listenin içerisindeki listenin elemanlarına ikinci bir köşeli parantez ile erişebiliriz. Yani yukarıdaki örnekte
+``a[1]``'in türü ``list`` biçimindedir. O halde örneğin ``a[1][2]`` gibi bir ifade ile biz ``40`` değerine erişiriz.
+Tabii aslında listenin 1'inci indisli elemanı diğer listenin adresini tutmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, [20, 30, 40], 50]
+    >>> id(a[0])
+    140710430112472
+    >>> id(a[1])
+    2525878486784
+    >>> id(a[2])
+    140710430113752
+    >>> id(a[1][0])
+    140710430112792
+    >>> id(a[1][1])
+    140710430113112
+    >>> id(a[1][2])
+    140710430113432
+
+``a[i][k]`` ifadesinde iki ``[]`` operatörü vardır. Bu operatörler soldan sağa önceliklidir.
+
+Python'da matrisel bir veri yapısı listenin içerisinde liste ile oluşturulmaktadır. Bunun başkaca bir yolu yoktur.
+Örneğin biz 3x3'lük bir matris oluşturmak isteyelim:
+
+.. code-block:: python
+
+    a = [[10, 20, 30], [40, 50, 60], [70, 80, 90]]
+
+Tabii matrisel bir listenin elemanları aynı uzunlukta listelerden oluşmak zorunda değildir. Örneğin:
+
+.. code-block:: python
+
+    a = [[10, 20, 30, 40], [50, 60], [70, 80, 90]]
+
+.. code-block:: python
+
+    a = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+
+    print(a)            # [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+
+    val = a[2][1]
+    print(val)          # 8
+
+    val = a[1][2]
+    print(val)          # 6
+
+Negatif İndeksler
+-----------------
+
+Liste elemanlarına erişirken köşeli parantez içerisindeki indeks belirten değer negatif olabilir. Eğer köşeli
+parantez içerisindeki indeks belirten ifade negatif ise bu özel bir anlam ifade etmektedir. Bu durumda efektif indeks
+(yani gerçek indeks) bu negatif değerle listenin uzunluğu toplanarak elde edilir ve erişim bu efektif indekse
+yapılır. Örneğin ``a[i]`` gibi bir erişimde ``i``'nin negatif bir değerde olduğunu varsayalım. Bu durumda ``a[i]`` ile
+``a[i + len(a)]`` tamamen eşdeğerdir. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+Burada ``a[-1]`` ile aslında ``a[-1 + len(a)]`` aynı anlamdadır. ``-1 + len(a)`` burada ``4`` değerini verir. O
+zaman ``a[-1]`` ifadesi aslında listenin son elemanını belirtmektedir. O halde ``a[-2]`` ifadesi de listenin sondan
+bir önceki elemanını belirtecektir. Yani negatif indeksler sondan başa doğru listeyi indekslemektedir. ``n``
+elemanlı bir listenin son negatif indeksinin ``-n`` olduğuna ancak son pozitif indeksinin ``n - 1`` olduğuna dikkat
+ediniz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> a[-1]
+    50
+    >>> a[-2]
+    40
+    >>> a[-3]
+    30
+    >>> a[-4]
+    20
+    >>> a[-5]
+    10
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    print(a[-1])    # 50
+    print(a[-2])    # 40
+    print(a[-3])    # 30
+    print(a[-4])    # 20
+    print(a[-5])    # 10
+
+Köşeli parantez içerisindeki negatif değer dizinin uzunluğundan büyük olursa bu durumda efektif indeks gerçekten
+negatif olur. Yani bu durum dizide olmayan bir elemana erişmek anlamına gelir. Böylesi durumlarda exception
+(``IndexError``) oluşmaktadır. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+Burada köşeli parantez içerisine yazabileceğimiz en küçük negatif değer ``-5``'tir. Bundan daha küçük negatif
+değerler exception oluşmasına (``IndexError``) yol açacaktır. Yani biz büyük negatif değerler vererek dizinin
+başından daha önceki yerlere erişemeyiz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> a[-5]
+    10
+    >>> a[-6]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    IndexError: list index out of range
+    >>> a[5]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    IndexError: list index out of range
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    print(a[-10])    # exception oluşur! efektif indeks (yani gerçek indeks) -5
+
+Listenin elemanı liste olduğu durumda da negatif indeksler benzer biçimde kullanılabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [[10, 20, 30], [40, 50, 60], [70, 80, 90]]
+    >>> a[-2][-2]
+    50
+    >>> a[-2][2]
+    60
+    >>> a[-1][-1]
+    90
+
+.. code-block:: python
+
+    a = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+
+    val = a[-2][1]      # 5
+
+    print(val)
+
+    val = a[-2][-1]     # 6
+    print(val)
+
+Listelerin negatif indekslenmesi onun son elemanlarına erişme işlemini kolaylaştırmaktadır. Yine bazı algoritmalarda
+bu durum daha okunabilir ve kısa yazımlara olanak sağlamaktadır.
+
+Dilimleme
+---------
+
+Bir liste içindeki bir grup elemanı bir liste olarak elde edebiliriz. Buna Python'da *dilimleme (slicing)*
+denilmektedir. Dilimleme işlemi köşeli parantezlerle yapılmaktadır. Dilimleme sentaksının genel biçimi şöyledir:
+
+.. code-block:: text
+
+    a[start:stop]
+    a[start:stop:step]
+
+Görüldüğü gibi dilimlemede ``step`` kısmı hiç belirtilmeyebilir. Dilimleme ile *listenin start indeksli elemanı dahil
+olacak biçimde ancak stop indeksli elemanı dahil olmayacak biçimde* listenin elemanlarından yeni bir liste
+oluştururuz. ``start``, ``stop`` ve ``step`` ifadeleri ``int`` türden olmak zorundadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> b = a[2:7]
+    >>> b
+    [30, 40, 50, 60, 70]
+    >>> b = a[3:5]
+    >>> b
+    [40, 50]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[2:7]
+    print(b)            # [30, 40, 50, 60, 70]
+
+Dilimleme işleminde ``start`` ya da ``stop`` değerleri liste uzunluğundan büyük olursa liste uzunluğuna
+çekilmektedir. Yani bu durum bir exception oluşturmamaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[3:100]
+    [40, 50, 60, 70, 80, 90, 100]
+    >>> a[8:11]
+    [90, 100]
+    >>> a[8:10]
+    [90, 100]
+
+Dilimleme sırasında ``start`` ile ``stop`` aynı değerdeyse ya da ``start`` değeri ``stop`` değerinden büyükse boş
+liste elde edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[7:8]
+    [80]
+    >>> a[7:7]
+    []
+    >>> a[7:3]
+    []
+    >>> a[70:3]
+    []
+    >>> a[70:3]
+    []
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[3:4]
+    print(b)            # [40]
+
+    b = a[3:3]
+    print(b)            # []
+
+    b = a[5:2]
+    print(b)            # start stop ile aynı olursa ya da stop'tan büyük olursa boş liste elde edilir
+
+    b = a[2:10]
+    print(b)            # [30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[2:20]
+    print(b)            # [30, 40, 50, 60, 70, 80, 90, 100]
+
+Dilimlemede ``start`` ve ``stop`` ifadelerinde negatif indeksler kullanılabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[-5:9]
+    [60, 70, 80, 90]
+    >>> a[-3:-1]
+    [80, 90]
+    >>> a[-1:10]
+    [100]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[5:-2]
+    print(b)            # [60, 70, 80]
+
+    b = a[-5:-1]
+    print(b)            # [60, 70, 80, 90]
+
+Dilimlemede ``start`` ve ``stop`` değerleri negatif girildikten sonra efektif indeks hesaplandığında (yani bu değer
+``len(a)`` ile toplandığında) eğer sonuç negatif çıkıyorsa 0 olarak işleme sokulmaktadır. Bu durumda bir exception
+oluşmamaktadır. Örneğin biz ``start`` ya da ``stop`` için çok büyük negatif değerler kullanırsak aslında 0
+kullanmış gibi oluruz:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[-100:3]
+    [10, 20, 30]
+    >>> a[-100:100]
+    [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[-20:3]        # efektif indeks -10 ama 0 olarak ele alınacak
+    print(b)            # [10, 20, 30]
+
+Dilimlemede ``start`` değeri belirtilmezse ``start`` değerinin 0 olarak girildiği kabul edilmektedir. Eğer ``stop``
+değeri belirtilmezse ``stop`` değerinin de listenin uzunluğu biçiminde girildiği kabul edilmektedir. Örneğin
+``a[:n]`` ifadesi ile ``a[0:n]`` ifadesi eşdeğerdir. ``a[n:]`` ifadesi ile de ``a[n:len(a)]`` ifadesi eşdeğerdir.
+Başka bir deyişle dilimlemede ``start`` belirtilmezse bu durum *baştan itibaren*, ``stop`` belirtilmezse bu durum
+*geri kalan hepsi* anlamına gelmektedir. Tabii ``start`` da ``stop`` da belirtilmeyebilir. Bu durumda listenin tüm
+elemanlarından liste oluşturulur. Yani ``a[:]`` ifadesi ``a[0:len(a)]`` ile eşdeğerdir. Bir listeyi kopyalamak için
+bu yöntemi kullanabiliriz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[:5]
+    [10, 20, 30, 40, 50]
+    >>> a[5:]
+    [60, 70, 80, 90, 100]
+    >>> a[-3:]
+    [80, 90, 100]
+    >>> a[: -1]
+    [10, 20, 30, 40, 50, 60, 70, 80, 90]
+    >>> a[:]
+    [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[:7]       # eğer start belirtilmezse 0 belirtilmiş gibi işlem yapılır.
+    print(b)        # [10, 20, 30, 40, 50, 60, 70]
+
+    b = a[2:]       # stop değeri yazılmazsa listenin uzunluğu yazılmış gibi kabul edilir (yani geri kalan hepsi)
+    print(b)        # [30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[:]        # start ve stop yazılmazsa listenin hepsi elde edilir
+    print(b)        # [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+Dilimlemede step Değeri
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Dilimlemede istenirse ikinci ``':'`` atomunun sağına ``step`` değeri yerleştirilebilmektedir. ``step`` değeri
+atlama miktarını belirtmektedir. ``step`` hiç belirtilmezse sanki 1 olarak belirtilmiş gibi kabul edilir. Tabii elde
+edilecek değerlere hiçbir zaman ``stop`` dahil olmaz. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+Burada şöyle bir dilimleme yapmış olalım:
+
+.. code-block:: python
+
+    b = a[2:7:2]
+
+Burada 2'inci indeksten itibaren (2'inci indeks dahil) 7'inci indekse kadar (7'inci indeks dahil değil) iki iki
+atlanarak dilimleme yapılmaktadır:
+
+.. code-block:: text
+
+    10  20  30  40  50  60  70  80  90  100
+    0    1   2   3   4   5   6   7   8   9
+
+Burada 2, 4 ve 6 indekslerindeki değerler elde edilecektir. Örneğin:
+
+.. code-block:: python
+
+    b = a[2:8:3]
+
+Burada 2, 5 indekslerindeki değerler elde edilecektir.
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> b = a[2:7:2]
+    >>> b
+    [30, 50, 70]
+    >>> b = a[2:8:3]
+    >>> b
+    [30, 60]
+
+Dilimlemede ``step`` değerinin kullanılması seyrektir.
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[2:9:2]
+    print(b)            # [30, 50, 70, 90]
+
+    b = a[:8:3]
+    print(b)            # [10, 40, 70]
+
+``step`` değeri negatif de olabilir. Ancak bu durumda ilerleme yönü ters olur. İlerleme ters olduğu için de ``start``
+indeksinin, ``stop`` indeksinden daha büyük olması gerekir. Yine ``start`` indeksi dahil ``stop`` indeksi dahil
+değildir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[7:2:-1]
+    [80, 70, 60, 50, 40]
+
+Burada ``step`` değeri negatif olduğu için sağdan sola dilimleme yapılacaktır. Artık ``start`` indeks 7 (dahil)
+``stop`` indeks 2 (dahil değil) biçimindedir. ``step`` negatif ise bu durumda ``start`` indeksinin boş bırakılması
+*listenin uzunluğu - 1* anlamına, ``stop`` indeksinin boş bırakılması *efektif -1* anlamına (yani ilk eleman dahil
+olacak biçimde hepsi anlamına) gelmektedir. Örneğin ``a[:2:-1]`` ifadesinde ilerleme yönü terstir. ``start``
+indeksi belirtilmemiştir. Bu durumda sanki ``start`` yerine ``len(a) - 1`` yazılmış gibi işlem yapılır. Başka bir
+deyişle ifadenin eşdeğeri ``a[len(a) - 1:2:-1]`` biçimindedir. Örneğin ``a[4::-1]`` ifadesinde ilerleme yönü yine
+terstir. ``stop`` belirtilmemiştir. Bu durumda sanki efektif -1 gibi, başka bir deyişle ``stop`` indeks
+``-len(a) - 1`` gibi ele alınmaktadır. İfadenin eşdeğeri ``a[4:-len(a)-1:-1]`` biçimindedir. Özetle ``step`` değeri
+negatif ise ``start`` belirtilmediği durumda *son elemandan itibaren başa doğru*, ``stop`` belirtilmediği durumda
+*ilk elemana kadar (o da dahil)* dilimleme anlamı oluşmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[:2:-1]
+    [100, 90, 80, 70, 60, 50, 40]
+    >>> a[4::-1]
+    [50, 40, 30, 20, 10]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[8:2:-1]       # 8 dahil 2 dahil değil ters yönde hareket
+    print(b)            # [90, 80, 70, 60, 50, 40]
+
+    b = a[:2:-1]
+    print(b)            # [100, 90, 80, 70, 60, 50, 40]
+
+    b = a[4::-1]        # 4'üncü indeksten başa kadar hepsi
+    print(b)            # [50, 40, 30, 20, 10]
+
+Python'da bir listeyi tersyüz etmek için ``a[::-1]`` kalıbı sıkça kullanılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[::-1]
+    [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    b = a[::-1]       # listeyi ters olarak elde ederiz
+    print(b)          # [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]
+
+Dilimleme Yoluyla Liste Elemanlarının Güncellenmesi
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Dilimleme yoluyla liste elemanları güncellenebilir. Eğer ``step`` belirtilmezse bu işlemin genel sentaksı şöyledir:
+
+.. code-block:: text
+
+    a[start:stop] = <dolaşılabilir nesne>
+
+Bu durumda önce dilimlenen elemanlar silinir, sonra onların yerine dolaşılabilir nesnedeki elemanlar ``start``
+indeksten itibaren insert edilir. Burada silinen eleman sayısı ile dolaşılabilir nesnedeki eleman sayısının aynı
+olması gerekmemektedir. (Ayrıca burada atama operatörü yerine Walrus operatörünü kullanamayız.) Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[2:6] = [100, 200]
+    >>> a
+    [10, 20, 100, 200, 70, 80, 90, 100]
+
+Burada önce ``a`` listesinin ``2:6`` elemanları silinip aşağıdaki durum elde edilmiştir:
+
+.. code-block:: text
+
+    [10, 20, 70, 80, 90, 100]
+
+Sonra da 2'inci indeksten itibaren ``100`` ve ``200`` değerleri listeye insert edilmiştir. Böylece aşağıdaki gibi bir
+durum oluşmuştur:
+
+.. code-block:: text
+
+    [10, 20, 100, 200, 70, 80, 90, 100]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    a[2:6] = [1, 2, 3, 4, 5, 6, 7]
+    print(a)                    # [10, 20, 1, 2, 3, 4, 5, 6, 7, 70, 80, 90, 100]
+
+Dilimleme ile Güncelleme, Sığ Kopyalama ve Liste Metotları
+==========================================================
+
+Dilimleme Yoluyla Atama
+-----------------------
+
+String'lerin de dolaşılabilir nesneler olduğunu anımsayınız. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+    >>> a[2:6] = 'ankara'
+    >>> a
+    [10, 20, 'a', 'n', 'k', 'a', 'r', 'a', 70, 80, 90]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    a[2:6] = 'ankara'
+    print(a)        # [10, 20, 'a', 'n', 'k', 'a', 'r', 'a', 70, 80, 90, 100]
+
+Dolaşılabilir nesnede hiç eleman yoksa bu durum bir silme anlamına gelecektir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+    >>> a[2:6] = []
+    >>> a
+    [10, 20, 70, 80, 90]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    a[2:6] = []
+    print(a)        # [10, 20, 70, 80, 90, 100]
+
+Dilimleme yoluyla liste elemanları güncellenirken eğer ``step`` değeri belirtilirse bu durumda atanan dolaşılabilir
+nesnenin eleman sayısı dilimleme yoluyla silinecek eleman sayısı ile aynı olmak zorundadır. (Python standard
+kütüphane dokümanlarında ``step`` değerinin 1 olması durumunda da atanan dolaşılabilir nesnenin eleman sayısının
+dilimlemeden elde edilen eleman sayısı ile aynı olması gerektiği dolaylı olarak belirtilmektedir. Ancak CPython
+gerçekleştirimi ``step`` değeri 1 olarak girildiğinde sanki ``step`` değeri hiç belirtilmemiş gibi işlem
+yapmaktadır.) Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+    >>> a[2:8:2] = [1, 2, 3]
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+    >>> a[2:8:2] = [1, 2, 3, 4, 5]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: attempt to assign sequence of size 5 to extended slice of size 3
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+    # exception oluşur! dilimlemeden 2 eleman elde edildi, ancak dolaşılabilir nesnede 3 eleman var
+    a[2:6:2] = [1, 2, 3]
+
+    print(a)
+
+Dilimleme yoluyla atama yapılırken dilimleme sonucunda hiçbir eleman seçilmiyorsa bu durum ``start`` indeks'ten
+itibaren insert işlemi anlamına gelmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[3:3] = 'ali'
+    >>> a
+    [10, 20, 30, 'a', 'l', 'i', 40, 50, 60, 70, 80, 90, 100]
+
+Listenin belli bir elemanına atama yapmak ile dilimleme yoluyla atama yapmak arasındaki farklılığa dikkat ediniz:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[0] = [1, 2, 3, 4, 5]
+    >>> a
+    [[1, 2, 3, 4, 5], 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[0:1] = [1, 2, 3, 4, 5]
+    >>> a
+    [1, 2, 3, 4, 5, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+Biz dilimleme yapmadan bir dolaşılabilir nesneyi belli bir indekse atadığımızda listenin o indeksine dolaşılabilir
+nesnenin kendisi atanmaktadır. Halbuki dilimleme yoluyla atama yapıldığında dolaşılabilir nesnenin elemanları
+dilimlenen elemanların yerlerine insert edilmektedir.
+
+Dilimleme yoluyla güncelleme yapılırken ``step`` değeri negatif ise yine dolaşılabilir nesnedeki eleman sayısı
+dilimlenen eleman sayısı kadar olmak zorundadır. Ancak bu durumda elemanlar ters yönde insert edilecektir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[7:2:-1] = [100, 200, 300, 400, 500]
+    >>> a
+    [10, 20, 30, 500, 400, 300, 200, 100, 90, 100]
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a[7:2:-2] = [100, 200, 300]
+    >>> a
+    [10, 20, 30, 300, 50, 200, 70, 100, 90, 100]
+
+Dilimlemenin Sığ Kopyalama Olması
+---------------------------------
+
+Listeyi dilimlediğimizde biz yeni bir ``list`` nesnesi oluşturmuş oluruz. Ancak bu yeni oluşturulan ``list`` nesnesi
+aslında dilimlenen ``list`` nesnesindeki dilimlenen elemanların adreslerinden oluşmaktadır. Yani dilimleme işlemi
+*sığ kopyalama (shallow copy)* biçiminde yapılmaktadır. Sığ kopyalama yeni oluşturulan listenin elemanlarının
+dilimlenen listenin dilimlenen elemanlarıyla aynı nesneleri göstermesi anlamına gelmektedir. Yani sığ kopyalama
+sırasında dilimlenen listedeki adresler yeni oluşturulan listeye kopyalanmaktadır. Böylece dilimlenen listenin
+ilgili elemanlarıyla yeni oluşturulan listenin elemanları aynı nesneleri gösterir hale gelmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> b = a[2:4]
+
+Burada ``b`` listesi 2 elemanlıdır. ``b`` listesinin 0'ınci indeksli elemanı aslında ``a`` listesinin 2'inci
+indeksli elemanı ile aynı nesneyi, ``b`` listesinin 1'inci indeksli elemanı da ``a`` listesinin 3'üncü indeksli
+elemanı ile aynı nesneyi gösterecektir. Bu durumu aşağıdaki gibi ispatlayabiliriz:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> b = a[2:4]
+    >>> id(a)
+    1620015142592
+    >>> id(b)
+    1620015144768
+    >>> id(a[2])
+    1619975761104
+    >>> id(b[0])
+    1619975761104
+    >>> id(a[3])
+    1619975761424
+    >>> id(b[1])
+    1619975761424
+
+Burada ``a[2]`` elemanının gösterdiği nesne ile ``b[0]`` elemanının gösterdiği nesnenin, ``a[3]`` elemanının
+gösterdiği nesne ile de ``b[1]`` elemanının gösterdiği nesnenin aynı nesneler olduğuna dikkat ediniz.
+
+Eğer dilimleme işleminde asıl listenin elemanlarının gösterdiği yerdeki nesnelerin de kopyasından çıkarılıyor olsaydı
+bu durumda *derin kopyalama (deep copy)* söz konusu olurdu. Ancak Python dilimlemesi sığ kopyalama yoluyla
+yapılmaktadır.
+
+Listeler değiştirilebilir (mutable) nesneler olduğuna göre listenin elemanı bir liste ise dilimlemede yeni
+oluşturulan listeye bu eleman olan listenin adresi kopyalanacaktır. Bu durumda bu eleman olan listede yapılacak
+değişiklik her iki listede de görünür olacaktır. Aşağıdaki örneğe dikkat ediniz:
+
+.. code-block:: pycon
+
+    >>> a = [10, [20, 30, 40], 50]
+    >>> b = a[0:2]
+    >>> b[1][0] = 100
+    >>> a
+    [10, [100, 30, 40], 50]
+    >>> b
+    [10, [100, 30, 40]]
+    >>> a[1][1] = 200
+    >>> a
+    [10, [100, 200, 40], 50]
+    >>> b
+    [10, [100, 200, 40]]
+
+Bu örnekte ``id(a[1])`` ile ``id(b[1])``'in aynı olduğuna dikkat ediniz:
+
+.. code-block:: pycon
+
+    >>> b = a[0:2]
+    >>> id(a[1])
+    2644868980608
+    >>> id(b[1])
+    2644868980608
+    >>> a[1] is b[1]
+    True
+
+Metotlar
+--------
+
+Anımsanacağı gibi bir sınıf içerisindeki fonksiyonlara Python'da *metot (method)* denilmekteydi. Bir metodun aynı
+sınıf türünden bir değişkenle ``.`` operatörü kullanılarak çağrılması gerektiğini anımsayınız. Örneğin:
+
+.. code-block:: python
+
+    a.foo()
+
+Burada ``a`` hangi sınıf türündense ``foo`` da o sınıfın bir metodudur. Metotlar belli bir nesne üzerinde işlem yapan
+fonksiyonlardır. Dolayısıyla ``a.foo()`` ifadesinde ``foo`` metodu ``a`` nesnesi üzerinde (``a`` değişkeninin
+gösterdiği nesne üzerinde) işlem yapmaktadır. Örneğin:
+
+.. code-block:: python
+
+    x = [1, 2, 3, 4, 5]
+
+Burada ``x`` ``list`` sınıfı türünden bir değişkendir. ``foo`` ``list`` sınıfının bir metodu olsun:
+
+.. code-block:: python
+
+    x.foo(...)
+
+Burada ``foo`` bu ``x`` nesnesi üzerinde onun elemanları ile ilgili bir işlem yapacaktır. Eğer fonksiyonlar bir sınıf
+içerisinde değilse belli bir nesne üzerinde işlem yapmak yerine genel işlemleri yapmak üzere yazılmış olurlar.
+
+append Metodu
+~~~~~~~~~~~~~
+
+``list`` sınıfının ``append`` isimli metodu çağrıldığı nesnenin sonuna yeni bir eleman ekler. Örneğin:
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]             # [1, 2, 3, 4, 5]
+
+    print(a)
+    a.append('ankara')              # [1, 2, 3, 4, 5, 'ankara']
+    print(a)
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = ['ali', 'veli', 'selami']
+    >>> a.append(100)
+    >>> a.append(200)
+    >>> a
+    ['ali', 'veli', 'selami', 100, 200]
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+    print(a)                # [10, 20, 30]
+
+    a.append(100)
+    print(a)                # [10, 20, 30, 100]
+
+    a.append('ali')
+    print(a)                # [10, 20, 30, 100, 'ali']
+
+    a.append(12.4)
+    print(a)                # [10, 20, 30, 100, 'ali', 12.4]
+
+``append`` her zaman tek bir nesnenin eklenmesine yol açmaktadır. Yani ``append`` ile biz listeye liste eklemek
+istesek listenin içerisindekiler eklenmeyecektir. Listenin kendisi tek bir eleman olarak eklenecektir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a.append([100, 200, 300])
+    >>> a
+    [10, 20, 30, 40, 50, [100, 200, 300]]
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+    print(a)                # [10, 20, 30]
+
+    a.append([100, 200, 300])
+    print(a)                # [10, 20, 30, [100, 200, 300]]
+
+extend Metodu
+~~~~~~~~~~~~~
+
+Bir listenin sonuna birden fazla eleman eklemek için ``extend`` metodu kullanılmaktadır. ``extend`` metodu bizden
+dolaşılabilir bir nesne alır. O nesneyi dolaşarak elde ettiği tüm nesneleri listeye ekler. Listelerin ve string'lerin
+dolaşılabilir nesneler olduğunu anımsayınız. Eğer ``extend`` metoduna dolaşılabilir olmayan bir argüman girersek
+exception (``TypeError``) oluşacaktır. ``extend`` metodu tek bir argüman almaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> a.extend([100, 200, 300])
+    >>> a
+    [10, 20, 30, 40, 50, 100, 200, 300]
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+    print(a)            # [10, 20, 30]
+
+    a.extend([1, 2, 3, 4, 5])
+    print(a)            # [10, 20, 30, 1, 2, 3, 4, 5]
+
+``str`` sınıfı dolaşılabilir bir sınıf olduğuna göre bir string'in karakterlerini ``extend`` metodu ile listeye
+ekleyebiliriz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> a.extend('ankara')
+    >>> a
+    [10, 20, 30, 40, 50, 'a', 'n', 'k', 'a', 'r', 'a']
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+    print(a)            # [10, 20, 30]
+
+    a.extend('ankara')
+    print(a)            # [10, 20, 30, 'a', 'n', 'k', 'a', 'r', 'a']
+
+Aşağıdaki örneğe dikkat ediniz:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> a.extend([[100, 200, 300], [400, 500, 600]])
+    >>> a
+    [10, 20, 30, 40, 50, [100, 200, 300], [400, 500, 600]]
+
+Burada ``extend`` metoduna listelerden oluşan bir liste argüman olarak verilmiştir. Böyle bir durumda tabii ana nesne
+dolaşılmaktadır. Örneğimizde bu nesne dolaşıldığında iki ayrı liste elde edilmektedir. Bu iki ayrı liste asıl listeye
+eklenmiştir.
+
+index Metodu
+~~~~~~~~~~~~
+
+``list`` sınıfının ``index`` isimli metodu parametresiyle aldığı nesneyi listede arar. Eğer bulursa ilk bulduğu
+yerin indeks numarasıyla geri döner. Eğer bulamazsa exception (``ValueError``) oluşmaktadır. (Dolayısıyla bu metot
+genellikle zaten var olduğunu bildiğimiz bir elemanın yerini aramak için kullanılmaktadır.) Bu metot bize ``int``
+türünden index belirten bir değer vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 2, 7, 8, 19, 41]
+    >>> result = a.index(19)
+    >>> result
+    4
+    >>> result = a.index(30)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: 30 is not in list
+
+İleride ayrı bir konuda ele alınacak olsa da şimdiden bir noktayı belirtmek istiyoruz: Python'da farklı sınıflar
+türünden (``int``, ``float`` ve ``bool`` haricinde) değişkenler ``==`` ve ``!=`` operatörleriyle karşılaştırıldığında
+``==`` işlemi her zaman ``False``, ``!=`` işlemi her zaman ``True`` vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> 'ali' == 19
+    False
+
+Dolayısıyla ``index`` metoduyla arama yapılırken liste içerisinde farklı türlerden nesneler varsa bunlar asla
+aradığımız değere eşit olamayacağı için geçilmektedir. ``index`` metodunun her eleman için ``==`` karşılaştırması
+yaptığını düşünebilirsiniz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 5, 'ali', 43, 21]
+    >>> result = a.index(43)
+    >>> result
+    3
+    >>> result = a.index('ali')
+    >>> result
+    2
+
+Eğer değer liste içerisinde birden fazla yerde varsa ``index`` metodu değerin listede ilk bulunduğu indeksi
+vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 4, 7, 8, 4, 7]
+    >>> result = a.index(4)
+    >>> result
+    1
+
+``index`` metodu aslında iki argümanla ya da üç argümanla da çağrılabilir. Eğer metodu biz iki argümanla
+çağırıyorsak birinci argüman aranacak değeri, ikinci argüman ise aramanın başlatılacağı indeksi belirtir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 4, 5, 8, 9, 4, 8]
+    >>> result = a.index(4, 2)
+    >>> result
+    5
+
+Burada ``4`` değeri aranmıştır. Ancak arama baştan itibaren değil 2'inci indeksten itibaren başlatılmıştır. Eğer
+``index`` metodu üç argümanla çağrılırsa üçüncü argüman aramanın bitirileceği indeksi belirtir. Ancak bu indeks
+aramaya dahil değildir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 4, 5, 8, 9, 4, 8]
+    >>> result = a.index(4, 2, 5)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: 4 is not in list
+
+Burada ``4`` değeri aranmak istenmiştir. Ancak arama 2'inci indeksten başlatılıp 5'inci indekse kadar devam
+ettirilmiştir. Fakat 5'inci indeks aramaya dahil olmadığı için exception oluşmuştur. Tabii aramanın başlatılacağı ve
+bitirileceği indeks negatif indeks olarak da belirtilebilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 4, 5, 8, 9, 4, 8]
+    >>> result = a.index(8, -6, -1)
+    >>> result
+    3
+    >>> result = a.index(8, -6, 6)
+    >>> result
+    3
+
+.. code-block:: python
+
+    a = [1, 3, 5, 'ali', 'veli', 7, 'veli']
+
+    result = a.index('veli')
+    print(result)               # 4
+
+count Metodu
+~~~~~~~~~~~~
+
+``list`` sınıfının ``count`` isimli metodu bizden bir değer alır. Liste içerisinde o değerden kaç tane olduğunu bize
+verir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 3, 7, 4, 3, 8, 3, 4, 3]
+    >>> result = a.count(3)
+    >>> result
+    4
+    >>> result = a.count(10)
+    >>> result
+    0
+    >>> result = a.count('ali')
+    >>> result
+    0
+
+.. code-block:: python
+
+    a = [3, 5, 7, 7, 4, 7, 9, 7]
+
+    result = a.count(7)
+    print(result)           # 4
+
+    result = a.count(5)
+    print(result)           # 1
+
+    result = a.count(70)
+    print(result)           # 0
+
+pop Metodu
+~~~~~~~~~~
+
+Bir listeden tek bir elemanı silmek için ``pop`` isimli metot kullanılabilir. Bu metot argümansız kullanılırsa son
+eleman silinir. Argümanlı olarak kullanılırsa belirtilen indeksteki eleman silinir. Yani metot argümanlı ya da
+argümansız kullanılabilmektedir. Metot argümanlı kullanılacaksa argüman index belirtmelidir. ``pop`` silinen
+elemanın kendisini de bize geri dönüş değeri olarak vermektedir. ``pop`` metoduna verilen index sınır dışındaysa ya
+da liste boşsa exception (``IndexError``) oluşur. ``pop`` metodu negatif indeksleri kabul etmektedir. Bu durumda
+negatif indeks değerleri yine ``list`` uzunluğu ile toplanıp efektif indeks elde edilmektedir. Yani örneğin
+``a.pop(-2)`` işlemi son elemandan bir önceki elemanı siler. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> result = a.pop()
+    >>> result
+    50
+    >>> a
+    [10, 20, 30, 40]
+    >>> result = a.pop(2)
+    >>> result
+    30
+    >>> a
+    [10, 20, 40]
+    >>> result = a.pop(-2)
+    >>> result
+    20
+    >>> a
+    [10, 40]
+    >>> a.pop(10)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    IndexError: pop index out of range
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+    print(a)                    # [10, 20, 30, 40, 50]
+
+    a.pop()
+
+    print(a)                    # [10, 20, 30, 40]
+
+    a = [10, 20, 30, 40, 50]
+    a.pop(2)
+
+    print(a)                    # [10, 20, 40, 50]
+
+remove Metodu
+~~~~~~~~~~~~~
+
+``list`` sınıfının ``remove`` metodu da silme yapar. Ancak silinecek eleman ``pop`` metodunda olduğu gibi indeks
+numarasıyla değil bizzat değeriyle belirtilmektedir. ``remove`` metodu parametresiyle belirtilen değeri liste
+içerisinde arar. Eğer onu bulursa yalnızca ilk bulduğunu siler, eğer bulamazsa exception (``ValueError``) oluşur.
+``remove`` metodu bize herhangi bir geri dönüş değeri vermez. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [3, 7, 9, 'ali', 3]
+    >>> a.remove('ali')
+    >>> a
+    [3, 7, 9, 3]
+    >>> a.remove(3)
+    >>> a
+    [7, 9, 3]
+    >>> a.remove('veli')
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: list.remove(x): x not in list
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 40]
+    print(a)                    # [10, 20, 30, 40, 50, 40]
+
+    a.remove(40)
+    print(a)                    # [10, 20, 30, 50, 40]
+
+clear Metodu
+~~~~~~~~~~~~
+
+``clear`` isimli metot listenin tüm elemanlarını siler. Yani liste 0 elemanlı boş bir liste haline gelir. ``clear``
+metodunun parametresi yoktur.
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+    print(a)                    # [10, 20, 30, 40, 50]
+
+    a.clear()
+    print(a)                    # []
+
+reverse Metodu
+~~~~~~~~~~~~~~
+
+``list`` sınıfının ``reverse`` metodu listeyi ters yüz eder. Bu metot bize bir geri dönüş değeri vermez. Ters yüz
+etme işlemi nesnenin üzerinde (*in place* biçimde) yapılmaktadır. ``a`` bir liste belirtmek üzere ``a[::-1]`` ifadesi
+de listeyi ters yüz eder. Ancak bu işlem ters yüz edilmiş yeni bir liste vermektedir. Bu işlem sonucunda ``a``
+listesinde bir değişiklik olmamaktadır. Bir işlemin *yerinde (in place)* yapılması metodun çağrıldığı nesne üzerinde
+işlemin uygulanması anlamına gelmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    >>> a.reverse()
+    >>> a
+    [100, 90, 80, 70, 60, 50, 40, 30, 20, 10]
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+    print(a)                    # [10, 20, 30, 40, 50]
+
+    b = a[::-1]
+    print(a)                    # [10, 20, 30, 40, 50]
+    print(b)                    # [50, 40, 30, 20, 10]
+
+    a.reverse()
+    print(a)                    # [50, 40, 30, 20, 10]
+
+Yukarıda da belirttiğimiz gibi bir veri yapısının (``list``, ``dict`` vs.) bir metodu işlemi veri yapısının üzerinde
+yapıyorsa buna *in place* işlem denilmektedir. Tabii her metot işlemini *in place* yapmayabilir. Metot işlem
+yapılmış yeni bir veri yapısını bize verebilir. Bu *in place* bir işlem değildir. Örneğin ``a.reverse()`` ile biz
+*in place* bir işlem yapmış olduk. Ancak ``a[::-1]`` işlemi *in place* bir işlem değildir.
+
+sort Metodu
+~~~~~~~~~~~
+
+``list`` sınıfının ``sort`` isimli metodu liste elemanlarını *in place* biçimde sıraya dizmektedir. Default durum
+küçükten büyüğe sıraya dizmedir. ``sort`` metodu bize bir değer vermez. Bizzat elemanları nesne üzerinde sıraya dizer
+(*in place* işlem). ``sort`` metodu *stable* sort yapmaktadır. Stable sort aynı elemanların sort edilmiş listede
+orijinal listedeki sırasına göre yan yana sıraya dizilmesi anlamına gelmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [4, 17, 2, 21, 8, -4]
+    >>> a.sort()
+    >>> a
+    [-4, 2, 4, 8, 17, 21]
+
+.. code-block:: python
+
+    a = [3, 6, 2, 8, 16, -4, 9, 22]
+
+    a.sort()
+    print(a)            # [-4, 2, 3, 6, 8, 9, 16, 22]
+
+``sort`` metodu sıraya dizme işleminde listenin elemanları arasında ``<`` karşılaştırması yapmaktadır. Eğer listenin
+herhangi iki elemanı arasında ``<`` karşılaştırması yapılamazsa bu durumda exception (``TypeError``) oluşur. Örneğin
+listenin bir elemanı ``str`` bir elemanı ``int`` türden olsun. Bu iki eleman ``<`` operatörüyle karşılaştırılamaz. Bu
+durumda ``sort`` işlemi exception'a yol açacaktır. Tabii string'ler kendi aralarında ``<`` operatörüyle
+karşılaştırılabilmektedir:
+
+.. code-block:: pycon
+
+    >>> a = ['veli', 'ali', 'sacit', 'ayşe', 'talat']
+    >>> a.sort()
+    >>> a
+    ['ali', 'ayşe', 'sacit', 'talat', 'veli']
+
+.. code-block:: python
+
+    a = [3, 6, 'ali', 8, 16.2, -4, True, 'veli']
+
+    a.sort()            # exception oluşur!
+
+``sort`` metodu default durumda listeyi küçükten büyüğe (ascending) sıraya dizmektedir. Listeyi büyükten küçüğe
+(descending) sıraya dizmek için ``reverse=True`` isimli parametresinin kullanılması gerekir. (Yani ``a.sort()`` ile
+``a.sort(reverse=False)`` aynı anlamdadır.)
+
+.. code-block:: python
+
+    a = ['izmir', 'adana', 'samsun', 'kayseri', 'sivas']
+    print(a)                    # ['izmir', 'adana', 'samsun', 'kayseri', 'sivas']
+
+    a.sort(reverse=True)        # büyükten küçüğe
+    print(a)                    # ['sivas', 'samsun', 'kayseri', 'izmir', 'adana']
+
+    a.sort()
+    print(a)                    # ['adana', 'izmir', 'kayseri', 'samsun', 'sivas']
+
+reversed, sorted, in, del ve Liste Toplama
+==========================================
+
+reversed Fonksiyonu
+-------------------
+
+``list`` sınıfının ``reverse`` metodunun yanı sıra ayrıca ``reversed`` isimli bir built-in fonksiyon (metot değil) da
+vardır. Bu ``reversed`` fonksiyonu bizden dolaşılabilir bir nesne alır. Onun ters yüz edilmiş halini bize dolaşım
+nesnesi (iterator) biçiminde verir. ``reversed`` fonksiyonu *in place* bir işlem yapmaz. ``reversed`` fonksiyonu bize
+bir liste değil bir dolaşım nesnesi vermektedir. Yani biz ters yüz edilmiş değerleri o dolaşım nesnesini dolaşarak
+elde edebiliriz. Dolaşım nesnelerinin bir kez dolaşıldığında bittiğini, ancak dolaşım nesnelerinin dolaşılabilir
+nesneler gibi de kullanılabildiğini anımsayınız.
+
+``list`` fonksiyonu dolaşılabilir nesneyi alarak ondan bir liste oluşturabildiğine göre biz ``reversed``
+fonksiyonundan elde ettiğimiz dolaşım nesnesini ``list`` fonksiyonuna verirsek yine ters yüz edilmiş yeni bir liste
+elde edebiliriz:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3, 4, 5]
+    >>> result = reversed(a)
+    >>> type(result)
+    <class 'list_reverseiterator'>
+    >>> b = list(result)
+    >>> b
+    [5, 4, 3, 2, 1]
+    >>> a
+    [1, 2, 3, 4, 5]
+
+``reversed`` fonksiyonu argüman olarak yalnızca liste almaz. Aslında dolaşılabilir herhangi bir nesneyi argüman
+alabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> result = reversed(s)
+    >>> type(result)
+    <class 'reversed'>
+    >>> b = list(result)
+    >>> b
+    ['a', 'r', 'a', 'k', 'n', 'a']
+
+.. code-block:: python
+
+    a = ['izmir', 'adana', 'samsun', 'kayseri', 'sivas']
+    print(a)                    # ['izmir', 'adana', 'samsun', 'kayseri', 'sivas']
+
+    b = reversed(a)
+    c = list(b)
+
+    print(c)                    # ['sivas', 'kayseri', 'samsun', 'adana', 'izmir']
+    print(a)                    # ['izmir', 'adana', 'samsun', 'kayseri', 'sivas']
+
+Aslında biz ``reversed`` fonksiyonunu her *dolaşılabilir* nesneyle kullanamayız. ``reversed`` fonksiyonu
+*tersten dolaşılabilir (reverse iterable)* nesneler ile kullanılabilmektedir. Bu bağlamda listeler, string'ler aynı
+zamanda tersten dolaşılabilir biçimdedir. Bu nedenle biz ``reversed`` fonksiyonunu listeler ve string'lerle
+kullanabilmekteyiz.
+
+.. code-block:: python
+
+    s = list(reversed('ankara'))
+    print(s)            # ['a', 'r', 'a', 'k', 'n', 'a']
+
+sorted Fonksiyonu
+-----------------
+
+``sort`` işlemi için ``sorted`` isimli global built-in bir fonksiyon da bulunmaktadır. Bu fonksiyon bize her zaman
+sort edilmiş yeni bir liste vermektedir. Fonksiyon dolaşılabilir herhangi bir nesneyi parametre olarak
+alabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [5, 4, 3, 2, 1]
+    >>> b = sorted(a)
+    >>> a
+    [5, 4, 3, 2, 1]
+    >>> b
+    [1, 2, 3, 4, 5]
+    >>> a = sorted('ankara')
+    >>> a
+    ['a', 'a', 'a', 'k', 'n', 'r']
+
+.. code-block:: python
+
+    a = [3, 6, 1, 34, 51, 23, 10]
+    print(a)            # [3, 6, 1, 34, 51, 23, 10]
+
+    b = sorted(a)
+    print(b)            # [1, 3, 6, 10, 23, 34, 51]
+
+    a = 'ankara'
+    b = sorted(a)
+    print(b)            # ['a', 'a', 'a', 'k', 'n', 'r']
+
+in Operatörü
+------------
+
+Python'da pek çok veri yapısı ile kullanılabilen ``in`` isimli iki operandlı araek özel amaçlı bir operatör
+bulunmaktadır. ``in`` operatörünün sol tarafındaki operand olup olmadığı kontrol edilecek değeri belirtir. Sağ
+tarafındaki operand ise arama yapılacak nesneyi belirtir. Bu operatör eğer sol tarafındaki operand ile belirtilen
+değer sağ tarafındaki operand ile belirtilen veri yapısında var ise ``True``, yok ise ``False`` üretmektedir. Yani
+``in`` operatörü ``bool`` bir değer üretmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 4, 7, 'ali', 5]
+    >>> 5 in a
+    True
+    >>> 8 in a
+    False
+    >>> s = 'istanbul'
+    >>> 'i' in s
+    True
+    >>> 'k' in s
+    False
+
+String'lerde ``in`` operatörü yazının ardışıl kısımlarını aramak için de kullanılabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'bugün hava çok sıcak'
+    >>> 'sıcak' in s
+    True
+
+.. code-block:: python
+
+    a = [3, 6, 1, 34, 51, 23, 10]
+
+    result = 34 in a            # 34 değeri a içinde var mı?
+    print(result)               # True
+
+    result = 'ali' in a         # 'ali' değeri a içinde var mı?
+    print(result)               # False
+
+Biz *bir liste içerisinde başka bir liste var mı* sorusu için de ``in`` operatörünü kullanabiliriz. ``in``
+operatörü ``==`` karşılaştırması yapmaktadır. İki listenin bu biçimde karşılaştırılması ileride ele alınacaktır.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, [3, 4], 5, 6]
+    >>> [3, 4] in a
+    True
+    >>> [4, 3] in a
+    False
+
+Burada ``[4, 3] in a`` ifadesinin ``False`` değer ürettiğine dikkat ediniz. Çünkü ``[4, 3]`` listesi ``[3, 4]``
+listesine eşit değildir.
+
+.. code-block:: python
+
+    a = [3, 6, 1, [34, 51], 23, 10]
+
+    result = 34 in a
+    print(result)           # False
+
+    result = [34, 51] in a
+    print(result)           # True
+
+    result = [51, 34] in a
+    print(result)           # False
+
+not in Operatörü
+----------------
+
+``not in`` operatörü ise bir elemanın bir listede olmadığını sorgulamak için kullanılmaktadır. Yani ``in``
+operatörünün tersini yapmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3, 4, 5]
+    >>> 5 in a
+    True
+    >>> 5 not in a
+    False
+
+Tabii aslında ``in`` operatörü ``bool`` bir değer ürettiğine göre biz ``not in`` operatörü yerine mantıksal ``not``
+operatörünü de kullanabiliriz. Örneğin:
+
+.. code-block:: python
+
+    not 5 in a
+
+ile aşağıdaki ifade eşdeğerdir:
+
+.. code-block:: python
+
+    5 not in a
+
+``not in`` operatörünün ``not`` ve ``in`` operatörü değil ikisi birlikte başka bir operatör olduğuna dikkat ediniz.
+Bu tür durumlarda ``not in`` operatörü daha iyi bir okunabilirlik sunmaktadır. ``in`` ve ``not in`` operatörleri
+öncelik tablosunda ``not`` operatörünün yukarısında bulunmaktadır:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30
+
+   * - Operatör
+     - Grup
+   * - ``()``
+     - soldan sağa
+   * - ``**``
+     - sağdan sola
+   * - ``+  -``
+     - sağdan sola
+   * - ``*  /  //  %``
+     - soldan sağa
+   * - ``+  -``
+     - soldan sağa
+   * - ``<  >  <=  >= == !=``
+     - soldan sağa
+   * - ``in  not in``
+     - soldan sağa
+   * - ``not``
+     - sağdan sola
+   * - ``and``
+     - soldan sağa
+   * - ``or``
+     - soldan sağa
+   * - ``=  := , +=, -=, *=, ...``
+     - sağdan sola
+
+Bu durumda örneğin:
+
+.. code-block:: python
+
+    result = not 5 in a
+
+ifadesinde işlem sıraları şöyle olacaktır:
+
+.. code-block:: text
+
+    İ1: 5 in a
+    İ2: not İ1
+    İ3: result = İ2
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    result = 30 not in a
+    print(result)           # False
+
+    result = 15 not in a
+    print(result)           # True
+
+del Deyimi
+----------
+
+Veri yapılarından eleman silmek için genel amaçlı ``del`` isiminde bir deyim de kullanılmaktadır. ``del`` deyimi
+yalnızca listelerde değil *değiştirilebilir (mutable)* başka nesnelerde de kullanılabilmektedir. ``del`` deyimi
+listelerle kullanılırken listenin belli bir elemanı köşeli parantezler ile seçilir. Örneğin ``del a[3]`` gibi.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> del a[2]
+    >>> a
+    [10, 20, 40, 50]
+
+Bu örnekte biz aynı işlemi ``pop`` metoduyla da yapabilirdik. Yine biz ``del`` deyimi ile listenin olmayan bir
+elemanını silmek istersek ``del`` deyimi exception (``IndexError``) oluşturur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> del a[30]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    IndexError: list assignment index out of range
+
+``del`` deyiminde eleman erişim sentaksının kullanıldığına dikkat ediniz. Bu durumda örneğin listenin son elemandan
+bir önceki elemanını şöyle silebiliriz:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50]
+    >>> del a[-2]
+    >>> a
+    [10, 20, 30, 50]
+
+.. code-block:: python
+
+    a = ['ali', 3, 'veli', 45, 73, 'ali', 21, 16, 7]
+    print(a)            # ['ali', 3, 'veli', 45, 73, 'ali', 21, 16, 7]
+
+    del a[0]
+    print(a)            # [3, 'veli', 45, 73, 'ali', 21, 16, 7]
+
+``del`` deyimi ile listelerde silme yapılırken silinecek elemanlar dilimleme ile de belirtilebilmektedir. Bu durumda
+önce dilimlenen elemanlar belirlenir sonra hepsi tek hamlede silinir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70]
+    >>> del a[1:6:2]
+    >>> a
+    [10, 30, 50, 70]
+
+    >>> a = ['ali', 3, 'veli', 45, 73, 'ali', 21, 16, 7]
+    >>> del a[:-2]
+    >>> a
+    [16, 7]
+
+.. code-block:: python
+
+    a = ['ali', 3, 'veli', 45, 73, 'ali', 21, 16, 7]
+    print(a)            # ['ali', 3, 'veli', 45, 73, 'ali', 21, 16, 7]
+
+    del a[::2]
+    print(a)            # [3, 45, 'ali', 16]
+
+``del`` deyimi ile ``','`` atomuyla ayrılmış birden fazla silme işlemi yapılabilir. Bu durumda silme ayrı ayrı
+soldan sağa biçimde yapılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60, 70]
+    >>> del a[2], a[3]
+    >>> a
+    [10, 20, 40, 60, 70]
+
+Burada önce 2'inci indeksli eleman silinmiştir. Bu durumda 3'üncü indeksli eleman artık başlangıçtaki 4'üncü
+indeksli eleman durumuna gelmiştir. Halbuki dilimleme yoluyla eleman silerken önce elemanlar belirlenmekte sonra
+hepsi tek hamlede silinmektedir. Tabii bu tür silmeler biraz karıştırıcı olduğu için tercih edilmemektedir. Ancak
+aşağıdaki gibi bir silme işlemi kafa karıştırıcı değildir:
+
+.. code-block:: python
+
+    del a[3], a[-1]
+
+Burada 3'üncü indeksli eleman silinse de silinmese de ``a[-1]`` listenin son elemanı durumundadır.
+
+.. code-block:: python
+
+    a = ['ali', 3, 'veli', 45, 73, 'ali', 21, 16, 7]
+    b = [4, 8, 2]
+    print(a)            # ['ali', 3, 'veli', 45, 73, 'ali', 21, 16, 7]
+
+
+    del a[3], b[0]
+    print(a)            # ['ali', 3, 'veli', 73, 'ali', 21, 16, 7]
+    print(b)            # [8, 2]
+
+Aynı liste üzerinde silme yapılırken ilk silmeden sonra elemanların indeks numaralarının değişeceğine dikkat ediniz.
+Yani:
+
+.. code-block:: python
+
+    del a[i], a[k]
+
+işlemi aşağıdaki ile eşdeğerdir:
+
+.. code-block:: python
+
+    del a[i]
+    del a[k]
+
+.. code-block:: python
+
+    a = ['ali', 3, 'veli', 45, 73, 'ali', 21, 16, 7]
+
+    print(a)                # ['ali', 3, 'veli', 45, 73, 'ali', 21, 16, 7]
+    del a[0], a[1]
+    print(a)                # [3, 45, 73, 'ali', 21, 16, 7]
+
+Listelerin Toplanması
+---------------------
+
+Python'da iki liste nesnesi ``+`` operatörü ile toplanabilir. Ancak çıkartılamaz, çarpılamaz ve bölünemez. İki liste
+toplandığında bu işlemden yeni bir liste elde edilmektedir. Bu yeni listenin elemanları ``+`` operatörünün solundaki
+liste elemanlarına sağındaki liste elemanlarının eklenmesiyle oluşturulmuş bir liste olur. ``a + b`` işleminde önce
+``len(a) + len(b)`` kadar uzunlukta yeni bir liste yaratılır. Bu listeye önce ``a`` listesindeki adresler, sonra
+``b`` listesindeki adresler eklenir. Böylece ``c`` listesi aslında ``a`` listesindeki adreslerden ve ``b``
+listesindeki adreslerden oluşuyor durumda olur. Bu da bir çeşit sığ kopyalama anlamına gelmektedir.
+
+Aşağıdaki örnekte aslında ``id(b[2])`` ile ``id(c[5])`` aynı değerleri vermektedir. Çünkü bunlar aslında aynı nesneyi
+gösterirler.
+
+.. code-block:: python
+
+    a = [10, 'ali', 20]
+    b = [30, 'veli', 40]
+
+    c = a + b
+    print(c)            # [10, 'ali', 20, 30, 'veli', 40]
+
+    print(id(b[2]))
+    print(id(c[5]))     # b[2] ile c[5] aynı nesneyi gösteriyorlar
+
+İki ``list`` nesnesi toplanırken oluşturulan liste toplanan iki ``list`` nesnesinin tuttukları adreslerden
+oluştuğuna göre ``list`` nesnesinin bir elemanı *değiştirilebilir (mutable)* bir nesne ise orada yapılan değişiklik
+dolaylı biçimde toplama işlemiyle elde edilen nesnede de gözükecektir. Aşağıdaki örneği izleyiniz:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, [3, 4]]
+    >>> b = [10, 20]
+    >>> c = a + b
+    >>> c
+    [1, 2, [3, 4], 10, 20]
+    >>> a[2][0] = 100
+    >>> c
+    [1, 2, [100, 4], 10, 20]
+
+Aşağıda da benzer bir örnek verilmiştir. Burada ``b`` listesinin 1'inci indisli elemanı başka bir listenin adresini
+tutmaktadır. Toplama sonucunda ``c`` listesinin 4'üncü indisli elemanı da aynı listeyi gösteriyor durumda olur.
+Listeler değiştirilebilir (mutable) olduğuna göre biz hem ``b`` hem de ``c`` tarafından gösterilen bu listeyi her iki
+liste yoluyla değiştirebiliriz. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+    b = [40, [50, 60], 70]
+
+    c = a + b
+    print(c)            # [10, 20, 30, 40, [50, 60], 70]
+
+    c[4][0] = 100
+    print(b)            # [40, [100, 60], 70]
+
+İki listeyi toplarken yeni oluşturulan liste her zaman iki listenin uzunlukları toplamı kadar uzunluğa sahip olur.
+
+.. code-block:: python
+
+    a = [[10, 20, 30]]
+    b = [[40, 50, 60]]
+
+    c = a + b
+
+    print(c)        # [[10, 20, 30], [40, 50, 60]]
+
+İki listenin toplanması durumunda listelerden biri ya da her ikisi boş liste olsa bile yine de toplama işlemi
+sonucunda yeni bir liste yaratılmaktadır. Tabii genel olarak bir programda *gözlemlenebilir bir yan etki (observable
+side effects)* oluşmadıktan sonra derleyiciler ve yorumlayıcılar kodu daha hızlı çalışacak biçimde ya da daha az yer
+kaplayacak biçimde yeniden düzenleyebilirler. Yani aşağıdaki örnekte aslında yorumlayıcı bu toplama işlemini hiç
+yapmayabilir. Çünkü yorumlayıcının bu toplama işlemini yapıp yapmadığı program içerisinde anlaşılamamaktadır. Başka
+bir deyişle yorumlayıcı bu toplama işlemini yapsa da yapmasa da biz bunun yapılıp yapılmadığını gözlemleyemeyiz:
+
+.. code-block:: python
+
+    c = [10, 20, 30] + []
+
+    print(c)
+
+Benzer biçimde aşağıdaki örnekte de yorumlayıcı önce iki listeyi oluşturup sonra onları toplamak yerine doğrudan
+toplama ilişkin listeyi oluşturabilir. Yorumlayıcı bunu yaptığında bizim kodumuz bundan hiçbir biçimde
+etkilenmeyecektir:
+
+.. code-block:: python
+
+    a = [1, 2, 3] + [4, 5]
+
+Burada belki de yorumlayıcı doğrudan ``[1, 2, 3, 4, 5]`` elemanlarına sahip bir liste oluşturup bu listenin adresini
+``a``'ya atamıştır. Yani yorumlayıcı bu kodun adeta aşağıdaki gibi yazılmış olduğunu varsayabilir:
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+
+Listelerde += Operatörü
+-----------------------
+
+Anımsanacağı gibi ``a += b`` işlemi ``a = a + b`` işlemiyle aynı anlamına gelmektedir. Ancak listelerde bu eşdeğerlik
+söz konusu değildir. ``a`` ve ``b`` birer liste olmak üzere ``a += b`` aslında *b listesinin elemanlarının mevcut a
+listesinin sonuna eklenmesi* anlamına gelmektedir. Dolayısıyla ``a += b`` aslında listelerde adeta ``a.extend(b)``
+gibi bir etki yaratmaktadır. Halbuki ``a = a + b`` işleminde gerçekten ``a + b`` işlemi sonucunda yeni bir liste
+yaratılır ve bu yeni listenin adresi ``a``'ya atanır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3]
+    >>> b = [4, 5]
+    >>> id(a)
+    1570379741824
+    >>> a = a + b
+    >>> a
+    [1, 2, 3, 4, 5]
+    >>> id(a)
+    1570379772992
+    >>> a = [1, 2, 3]
+    >>> b = [3, 4]
+    >>> id(a)
+    1570379782464
+    >>> a += b
+    >>> a
+    [1, 2, 3, 3, 4]
+    >>> id(a)
+    1570379782464
+
+Burada listeler için ``a = a + b`` işlemi ile ``a += b`` işleminin aynı olmadığını görmekteyiz.
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+    b = [40, 50]
+
+    print(id(a))
+    a = a + b
+    print(a)
+    print(id(a))        # a'nın id'si değişiyor, çünkü a artık yeni bir listeyi gösteriyor
+
+    a = [10, 20, 30]
+    print(id(a))
+
+    a += b
+    print(a)
+    print(id(a))        # a'nın id'si değişmiyor. Çünkü ekleme a'ya yapılıyor
+
+Python dokümanlarına göre (Python Standard Library Reference) ``a`` ``list`` türünden olmak üzere ``a.extend(b)`` ile
+``a += b`` tamamen eşdeğerdir. ``extend`` metodunda metodun parametresinin herhangi bir dolaşılabilir nesne
+olabileceğini belirtmiştik. Aynı durum ``a += b`` operatöründe de geçerlidir. Bu işlemde ``a`` ``list`` türündense
+``b`` aslında dolaşılabilir herhangi bir nesne belirtebilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3]
+    >>> a.extend('ali')
+    >>> a
+    [1, 2, 3, 'a', 'l', 'i']
+    >>> a = [1, 2, 3]
+    >>> a += 'ali'
+    >>> a
+    [1, 2, 3, 'a', 'l', 'i']
+
+Liste Yineleme ve Demetler
+==========================
+
+Listelerde Yineleme
+-------------------
+
+Bir liste ``int`` bir değerle çarpılabilir. (İki liste çarpılamaz, bölünemez ve çıkartılamaz. Ayrıca bir liste
+``int`` değerle toplanamaz ve ``int`` değere bölünemez.) Daha önceden de belirttiğimiz gibi bu işleme Python'da
+*yineleme (repetition)* denilmektedir. ``a`` bir liste, ``n`` de ``int`` bir değer belirtmek üzere ``a * n`` ya da
+``n * a`` tamamen *n defa a'yı kendisiyle toplamaya* eşdeğerdir. Örneğin ``a * 3`` tamamen ``a + a + a`` anlamına
+gelmektedir. Yani ``a`` içerisindeki değerler üç kere yinelenmektedir. Listeler toplanırken oluşturulan yeni listeye
+operand olarak kullanılan listelerdeki adreslerin kopyalandığını anımsayınız. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3]
+    >>> b = a * 2
+    >>> a
+    [1, 2, 3]
+    >>> b
+    [1, 2, 3, 1, 2, 3]
+    >>> id(a[0])
+    1570340235568
+    >>> id(b[0])
+    1570340235568
+    >>> id(b[3])
+    1570340235568
+    >>> b = a + a
+    >>> b
+    [1, 2, 3, 1, 2, 3]
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+
+    b = a * 3       # eşdeğeri a + a + a
+    print(b)        # [10, 20, 30, 10, 20, 30, 10, 20, 30]
+
+    b = 3 * a
+    print(b)        # [10, 20, 30, 10, 20, 30, 10, 20, 30]
+
+    b = [0] * 10
+    print(b)        # [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+``a * 3`` gibi bir ifade ``a + a + a`` anlamına geldiğine göre aslında burada yeni yaratılacak listenin elemanları
+tekrarlı bir biçimde ``a`` listesinin elemanlarındaki adresleri tutacaktır. Yani yineleme işlemi aslında yinelenen
+listenin (örneğimizde ``a``) adreslerinin yinelenmesiyle oluşturulmaktadır. Sonuçta bir *sığ kopyalama
+(shallow copy)* durumu oluşur. Yani yineleme liste elemanlarının gösterdiği nesnelerin kopyasını oluşturmamaktadır.
+Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20]
+    b = a * 3
+
+gibi bir işlemde ``b`` listesinin elemanları üç kere ``a`` listesinin elemanlarındaki adreslerden oluşmaktadır.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20]
+    >>> b = a * 3
+    >>> id(a[0])
+    1672940513872
+    >>> id(a[1])
+    1672940514192
+    >>> id(b[0])
+    1672940513872
+    >>> id(b[1])
+    1672940514192
+    >>> id(b[2])
+    1672940513872
+    >>> id(b[3])
+    1672940514192
+    >>> id(b[4])
+    1672940513872
+    >>> id(b[5])
+    1672940514192
+
+Yineleme işlemi bazı durumlarda çok pratik olanaklar sağlamaktadır. Örneğin biz her elemanı 0 olan 100 elemanlık bir
+listeyi kolay bir biçimde yineleme ile oluşturabiliriz:
+
+.. code-block:: pycon
+
+    >>> a = [0] * 100
+    >>> a
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+Burada ``a`` 100 elemanlı bir listedir ve bu listenin her elemanında 0 vardır. Tabii aslında ``a`` listesinin her
+elemanı içerisinde 0 olan aynı ``int`` nesnenin adresini tutuyor durumdadır:
+
+.. code-block:: pycon
+
+    >>> id(a[0])
+    1570340235536
+    >>> id(a[1])
+    1570340235536
+    >>> id(a[99])
+    1570340235536
+
+Bu durum bir sorun oluşturmaz. Nasıl olsa ``int`` *değiştirilemez (immutable)* bir türdür. Biz listenin bir elemanına
+değer atadığımızda diğer elemanların değeri değişmeyecektir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a[0] = 100
+    >>> id(a[0])
+    1570340427216
+    >>> id(a[1])
+    1570340235536
+    >>> id(a[2])
+    1570340235536
+
+Yineleme işleminde çarpılan değer 0 ya da negatif bir değerse yineleme işleminden boş bir liste elde edilmektedir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3]
+    >>> a * 0
+    []
+    >>> a * -3
+    []
+
+Köşeli Parantezle Yaratılan Listeler ve Aynı Listeyi Gösteren Elemanlar
+-----------------------------------------------------------------------
+
+Biz Python'da ne zaman bir köşeli parantez kullanarak liste oluştursak her zaman yeni bir liste yaratılmaktadır.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3]
+    >>> b = [1, 2, 3]
+    >>> c = [1, 2, 3]
+    >>> id(a)
+    2557020292160
+    >>> id(b)
+    2557021639808
+    >>> id(c)
+    2557021642432
+
+``list`` sınıfı değiştirilebilir olduğu için yorumlayıcının tek bir ``list`` nesnesi yaratması biçiminde bir
+optimizasyon yapılmamaktadır. Halbuki değiştirilemez türlerde yorumlayıcılar böylesi optimizasyonları
+yapabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> b = 10
+    >>> c = 10
+    >>> id(a)
+    140713427794648
+    >>> id(b)
+    140713427794648
+    >>> id(c)
+    140713427794648
+
+Burada yorumlayıcı ``int`` türü değiştirilemez olduğu için ``10`` değerini tutan ``int`` nesneyi gereksiz bir biçimde
+tekrar tekrar yaratmamıştır. Ancak değiştirilebilir türler için böyle bir optimizasyon yapılamamaktadır. Örneğin:
+
+.. code-block:: python
+
+    a = [[1, 2], [1, 2], [1, 2]]
+
+Burada ``a`` listesinin elemanları farklı listeleri göstermektedir:
+
+.. code-block:: pycon
+
+    >>> a = [[1, 2], [1, 2], [1, 2]]
+    >>> id(a[0])
+    1570379740736
+    >>> id(a[1])
+    1570379741760
+    >>> id(a[2])
+    1570379739776
+
+Ancak aşağıdaki gibi bir listenin her elemanının aynı listeyi göstermesini de sağlayabiliriz:
+
+.. code-block:: python
+
+    a = [1, 2]
+    b = [a, a, a]
+
+Burada ``b`` listesinin her elemanı ``a``'yı göstermektedir:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2]
+    >>> b = [a, a, a]
+    >>> id(b[0])
+    1570379735488
+    >>> id(b[1])
+    1570379735488
+    >>> id(b[2])
+    1570379735488
+
+Bu örnekte ``b``'nin elemanları oluşturulurken köşeli parantez kullanılmadığına dikkat ediniz. Çünkü her köşeli
+parantez yeni bir ``list`` nesnesinin yaratılmasına yol açmaktadır. Aşağıdaki örneği inceleyiniz:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2]
+    >>> b = [a, a, a]
+    >>> a
+    [1, 2]
+    >>> b
+    [[1, 2], [1, 2], [1, 2]]
+    >>> a[0] = 100
+    >>> b
+    [[100, 2], [100, 2], [100, 2]]
+
+Burada ``b`` listesinin her elemanında ``a`` listesinin adresi vardır. Biz de ``a`` listesinin ilk elemanını
+değiştirdiğimizde sanki ``b`` listesinin elemanları değişmiş gibi olmaktadır.
+
+Aşağıdaki gibi boş bir listemiz olsun:
+
+.. code-block:: python
+
+    a = []
+
+Şimdi biz aşağıdaki gibi bir liste oluşturalım:
+
+.. code-block:: python
+
+    b = [a, a, a]
+
+Burada ``b``'nin ilk üç elemanına aslında ``a`` listesinin adresi yerleştirilmiştir. Dolayısıyla aslında ``b``
+listesinin elemanlarının hepsi aynı ``a`` listesini göstermektedir. Şimdi aşağıdaki gibi bir işlem uygulayalım:
+
+.. code-block:: python
+
+    b[0].append(100)
+
+biz aslında bu ``100`` değerini ``a`` listesine eklemiş olduk o zaman ``b``'yi yazdırdığımızda şöyle bir görüntü ile
+karşılaşırız:
+
+.. code-block:: text
+
+    [[100], [100], [100]]
+
+Yani biz bir listenin elemanına bir değer yerleştirdiğimizde aslında o değeri liste elemanına yerleştirmeyiz. O
+elemanın belirttiği nesnenin adresini liste elemanına yerleştirmiş oluruz.
+
+.. code-block:: pycon
+
+    >>> a = []
+    >>> id(a)
+    1672976339968
+    >>> b = [a, a, a]
+    >>> id(b[0])
+    1672976339968
+    >>> id(b[1])
+    1672976339968
+    >>> id(b[2])
+    1672976339968
+    >>> b[0].append(100)
+    >>> a
+    [100]
+    >>> b
+    [[100], [100], [100]]
+    >>> a.append(200)
+    >>> b
+    [[100, 200], [100, 200], [100, 200]]
+
+Aşağıdaki örneğe dikkat ediniz:
+
+.. code-block:: python
+
+    b = [[], [], []]
+
+Her köşeli parantez yeni bir ``list`` nesnesinin yaratılmasına yol açtığına göre burada ``b`` listesinin elemanları
+aslında farklı listelerin adreslerini tutuyor durumdadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> id(b[0])
+    2557021639808
+    >>> id(b[1])
+    2557021642432
+    >>> id(b[2])
+    2557020292160
+
+Bu durumda biz ``b[0].append(100)`` gibi bir işlem yaptığımızda bu ``100`` değeri yalnızca ``b`` listesinin ilk
+elemanında görünecektir:
+
+.. code-block:: pycon
+
+    >>> b[0].append(100)
+    >>> b
+    [[100], [], []]
+
+Aşağıdaki koda dikkat ediniz:
+
+.. code-block:: python
+
+    a = [[], [], []]
+
+Burada her köşeli parantez yeni bir listenin yaratılmasına yol açacağı için ``a``'nın elemanları farklı boş
+listeleri gösterecektir. Ancak örneğin:
+
+.. code-block:: python
+
+    a = [[]] * 3
+
+Burada yinelemeden dolayı oluşturulan ``a`` listesinin elemanları aynı boş listeyi gösterecektir. Bunu
+ispatlayalım:
+
+.. code-block:: pycon
+
+    >>> a = [[], [], []]
+    >>> id(a[0])
+    1570379711424
+    >>> id(a[1])
+    1570379736832
+    >>> id(a[2])
+    1570379738880
+    >>> a = [[]] * 3
+    >>> id(a[0])
+    1570379700800
+    >>> id(a[1])
+    1570379700800
+    >>> id(a[2])
+    1570379700800
+
+.. code-block:: python
+
+    a = [[]]
+    b = a * 3
+    print(b)
+
+    b[0].append(100)
+    print(b)            # [[100], [100], [100]]
+
+    b[1].append(200)
+    print(b)            # [[100, 200], [100, 200], [100, 200]]
+
+Matris Oluşturma
+----------------
+
+Şimdi içerisinde 0 olan 10x10'luk bir matrisi pratik bir yolla oluşturmak isteyelim. Aşağıdaki gibi bir yöntem
+istediğimizi tam olarak gerçekleştirmeyecektir:
+
+.. code-block:: pycon
+
+    >>> a = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] * 10
+    >>> a
+    [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+
+Her ne kadar burada istediğimiz şeyi yapmışız gibi bir durum oluşmuşsa da aslında burada ``a`` listesinin içerisinde
+aynı listenin adresi vardır. Bu durumda bu listelerin birinin üzerinde yapılan değişiklik diğerlerinin hepsinde
+görülecektir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a[0][0] = 100
+    >>> a
+    [[100, 0, 0, 0, 0, 0, 0, 0, 0, 0], [100, 0, 0, 0, 0, 0, 0, 0, 0, 0], [100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [100, 0, 0, 0, 0, 0, 0, 0, 0, 0], [100, 0, 0, 0, 0, 0, 0, 0, 0, 0], [100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [100, 0, 0, 0, 0, 0, 0, 0, 0, 0], [100, 0, 0, 0, 0, 0, 0, 0, 0, 0], [100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [100, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+
+Peki ``a`` listesinin her elemanında farklı bir listenin olmasını sağlamanın pratik bir yolu var mıdır? İşte bu
+işlem ancak bir döngü kullanarak ya da *liste içlemi (list comprehension)* kullanarak yapılabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = []
+    >>> for _ in range(10):
+    ...     a.append([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    ...
+    >>> a
+    [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+    >>> a[0][0] = 100
+    >>> a
+    [[100, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] for _ in range(10)]
+    >>> a
+    [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+    >>> a[0][0] = 100
+    >>> a
+    [[100, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+
+Yineleme Operatörünün Öncelik ve Birleşme Özelliği
+--------------------------------------------------
+
+``*`` operatörü soldan sağa öncelikli olduğuna göre ``a`` bir liste olmak üzere aşağıdaki ifade de geçerlidir:
+
+.. code-block:: python
+
+    b = a * 2 * 3
+
+Burada önce ``a * 2`` işlemi yapılacak buradan bir liste elde edilecek sonra elde edilen bu liste 3 ile
+çarpılacaktır. Yani sonuçta ``a``'nın elemanlarından 6 kez oluşturulmuş olacaktır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3]
+    >>> b = a * 2 * 3
+    >>> b
+    [1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3]
+
+Dolayısıyla Python'da çarpmanın değişme özelliği ve birleşme özelliği muhafaza edilmiştir. Örneğin bu işlem
+aşağıdakiyle eşdeğerdir:
+
+.. code-block:: pycon
+
+    >>> 3 * 2 * a
+    [1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3]
+
+Listelerde Birleşik Atama İşlemi
+--------------------------------
+
+Listelerde ``a = a * n`` ile ``a *= n`` işlemi de aynı anlama gelmemektedir. ``a = a * n`` işleminde ``a * n`` ile
+yeni bir liste yaratılır, ``a`` artık bu yeni listeyi gösterir. Halbuki ``a *= n`` işleminde ``(n - 1)`` tane ``a``,
+``a``'nın sonuna eklenmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3]
+    >>> id(a)
+    1570379775488
+    >>> a = a * 2
+    >>> a
+    [1, 2, 3, 1, 2, 3]
+    >>> id(a)
+    1570379885120
+    >>> a = [1, 2, 3]
+    >>> id(a)
+    1570379931200
+    >>> a *= 2
+    >>> id(a)
+    1570379931200
+    >>> a
+    [1, 2, 3, 1, 2, 3]
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+
+    print(a, id(a))
+    a = a * 3
+    print(a, id(a))     # a'nın adresi değişiyor, a artık a * 3 ile yaratılan listeyi gösteriyor
+
+    a = [10, 20, 30]
+
+    print(a, id(a))
+    a *= 3
+    print(a, id(a))     # a'nın adresi değişmiyor, ekleme a'nın sonuna yapılıyor
+
+Demetler
+--------
+
+Demetler (tuples) listelere benzeyen önemli diğer bir veri yapısıdır. Bir demet tipik olarak normal parantezler
+kullanılarak yaratılır. Örneğin:
+
+.. code-block:: python
+
+    t = (10, 20, 30)
+
+Burada ``t`` nesnesi ``tuple`` isimli built-in sınıf türündendir. Python'da demetler ``tuple`` isimli sınıfla temsil
+edilmektedir. (*tuple* sözcüğü *tyupıl* gibi de *tapl* gibi de okunabilmektedir. Biz kursumuzda *tyupıl* biçiminde
+telaffuz edeceğiz.)
+
+.. code-block:: python
+
+    t = (10, 20, 30)
+    print(t)            # (10, 20, 30)
+
+    print(type(t))      # <class 'tuple'>
+
+Bir demet ``tuple`` sınıfının tür fonksiyonu olan ``tuple`` fonksiyonu ile de yaratılabilir. ``tuple`` fonksiyonuna
+argüman girilmezse boş bir demet yaratılır. Eğer ``tuple`` fonksiyonuna dolaşılabilir bir nesne argüman olarak
+verilirse ``tuple`` fonksiyonu bu nesneyi dolaşarak onun elemanlarından demet oluşturmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> t = tuple()
+    >>> t
+    ()
+    >>> a = [1, 2, 3, 4, 5]
+    >>> t = tuple(a)
+    >>> t
+    (1, 2, 3, 4, 5)
+    >>> t = tuple('ankara')
+    >>> t
+    ('a', 'n', 'k', 'a', 'r', 'a')
+
+.. code-block:: python
+
+    t = tuple()
+    print(t)            # ()
+
+    t = tuple('ankara')
+    print(t)            # ('a', 'n', 'k', 'a', 'r', 'a')
+
+    a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    t = tuple(a)
+    print(t)            # (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+
+Demetler de dolaşılabilir nesnelerdir. Bir demet dolaşıldığında sırasıyla onun içerisindeki elemanlar elde
+edilmektedir. Böylece biz örneğin bir demetten bir listeyi aşağıdaki gibi elde edebiliriz:
+
+.. code-block:: pycon
+
+    >>> t = (1, 2, 3, 4, 5)
+    >>> a = list(t)
+    >>> t
+    (1, 2, 3, 4, 5)
+    >>> a
+    [1, 2, 3, 4, 5]
+
+Demetlerin Listelere Benzerliği
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Demetler listelere pek çok bakımdan benzemektedir. Örneğin:
+
+- Demetlerin elemanlarına da ``[]`` operatörüyle erişilir.
+- Demetlerde de elemana erişirken negatif indeksler listelerdeki gibi anlam taşır.
+- Demetlerde de tamamen listelerde olduğu gibi dilimleme yapılabilir. Tabii dilimleme işleminden demet elde edilir.
+- Demetlere de ``len`` fonksiyonu uygulanabilir. Bu durumda demetteki eleman sayısı elde edilir.
+- Demetler de dolaşılabilir (iterable) nesnelerdir.
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> t = (10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
+    >>> t
+    (10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
+    >>> t[3]
+    40
+    >>> t[-2]
+    90
+    >>> t[2:5]
+    (30, 40, 50)
+    >>> t[:4]
+    (10, 20, 30, 40)
+    >>> len(t)
+    10
+
+.. code-block:: python
+
+    t = (10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
+
+    val = t[3]
+    print(val)              # 40
+
+    val = t[-3]
+    print(val)              # 80
+
+    result = t[1:6]
+    print(result)              # (20, 30, 40, 50, 60)
+
+    result = t[1:6:2]
+    print(result)              # (20, 40, 60)
+
+    result = t[::-1]
+    print(result)
+
+Boş ve Tek Elemanlı Demetler
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Boş bir demet içi boş bir parantezle oluşturulmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> t = ()
+    >>> type(t)
+    <class 'tuple'>
+    >>> len(t)
+    0
+
+Burada yorumlayıcı bu parantezleri öncelik parantezi olarak değerlendirmez. Çünkü ``()`` biçiminde bir öncelik
+parantezi oluşturmak mümkün değildir. Ancak tek elemanlı demetleri oluştururken dikkat etmek gerekir. Çünkü ``(10)``
+gibi bir sentaks demet belirtmez. Buradaki parantezler öncelik parantezi anlamına gelir. Yani ``(10)`` ifadesi ile
+``10`` ifadesi arasında bir fark yoktur. (Biz her ifadeyi paranteze alabiliriz. İfadeyi paranteze aldık diye ona bir
+işlem uygulamak zorunda değiliz.)
+
+Tek elemanlı demetleri oluştururken parantez içerisine ekstra bir ``','`` eklemek gerekir. Örneğin:
+
+.. code-block:: python
+
+    t = (10, )
+
+Aslında listelerde ve demetlerde de zaten son elemandan sonra bir virgül bırakılabilmektedir:
+
+.. code-block:: python
+
+    a = [10, 20, 30, ]          # geçerli
+    print(len(a))               # 3
+
+Tabii buradaki son ``','`` atomunun hiçbir işlevi yoktur. Ancak sentaks bakımından bu son ``','`` geçerlidir. Yani
+buradaki son ``','`` boş bir eleman oluşturmamaktadır.
+
+.. code-block:: python
+
+    t = (10)
+    print(t, type(t))   # 10 <class 'int'>
+
+    t = (10, )
+    print(t, type(t))   # (10,) <class 'tuple'>
+
+Demetler de tamamen listelerde olduğu gibi heterojen yani farklı türlerden elemanlara sahip olabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> t = (10, 'ali', True, 20.5)
+    >>> t
+    (10, 'ali', True, 20.5)
+
+.. code-block:: python
+
+    t = ('ali', 12, None, 'velli', 3.14, True)
+    print(t)        # ('ali', 12, None, 'velli', 3.14, True)
+
+Bir listenin elemanı bir demet, bir demetin elemanı da bir liste olabilir. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 'ali', ('veli', 20), True]
+    t = (10, 'veli', [20, 30], 40)
+
+Demet elemanları da tıpkı listelerde olduğu gibi adreslerden oluşmaktadır. Yani bir demet elemanların kendisini
+değil onların adreslerini tutmaktadır. Örneğin:
+
+.. code-block:: python
+
+    t = ('ali', 12)
+
+Burada ``t`` demetinin ilk elemanı içerisinde ``'ali'`` yazısının bulunduğu ``str`` nesnesinin adresini, ikinci
+elemanı içerisinde ``12`` değerinin bulunduğu ``int`` nesnesinin adresini tutmaktadır.
+
+Demetlerin Değiştirilemez Olması
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Listelerle demetler arasındaki en önemli farklılık (aslında tek farklılık, diğer farklılıklar bu farklılığın bir
+sonucudur) listelerin *değiştirilebilir (mutable)*, demetlerin ise *değiştirilemez (immutable)* olmasıdır. Bir demet
+yaratıldıktan sonra artık onun elemanları bir daha değiştirilemez. Örneğin:
+
+.. code-block:: python
+
+    t = (10, 20, 30)
+    t[0] = 100          # geçersiz! exception oluşur
+
+Burada demetin bir elemanı değiştirilmeye çalışılmıştır. Demet nesnesi *değiştirilebilir (mutable)* değildir.
+Dolayısıyla bir demet yaratıldıktan sonra biz onun herhangi bir elemanını değiştiremeyiz. (Yani onun herhangi bir
+elemanına başka bir nesnenin adresini atayamayız.)
+
+``tuple`` sınıfının da çeşitli metotları vardır. Ancak ``list`` sınıfında gördüğümüz elemanlar üzerinde değişiklik
+yapan metotlara ``tuple`` sınıfı sahip değildir. Bir demet nesnesi bir kez yaratılır. Sonra onun üzerinde değişiklik
+yapılamaz. Ona eleman da eklenemez, ondan eleman da silinemez.
+
+Bu nedenle demetlerde listelerde bulunan aşağıdaki işlemler ve bu işlemleri gerçekleştiren metotlar yoktur:
+
+- Sona eleman ekleme işlemi (``append`` metodu) demetlerde yoktur.
+- Sona dolaşılabilir nesnenin elemanlarını ekleme işlemi (``extend`` metodu) demetlerde yoktur.
+- Belli bir elemanın silinmesi işlemi (``pop`` ve ``remove`` metotları) demetlerde yoktur.
+- Tüm elemanların silinmesi işlemi (``clear`` metodu) demetlerde yoktur.
+- Araya eleman ekleme işlemi (``insert`` işlemi) demetlerde yoktur.
+- In-place sıraya dizme işlemi (``sort`` metodu) demetlerde yoktur.
+- In-place ters yüz etme işlemi (``reverse`` metodu) demetlerde yoktur.
+- Demetlerde dilimleme yoluyla atama da yapılamamaktadır.
+
+Ancak demetlerde eleman değişikliği yapmayan ``index`` ve ``count`` metotları bulunmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> t = (10, 'ali', 20, 'veli', 10)
+    >>> t.index(20)
+    2
+    >>> t.count(10)
+    2
+
+.. code-block:: python
+
+    t = (10, 20, 'ali', 20, 40, 'veli')
+
+    result = t.index('veli')
+    print(result)                # 5
+
+    result = t.count(20)
+    print(result)               # 2
+
+Tabii demetlerin elemanları da aslında nesnelerin adreslerini tutmaktadır. Bu konuda listelerle bir fark yoktur.
+
+.. code-block:: pycon
+
+    >>> t = (10, 'ali', 20)
+    >>> id(t)
+    1672976258432
+    >>> id(t[0])
+    1672940513872
+    >>> id(t[1])
+    1672976339248
+    >>> id(t[2])
+    1672940514192
+
+hash Kavramı ve Hash'lenebilir Türler
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Bir grup bilgiden elde edilen onu temsil eden kısa bir bilgiye *hash* denilmektedir. Hash değerleri çeşitli amaçlarla
+kullanılabilmektedir. Örneğin hash değerleri bazı veri yapıları için anahtar olarak kullanılırlar. Yine hash değerleri
+bozulmayı tespit etmek için de bilgi güvenliği ve şifreleme gibi bazı alanlarda da kullanılmaktadır.
+
+Python'da bazı türler *hash'lenebilir (hashable)* iken bazı türler *hash'lenemez (unhashable)* biçimdedir. Genel
+olarak değiştirilebilir türler hash'lenebilir değildir. Bu nedenle listeler elemanları ne olursa olsun hash'lenebilir
+değildir. Öte yandan demetler değiştirilemez türler olduğu için hash'lenebilir türlerdir. Ancak her demet nesnesi de
+hash'lenebilir değildir. Bir demetin hash'lenebilir olması için onun bütün elemanlarının hash'lenebilir olması
+gerekir. ``int``, ``float``, ``str``, ``bool``, ``complex``, ``None`` türleri hash'lenebilir türlerdir. Bu durumda
+örneğin bir demetin bir elemanı bir liste ise o demet hash'lenebilir olmaz. Ancak listeler hiçbir durumda
+*hash'lenebilir* değildir.
+
+Bir nesnenin içerisindeki değerin hash değeri ``hash`` isimli built-in fonksiyonla elde edilebilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 'ali'
+    >>> hash(a)
+    3186741938407899844
+    >>> t = (1, 2, 3, 4)
+    >>> hash(t)
+    590899387183067792
+
+Aşağıdaki demet hash'lenebilir değildir:
+
+.. code-block:: pycon
+
+    >>> t = (1, 2, [3, 4], 5)
+    >>> hash(t)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unhashable type: 'list'
+
+Çünkü bu demet bir liste elemanına sahiptir. Çünkü bir demetin hash'lenebilir olması için onun bütün elemanlarının
+hash'lenebilir olması gerekir. Ancak bir liste hiçbir zaman hash'lenebilir değildir:
+
+.. code-block:: pycon
+
+    >>> t = (1, 2, [3, 4], 5)
+    >>> hash(t)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unhashable type: 'list'
+
+Aşağıdaki demet hash'lenebilirdir:
+
+.. code-block:: pycon
+
+    >>> t = (1, 2, (3, 4), 5)
+    >>> hash(t)
+    -2963430713186267524
+
+Aşağıdaki demet de hash'lenebilir değildir:
+
+.. code-block:: pycon
+
+    >>> t = (1, 2, (3, 4, [5, 6]), 7)
+    >>> hash(t)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unhashable type: 'list'
+
+Nesnelerden hash değerlerinin nasıl elde edildiği Python gerçekleştirimine bağlıdır. CPython tipik olarak bazı temel
+türlerin hash değerlerini şöyle elde etmektedir:
+
+- ``int`` bir nesnenin hash değeri ilgili ``int`` değerdir. Örneğin:
+
+  .. code-block:: pycon
+
+      >>> a = 1234
+      >>> hash(a)
+      1234
+
+- Eğer ``float`` bir nesnenin içerisinde noktalı kısmı 0 olan bir değer varsa, o nesnenin hash değeri o tamsayı
+  değerdir. Ancak ``float`` nesnenin içerisindeki değerin noktalı kısmı 0 değilse hash değeri farklı bir biçimde elde
+  edilmektedir.
+
+- ``bool`` bir nesnenin hash değeri eğer nesnede ``True`` değeri varsa 1, ``False`` değeri varsa 0 biçimindedir.
+
+Demetin bir elemanı bir liste olsun:
+
+.. code-block:: python
+
+    t = (1, [2, 3], 4)
+
+Biz şimdi bu listenin elemanlarını değiştirebiliriz:
+
+.. code-block:: python
+
+    t[1][1] = 100
+
+Burada bu demeti yazdırdığımızda şöyle bir sonuç göreceğiz:
+
+.. code-block:: text
+
+    (1, [2, 100], 4)
+
+Aslında bu durum demetin değiştirildiği anlamına gelmemektedir. Çünkü bu işlemle biz aslında demetin elemanlarında
+değişiklik yapmış olmuyoruz. Yani demetin elemanları yine aynı adresleri tutmaktadır. Biz burada değişikliği demetin
+elemanı olan liste üzerinde yapmış oluyoruz. Bu durum yanlış yorumlanmamalıdır.
+
+.. code-block:: python
+
+    t = (1, [2, 3], 4)
+    print(t)        # (1, [2, 3], 4)
+
+    t[1][1] = 100
+    print(t)        # (1, [2, 100], 4)
+
+Parantezsiz Demetler
+~~~~~~~~~~~~~~~~~~~~
+
+Aslında demetler oluşturulurken bazı zorunlu durumlar dışında parantezler kullanılmayabilir. Örneğin:
+
+.. code-block:: python
+
+    t = (1, 2, 3)
+
+ile,
+
+.. code-block:: python
+
+    t = 1, 2, 3
+
+aynı anlamdadır. Örneğin:
+
+.. code-block:: python
+
+    t = 10,
+
+ile,
+
+.. code-block:: python
+
+    t = (10, )
+
+aynı anlamdadır. Demet oluştururken pek çok durumda parantez gerekmediğine göre biz de örneklerimizde bazen
+parantezleri kullanacağız bazen de kullanmayacağız.
+
+.. code-block:: python
+
+    t = 10, 20, 30
+
+    print(t)
+
+    t = 10, [20, 30, 40], 50
+    print(t)
+
+Tabii bazı durumlarda demeti yaratırken parantezleri mecburen kullanırız. Örneğin listenin ya da demetin bir elemanı
+demet olacaksa mecburen demet parantezleri kullanılmak zorundadır.
+
+.. code-block:: python
+
+    a = [10, (20, 30, 40), 50]
+    print(a)
+
+    t = 10, (30, 40, 50), 50
+    print(t)
+
+Örneğin bir fonksiyona argüman olarak bir demet göndermek istiyorsak yine demet parantezini kullanmak zorundayız:
+
+.. code-block:: python
+
+    print(10, 20)       # 10 20
+    print((10, 20))     # (10, 20)
+
+Boş bir demet oluştururken boş parantezlerin kullanılması ya da ``tuple`` sınıfının tür fonksiyonunun kullanılması
+gerekir. Örneğin:
+
+.. code-block:: python
+
+    t = ()
+    print(t)
+
+    t = tuple()
+    print(t)
+
+Yani aşağıdaki gibi bir sentaks geçerli değildir:
+
+.. code-block:: text
+
+    t = ,
+
+Tek elemanlı bir demeti parantezsiz de oluşturabiliriz. Tabii bu durumda değerden sonra bir ``','`` atomu da gerekir.
+Örneğin:
+
+.. code-block:: python
+
+    t = 10,
+    print(t)
+
+Demetlerin Toplanması ve Yinelenmesi
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+İki demet ``+`` operatörü ile toplanabilir. Toplama işleminden yeni bir demet nesnesi elde edilir. Bu yeni demet
+nesnesi iki demet nesnesinin elemanlarının uç uca eklenmesinden oluşmaktadır. Yine tıpkı listelerde olduğu gibi yeni
+yaratılan demete bu demetlerin içerisindeki adresler kopyalanmaktadır.
+
+.. code-block:: python
+
+    a = (10, 20, 30)
+    b = (40, 50, 60)
+
+    c = a + b
+    print(c)
+
+    print(id(c[3]), id(b[0]))       # aynı adresler
+
+Listelerde ``a = a + b`` ile ``a += b`` farklı anlamlara geliyordu. Ancak demetlerde bu iki ifade tamamen aynı anlama
+gelmektedir. Çünkü demetlerde sona ekleme biçiminde bir işlem yoktur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 1, 2, 3
+    >>> id(a)
+    1486505308992
+    >>> b = 4, 5, 6
+    >>> a += b
+    >>> id(a)
+    1486504943872
+    >>> a
+    (1, 2, 3, 4, 5, 6)
+
+.. code-block:: python
+
+    a = 10, 20, 30
+    b = 40, 50
+
+    print(a, id(a))
+    a = a + b
+    print(a, id(a))
+
+    a = 10, 20, 30
+    print(a, id(a))
+    a += b
+    print(a, id(a))     # id farklı çıkacak, çünkü demetlerde sona ekleme mümkün değil
+
+Demetlerde de yineleme (repetition) işlemi yapılabilmektedir. Yani bir demet ``int`` bir değerle çarpılabilir. Bu
+durumda yine bir demet nesnesi yaratılır. Bu demet nesnesi çarpılan demetin elemanlarının yinelenmesinden oluşur.
+Tabii iki demeti çarpamayız, çıkartamayız, bölemeyiz. Yine yineleme işleminde çarpılan değer 0 ya da negatif bir
+değerse boş bir demet elde edilmektedir. Operand'lar yine çarpma işleminde yer değiştirebilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> t = (1, 2, 3)
+    >>> k = t * 3
+    >>> k
+    (1, 2, 3, 1, 2, 3, 1, 2, 3)
+
+Yineleme işleminde demet doğrudan yazılıyorsa bu durumda parantezler zorunludur. Örneğin:
+
+.. code-block:: python
+
+    t = 1, 2, 3 * 2
+
+Burada ``(1, 2, 3)`` demeti 2 ile çarpılmamıştır. Elemanları ``(1, 2, 6)`` olan demet elde edilmiştir. Ancak
+örneğin:
+
+.. code-block:: python
+
+    t = (1, 2, 3) * 2
+
+Burada demet 2 ile çarpılmaktadır. Dolayısıyla bu işlemden ``(1, 2, 3, 1, 2, 3)`` demeti elde edilecektir.
+
+.. code-block:: python
+
+    a = (10, 20, 30)
+
+    b = 3 * a               # a * 3 de yazılabilirdi
+
+    print(b)
+
+Listelerde ``a = a * n`` ile ``a *= n`` farklı anlamlara geliyordu. Ancak demetlerde sona ekleme işlemi olmadığı için
+bu iki ifade de tamamen aynı anlama gelmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 1, 2, 3
+    >>> id(a)
+    1486505308992
+    >>> a *= 2
+    >>> id(a)
+    1486504943872
+    >>> a
+    (1, 2, 3, 1, 2, 3)
+
+.. code-block:: python
+
+    a = 10, 20, 30
+
+    print(a, id(a))
+    a = a * 3
+    print(a, id(a))
+
+    a = 10, 20, 30
+    print(a, id(a))
+    a *= 3
+    print(a, id(a))     # id farklı çıkacak, çünkü demetlerde sona ekleme mümkün değil
+
+Liste mi, Demet mi?
+~~~~~~~~~~~~~~~~~~~
+
+Demetlerle listeler kullanım bakımından birbirine benzemektedir. Peki ne zaman listeleri ne zaman demetleri tercih
+etmeliyiz?
+
+1\) Eğer veri yapısı üzerinde onu yarattıktan sonra ekleme, silme gibi değişiklikler yapılacaksa mecburen listeleri
+kullanırız. Çünkü demetlerde yaratıldıktan sonra değişiklik yapılamamaktadır.
+
+2\) Liste türünden nesneler demet türünden nesnelere göre daha fazla yer kaplama eğilimindedir. Çünkü onların
+değiştirilebilir, büyütülebilir ve küçültülebilir olmaları nedeniyle nesne içerisinde bu işlemler için bazı
+bilgilerin bulundurulması gerekmektedir. Bu nedenle eğer veri yapısı içerisindeki elemanlar üzerinde bir değişiklik
+yapmayacaksak, veri yapısına eleman ekleyip ondan bir şeyler silmeyeceksek demetleri tercih etmeliyiz.
+
+3\) Demetler değiştirilebilir olmadığı için eğer onların elemanları hash'lenebilir (hashable) ise hash'lenebilir
+nesnelerdir. Bu da onların sözlük gibi, küme gibi veri yapılarında kullanılabilmesine olanak sağlamaktadır. Halbuki
+listeler hiçbir durumda hash'lenebilir değildir.
+
+Her ne kadar veri yapısı üzerinde değişiklik yapmayacağımız durumda liste yerine demetlerin kullanılması daha uygunsa
+da Python programcıları yine de bu tür durumlarda demet yerine listeleri kullanabilmektedir. Çünkü pek çok
+uygulamada demetlerle listelerin kapladıkları yerin farklı büyüklükte olmasının önemi yoktur. Bazen programcılar
+*değişikliğin yapılmasının istenmediğini vurgulamak* için de demet kullanabilmektedir. Örneğin ileride de göreceğimiz
+gibi bir fonksiyonun birden fazla değeri çağıran fonksiyona iletmesi gerektiği durumlarda listeler yerine demetler
+hem etkinlik bakımından hem de okunabilirlik bakımından daha uygun bir seçenektir.
+
+Açım (Unpacking) ve range Sınıfı
+================================
+
+Açım (Unpacking)
+----------------
+
+Dolaşılabilir bir nesnenin elemanları *açım (unpacking)* denilen bir sentaksla değişkenlere atanabilmektedir. Açım
+(unpacking) işlemi Ruby, Python gibi dillerde eskiden beri vardı. Daha sonraları C# gibi, Swift gibi dillere ve hatta
+C++'a bile eklendi. Açım işlemi eskiden yalnızca demetler üzerinde yapılabiliyordu. Ancak daha sonra dolaşılabilir
+her nesne açılabilir hale getirildi. Dolayısıyla açım sentaksı da genelleştirildi. Açım için aşağıdaki üç sentaks
+tamamen eşdeğerdir yani aynı anlama gelmektedir:
+
+.. code-block:: text
+
+    1) (x, y, z, ...) = <dolaşılabilir nesne>
+    2) x, y, z, ... = <dolaşılabilir nesne>
+    3) [x, y, z, ...] = <dolaşılabilir nesne>
+
+Açım işleminde ``=`` operatörünün sağ tarafında *dolaşılabilir (iterable)* bir nesne bulunmak zorundadır. Açım
+sırasında bu nesne dolaşılır, elde edilen değerler sol taraftaki değişkenlere sırasıyla atanır. Örneğin:
+
+.. code-block:: python
+
+    t = 10, 20, 30
+
+    x, y, z = t
+
+bu işlem tamamen aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    x = t[0]
+    y = t[1]
+    z = t[2]
+
+Örneğin:
+
+.. code-block:: python
+
+    [x, y, z] = 'ali'
+
+bu işlem tamamen aşağıdaki ile eşdeğerdir:
+
+.. code-block:: python
+
+    x = 'a'
+    y = 'l'
+    z = 'i'
+
+Yukarıda da belirttiğimiz gibi açım işleminde sol taraftaki sentaksın bir önemi yoktur. Üç sentaks biçimi de tamamen
+birbirleriyle eşdeğerdir. Tabii parantezsiz biçim daha az tuşa basımla oluşturulabildiği için tercih edilmektedir.
+Örneğin:
+
+.. code-block:: python
+
+    x, y, z = [10, 20, 30]
+
+.. code-block:: python
+
+    t = (10, 20, 30)
+
+    (x, y, z) = t
+
+    print(x, y, z)      # 10 20 30
+
+    x, y, z = t
+
+    print(x, y, z)      # 10 20 30
+
+    [x, y, z] = t
+
+    print(x, y, z)      # 10 20 30
+
+    x, y, z = 'van'
+    print(x, y, z)      # v a n
+
+Açım (unpacking) yapılırken ``=`` operatörünün sağındaki dolaşılabilir nesnenin eleman sayısının açımdaki değişken
+sayısı ile tamamen aynı olması gerekir. Aksi takdirde exception (``ValueError``) oluşmaktadır. Örneğin:
+
+.. code-block:: python
+
+    x, y = [10, 20, 30]     # exception (ValueError)
+    x, y, z = [10, 20]      # exception (ValueError)
+    x, y, z = 'ankara'      # exception (ValueError)
+
+.. code-block:: python
+
+    t = (10, 20, 30)
+
+    x, y = t            # geçersiz! exception oluşur
+
+    x, y, z, k = t      # geçersiz! exception oluşur
+
+Açılacak dolaşılabilir nesnedeki elemanlardan bazıları liste, demet gibi başka bir dolaşılabilir nesneler olabilir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a, b, c = [10, [20, 30], 40]
+    >>> a
+    10
+    >>> b
+    [20, 30]
+    >>> c
+    40
+    >>> a, b, c = 100, 'ankara', 200
+    >>> a
+    100
+    >>> b
+    'ankara'
+    >>> c
+    200
+
+.. code-block:: python
+
+    a = [10, (20, 30), 40]
+
+    x, y, z = a
+
+    print(x, y, z)      # 10 (20, 30) 40
+
+Özyinelemeli Açım
+~~~~~~~~~~~~~~~~~
+
+Açım işlemi özyinelemeli (recursive) bir biçimde de yapılabilir. Yani açılan bir eleman dolaşılabilir bir nesne ise o
+da açılabilir. Tabii bu durumda ek parantezler kullanılmalıdır. Ancak bu parantezlerin demet parantezi ya da liste
+parantezi olması arasında bir farklılık yoktur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a, (b, c), d = [10, [20, 30], 40]
+    >>> a
+    10
+    >>> b
+    20
+    >>> c
+    30
+    >>> d
+    40
+    >>> a, [b, c], d = [10, [20, 30], 40]
+    >>> a
+    10
+    >>> b
+    20
+    >>> c
+    30
+    >>> d
+    40
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a, (b, (c, d, e), f), g = [10, [20, (30, 40, 50), 60], 70]
+    >>> a, b, c, d, e, f, g
+    (10, 20, 30, 40, 50, 60, 70)
+
+Tabii özyinelemenin sonuna kadar devam ettirilmesi gerekmez. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a, b, c  = [10, [20, (30, 40, 50), 60], 70]
+    >>> a, (b, c, d), e  = [10, [20, (30, 40, 50), 60], 70]
+    >>> print(a, b, c, d, e)
+    10 20 (30, 40, 50) 60 70
+    >>> a, (b, (c, d, e), f), g  = [10, [20, (30, 40, 50), 60], 70]
+    >>> print(a, b, c, d, e, f, g)
+    10 20 30 40 50 60 70
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+
+    x, y, z = a
+
+    print(x, y, z)
+
+Tabii açım işlemi aslında bir çeşit atama işlemidir. Yani açım sonucunda değişkenlere aslında dolaşılabilir nesnenin
+elemanlarının adresi yerleştirilmektedir. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+    x, y, z = a
+
+Burada ``a[0]`` içerisindeki adres ile ``x`` içerisindeki adres aynıdır. Benzer biçimde ``a[1]`` içerisindeki adresle
+``y`` içerisindeki adres, ``a[2]`` içerisindeki adresle ``z`` içerisindeki adresler de aynıdır. Yukarıdaki unpack
+işleminin eşdeğerinin aşağıdaki gibi olduğunu anımsayınız:
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+    x = a[0]
+    y = a[1]
+    z = a[2]
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+
+    x, y, z = a
+
+    print(id(a[0]), id(a[1]), id(a[2]))
+    print(id(x), id(y), id(z))              # id'ler aynı
+
+İki Değişkenin Değerinin Yer Değiştirilmesi (swap)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Python'da iki değişkenin değerinin yer değiştirilmesi (swap) açım (unpacking) işlemi ile kolay bir biçimde aşağıdaki
+gibi yapılabilmektedir:
+
+.. code-block:: python
+
+    a, b = b, a
+
+Burada atama operatörünün sağında bir demet vardır. Demetler dolaşılabilir nesnelerdir. Bu demetin ilk elemanı ``a``
+değişkenine, sonraki elemanı da ``b`` değişkenine atanacaktır. Bu da yer değiştirme anlamına gelmektedir. Python'da
+*pythonic biçimde* yer değiştirmeyi (swap işlemini) bu biçimde yapabilirsiniz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> b = 20
+    >>> a, b = b, a
+    >>> print(a, b)
+    20 10
+
+Buradaki yer değiştirmede değerlerin bozulacağını sanabilirsiniz. Ancak işlemler aşağıdaki gibi yapılmamaktadır:
+
+.. code-block:: python
+
+    a = b
+    b = a
+
+Eğer işlemler böyle yapılıyor olsaydı iki değişkende de ``b``'nin değeri olurdu. Biz eşitliğin sağ tarafında ``b, a``
+ifadesini kullandığımızda aslında bir demet yaratmış olmaktayız. Bu demetin ilk elemanı ``b``'yi ikinci elemanı ``a``'yı
+göstermektedir. Bundan sonra artık bu atamalar yapıldığında değerler bozulmayacaktır. Yani burada demetin kendisi zaten
+geçici nesne işlevini görmektedir.
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+
+    print(a, b)     # 10 20
+
+    a, b = b, a
+
+    print(a, b)     # 20 10
+
+range Sınıfı
+------------
+
+``range`` isimli fonksiyon (aslında ``range`` bir sınıftır) bize ``range`` isimli bir sınıf türünden dolaşılabilir
+bir nesne vermektedir. ``range`` fonksiyonunun bize verdiği dolaşılabilir nesne dolaşıldığında ``start`` değerinden
+başlayarak ``stop`` değerine kadar (``start`` dahil ``stop`` dahil değil) ``step`` miktarı artırımlarla ``int``
+değerler elde edilmektedir. ``range`` fonksiyonu tek argümanlı, iki argümanlı ya da üç argümanlı
+kullanılabilmektedir:
+
+.. code-block:: text
+
+    range(stop)
+    range(start, stop)
+    range(start, stop, step)
+
+Tek argümanlı kullanımda dolaşım sırasında 0'dan argümanla belirtilen değere kadar ``int`` değerler elde edilir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> r = range(10)
+    >>> a = list(r)
+    >>> a
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+Yani tek argümanlı kullanımda aslında ``start`` değeri 0, ``step`` değeri 1 gibiymiş gibi işlem uygulanmaktadır. Bu
+durumda tek argümanlı kullanımda biz aslında argüman olarak ``stop`` değerini vermiş oluruz. Dolaşım sırasında
+``start`` değeri her zaman dolaşıma dahildir ancak ``stop`` değeri dahil değildir.
+
+.. code-block:: python
+
+    r = range(10)       # start = 0, stop = 10, step = 1
+
+    a = list(r)
+    print(a)            # [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+``range`` fonksiyonunu iki argümanla çağırırsak birinci argüman ``start`` değerini ikinci argüman ``stop`` değerini
+belirtir. (``start`` dahil ``stop`` dahil değildir.) Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = list(range(10, 20))
+    >>> a
+    [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+
+.. code-block:: python
+
+    r = range(10, 20)       # start = 10, stop = 20, step = 1
+
+    a = list(r)
+    print(a)                # [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+
+``range`` fonksiyonu üç argümanla kullanıldığında birinci argüman ``start`` değerini, ikinci argüman ``stop``
+değerini ve üçüncü argüman da ``step`` değerini belirtir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = list(range(10, 20, 3))
+    >>> a
+    [10, 13, 16, 19]
+
+.. code-block:: python
+
+    r = range(10, 20, 2)       # start = 10, stop = 20, step = 2
+
+    a = list(r)
+    print(a)            # [10, 12, 14, 16, 18]
+
+range ve float Değerler
+~~~~~~~~~~~~~~~~~~~~~~~
+
+``range`` fonksiyonunun üç parametresi de ``int`` türden olmak zorundadır. Böylece ``range`` nesnesi
+dolaşıldığında nesne her zaman bize ``int`` değerler verir. Bu durum ``range`` fonksiyonu ile noktalı artırımlar
+yapamayacağımız anlamına da gelmektedir. Örneğin:
+
+.. code-block:: python
+
+    r = range(0, 1, 0.1)        # exception (TypeError) oluşur
+
+Böyle ``range`` nesnesi yaratmak istersek ``step`` değeri ``float`` olduğu için exception (``TypeError``)
+oluşacaktır. Yuvarlama hataları ile kararsız durumların oluşmaması için ``float`` türden artırımlara, ``float``
+türden ``start`` ve ``stop`` değerlerine izin verilmemiştir. Örneğin eğer noktalı artırımlara izin verilseydi şöyle
+sorunlar ortaya çıkabilirdi:
+
+.. code-block:: python
+
+    a = list(range(a, b, 0.1))      # bu durum geçersizdir, biz burada geçerli olsaydı durumunu değerlendiriyoruz
+
+Burada ``a`` değerinden başlanarak ``b`` değerine kadar 0.1 artırımlarla değerler elde edilmek istenmiştir. Elde
+edilen değerlere ``b`` değeri dahil olmayacaktır. İşte eğer bir yuvarlama hatası olursa ve son değer ``b``'ye çok
+yakın ama yuvarlama hatasından dolayı ``b``'den küçük olursa bu da dolaşıma dahil edilecektir. Bu durum da farklı
+uzunluklarda listelerin elde edilmesine yol açabilecektir.
+
+Fakat örneğin yaygın kullanılan *NumPy* isimli kütüphanede ``arange`` isimli ``float`` parametreler alabilen bir
+dolaşılabilir sınıf vardır. NumPy kütüphanesi *Python Uygulamaları* kursunda ayrıntılı biçimde ele alınmaktadır.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> import numpy
+    >>> a = numpy.arange(0, 1, 0.1)
+    >>> a
+    array([0. , 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
+
+NumPy sayısal analiz, istatistik, matematik, veri bilimi ve makine öğrenmesinde çok yaygın kullanılan üçüncü parti
+bir kütüphanedir. Python'un standart kütüphanesine dahil değildir. Aşağıdaki gibi install edilebilir:
+
+.. code-block:: bash
+
+    pip install numpy
+
+Anaconda dağıtımı default olarak NumPy kütüphanesini barındırmaktadır.
+
+Boş ve Ters Yönlü range Nesneleri
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Tabii ``range`` fonksiyonunun argümanları uygun biçimde girilmezse nesne dolaşıldığında hiç eleman elde edilmeyebilir.
+Örneğin:
+
+.. code-block:: python
+
+    r = range(10, 5)
+
+Burada ``start`` değeri 10, ``stop`` değeri 5 ve ``step`` değeri 1'dir. 10'dan 5'e 1 artırımlarla varılamaz.
+Dolayısıyla bu nesne dolaşıldığında hiçbir değer elde edilemeyecektir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> r = range(10, 5)
+    >>> a = list(r)
+    >>> a
+    []
+
+``range`` fonksiyonunda ``step`` değeri negatif verilebilir. Bu durumda dolaşım sırasında büyükten küçüğe değerler
+elde edilir. Tabii eğer ``step`` değeri negatif ise ``start`` değerinin ``stop`` değerinden daha büyük olması gerekir.
+Yine ``stop`` değeri dahil değildir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = list(range(10, 0, -1))
+    >>> a
+    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+    >>> a = list(range(10, -1, -1))
+    >>> a
+    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+
+.. code-block:: python
+
+    r = range(10, 0, -1)       # start = 10, stop = 0, step = -1
+
+    a = list(r)
+    print(a)                    # [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+
+    r = range(10, -1, -1)       # start = 10, stop = -1, step = -1
+
+    a = list(r)
+    print(a)                    # [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+
+Tabii ``range`` fonksiyonunun ``step`` parametresi 0 olamaz. Eğer bu parametre 0 girilirse exception
+(``ValueError``) oluşacaktır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> r = range(0, 10, 0)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: range() arg 3 must not be zero
+
+range Sınıfının Bir Sequence Container Olması
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``range`` sınıfı Python Standart Kütüphanesinde bir *sequence container* olarak ele alınmıştır. *Sequence container*
+terimi Python'da elemanlar arasında öncelik sonralık ilişkisi olan ve elemanlarına ``[]`` operatörü ile erişilen veri
+yapılarını betimlemektedir. ``list`` ve ``tuple`` sınıfları da birer *sequence container* grubundadır.
+
+``range`` sınıfı bir *sequence container* belirttiği için listeler ve demetler üzerinde yapılabilen bazı işlemler
+``range`` nesneleri üzerinde de yapılabilmektedir. Örneğin bir ``range`` nesnesi dilimlenebilir. Bu işlemden yeni bir
+``range`` nesnesi elde edilir:
+
+.. code-block:: pycon
+
+    >>> r = range(100)
+    >>> k = r[30:60:3]
+    >>> k
+    range(30, 60, 3)
+
+Burada biz ``r`` ``range`` nesnesini dilimleyerek ondan başka bir ``range`` nesnesi elde ettik. ``range``
+nesnelerinin dilimlenmesine seyrek bir biçimde gereksinim duyulmaktadır.
+
+.. code-block:: python
+
+    r = range(100)
+
+    k = r[30:60:3]
+    a = list(k)
+    print(a)            # [30, 33, 36, 39, 42, 45, 48, 51, 54, 57]
+
+``range`` nesnesinin belli bir elemanına ``[]`` operatörü ile erişebiliriz. Ancak ``range`` nesnesinin elemanları
+değiştirilememektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> r = range(100)
+    >>> r[23]
+    23
+    >>> r[23] = 100
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: 'range' object does not support item assignment
+
+.. code-block:: python
+
+    r = range(10, 20)
+
+    val = r[3]
+    print(val)      # 13
+
+Listelerde ve demetlerde kullandığımız ``in`` ve ``not in`` operatörleri ``range`` nesnelerinde de
+kullanılabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> r = range(30, 60, 3)
+    >>> 39 in r
+    True
+    >>> 40 in r
+    False
+    >>> 41 not in r
+    True
+
+.. code-block:: python
+
+    r = range(10, 20)
+
+    result = 15 in r
+    print(result)           # True
+
+    result = 25 in r
+    print(result)           # False
+
+Teknik olarak ``range`` sınıfı *değiştirilemez (immutable)* bir sınıftır. Dolayısıyla bu sınıfta ``append``,
+``extend``, ``remove`` gibi metotlar bulunmaz. Ancak ``index`` ve ``count`` metotları sınıfta bulunmaktadır.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> r = range(100)
+    >>> r.count(67)
+    1
+    >>> r = range(30, 60, 3)
+    >>> r.index(39)
+    3
+
+.. code-block:: python
+
+    r = range(10, 20)
+
+    result = r.index(15)
+    print(result)           # 5
+
+    result = r.count(12)
+    print(result)           # 1
+
+``range`` nesnelerinin dolaşıldıkları takdirde kaç eleman verecekleri yine built-in ``len`` fonksiyonuyla elde
+edilebilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> r = range(30, 60, 3)
+    >>> len(r)
+    10
+
+.. code-block:: python
+
+    r = range(10, 20)
+
+    result = len(r)
+    print(result)       # 10
+
+``range`` nesnesinde belirtilen ``start``, ``stop`` ve ``step`` değerleri sınıfın ``start``, ``stop`` ve ``step``
+örnek öznitelikleri (instance attributes) ile elde edilebilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> r = range(30, 60, 3)
+    >>> r.start
+    30
+    >>> r.stop
+    60
+    >>> r.step
+    3
+
+.. code-block:: python
+
+    r = range(10, 20, 3)
+
+    print(r.start, r.stop, r.step)      # 10 20 3
+
+Dolaşılabilir Nesne ve Dolaşım Nesnesi Farkı
+--------------------------------------------
+
+Anımsanacağı gibi *dolaşılabilir (iterable)* nesneler her dolaşıldığında yeniden aynı değerleri veriyordu. Yani
+dolaşılabilir nesneler bir kez dolaşıldığında bitmiyordu. Onları tekrar tekrar dolaşabiliyorduk. Oysa yine
+anımsanacağı gibi *dolaşım (iterator)* nesneleri bir kez dolaşıldığında biten, yani ikinci kez dolaşıldığında
+bittiği için artık bir değer vermeyen nesnelerdi. Teknik olarak her dolaşım nesnesi dolaşılabilir bir nesne gibi de
+kullanılabilmekteydi. Özetle bir dolaşılabilir nesne dolaşıldığında bitiyorsa o nesneye özel olarak *dolaşım
+(iterator)* nesnesi denilmektedir.
+
+``range`` nesnesi *dolaşılabilir bir nesnedir, dolaşım nesnesi değildir*. Dolayısıyla aynı ``range`` nesnesini her
+dolaştığımızda aynı elemanlarını yeniden elde ederiz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> r = range(10)
+    >>> a = list(r)
+    >>> a
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    >>> b = list(r)
+    >>> b
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+Oysa örneğin built-in ``reversed`` fonksiyonunun verdiği nesne bir dolaşım nesnesidir. Bu nesne bir kez
+dolaşıldığında bitmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3, 4, 5]
+    >>> b = reversed(a)
+    >>> list(b)
+    [5, 4, 3, 2, 1]
+    >>> list(b)
+    []
+
+Kümeler (set)
+=============
+
+Fonksiyona Argüman Olarak Değer Verilmesi
+-----------------------------------------
+
+Bir değeri doğrudan fonksiyona argüman olarak vermekle önce onu bir değişkene atayıp değişkeni argüman olarak vermek
+arasında işlevsel bir farklılık yoktur. Örneğin:
+
+.. code-block:: python
+
+    r = range(10)
+    a = list(r)
+
+Biz bu işlemi kısaca şöyle de yapabilirdik:
+
+.. code-block:: python
+
+    a = list(range(10))
+
+Bu durumda yine bir ``range`` nesnesi yaratılacak ve o nesne (yani onun adresi) ``list`` fonksiyonuna
+geçirilecektir. Örneğin:
+
+.. code-block:: python
+
+    a = list((1, 2, 3, 5))
+
+Burada da önce bir demet nesnesi yaratılacak o demet nesnesi ``list`` fonksiyonuna geçirilecektir.
+
+Kümelerin Yaratılması
+---------------------
+
+Matematikte farklı (distinct) elemanların oluşturduğu topluluğa küme (set) denilmektedir. Python'da da bu
+matematiksel anlamı destekleyecek biçimde bir küme veri yapısı bulunmaktadır.
+
+Bir küme *küme parantezleri içerisinde* eleman listesi girilerek oluşturulmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'ankara', 100, 3.4}
+    >>> s
+    {'ali', 'ankara', 3.4, 100}
+
+Kümeler ``set`` isimli sınıfla temsil edilmiştir. Küme türünden bir değişkene ``type`` fonksiyonunu uyguladığımızda
+onun ``set`` isimli bir sınıf türünden olduğunu görürüz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> type(s)
+    <class 'set'>
+
+.. code-block:: python
+
+    s = {10, 'ali', 20, True, 30.2}
+
+    print(s, type(s))       # {True, 'ali', 20, 10, 30.2} <class 'set'>
+
+Kümelerde Sıra Kavramının Olmaması
+----------------------------------
+
+Kümelerde elemanlar arasında öncelik sonralık ilişkisi yoktur. Yani kümelerde bir sıra yoktur. (Matematikteki
+kümelerde de bir sıra kavramının olmadığını anımsayınız.) Dolayısıyla biz kümenin elemanlarına ``[]`` operatörü ile
+erişemeyiz. Küme elemanlarını ``[]`` operatörü ile dilimleyemeyiz. Bir küme ``print`` fonksiyonu ile
+yazdırıldığında onun elemanlarının hangi sırada yazdırıldığının bir önemi yoktur. Yani onun elemanları bizim
+girdiğimiz sırada yazdırılmak zorunda değildir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'ankara', 100, 3.4}
+    >>> print(s)
+    {'ali', 'ankara', 3.4, 100}
+    >>> s
+    {'ali', 'ankara', 3.4, 100}
+    >>> s[1]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: 'set' object is not subscriptable
+
+Küme elemanlarında bir sıra olmadığı için küme elemanlarını yazdırdığımızdaki sıranın da bir önemi yoktur. Bu nedenle
+bir kümeyi yazdırırken elemanların bizim girdiğimiz sırada yazdırılması gerekmemektedir.
+
+Kümelerde ``[]`` operatörü kullanılamadığı için kümeler üzerinde dilimleme (slicing) işlemleri de yapılamamaktadır.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'veli', 'selami', 'ayşe', 'fatma'}
+    >>> s[2:5]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: 'set' object is not subscriptable
+
+Kümelerin eleman sayısı yine built-in ``len`` fonksiyonuyla elde edilebilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'ankara', 'veli', 123}
+    >>> len(s)
+    4
+
+.. code-block:: python
+
+    s = {10, 'ali', 20, True, 30.2}
+
+    result = len(s)
+    print(result)           # 5
+
+Kümelerde Yinelenen Elemanlar
+-----------------------------
+
+Bir kümeye zaten onda var olan bir elemanı eklemeye çalışmak exception oluşturmaz. Eleman ekleneceği zaman eleman
+zaten varsa eklenmemektedir. Dolayısıyla aşağıdaki küme oluşturma işlemi tamamen geçerlidir:
+
+.. code-block:: python
+
+    a = {10, 20, 10, 30, 20}
+
+Burada 10 elemanı ve 20 elemanı birden fazla kez kümenin içerisine yerleştirilmek istenmiştir. Bu durum bir exception
+oluşturmaz. Ancak bu 10 ve 20'den küme içerisinde yalnızca bir tane bulunur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {1, 2, 1, 1, 3, 4, 1, 5, 2, 3}
+    >>> print(s)
+    {1, 2, 3, 4, 5}
+
+Kümeler aynı elemanı tutamadığından dolayı *yinelenenleri ortadan kaldırmak için* sıklıkla kullanılmaktadır.
+
+.. code-block:: python
+
+    s = {10, 'ali', 20, 'ali', 10}
+
+    print(s)        # {10, 'ali', 20}
+
+Boş Küme Oluşturma
+------------------
+
+Boş bir küme söz konusu olabilir. Ancak boş bir küme ``{}`` biçiminde oluşturulmaz. Buradaki ``{}`` ifadesi boş bir
+küme değil boş bir sözlük (dictionary) oluşturmaktadır. Sözlükler konusu izleyen bölümde ele alınacaktır.
+
+Sözlüklerle kümeler benzer sentakslarla oluşturulmaktadır. Ancak sözlüklere kümelerden daha fazla gereksinim
+duyulmaktadır. Bu nedenle boş küme parantezinin boş küme değil boş sözlük belirtmesinin daha anlamlı olduğu
+düşünülmüştür. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {}
+    >>> type(d)
+    <class 'dict'>
+
+Kümeler ``set`` isimli sınıfla temsil edilmektedir. Boş bir küme ``set`` fonksiyonunun argümansız çağrılmasıyla
+oluşturulabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = set()
+    >>> type(s)
+    <class 'set'>
+    >>> s
+    set()
+    >>> len(s)
+    0
+
+.. code-block:: python
+
+    a = {}
+
+    print(a, type(a))       # {} <class 'dict'>
+
+    s = set()
+    print(s, type(s))       # set() <class 'set'>
+
+set Fonksiyonuna Dolaşılabilir Nesne Verilmesi
+----------------------------------------------
+
+``set`` fonksiyonu da tıpkı ``list`` ve ``tuple`` fonksiyonlarında olduğu gibi argüman olarak bizden dolaşılabilir
+bir nesne alıp o nesneyi dolaşarak o değerlerden bir küme oluşturabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 1, 4, 8, 2, 5, 8, 1]
+    >>> s = set(a)
+    >>> s
+    {1, 2, 4, 5, 8}
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = set('ankara')
+    >>> s
+    {'n', 'a', 'k', 'r'}
+
+.. code-block:: python
+
+    a = [10, 'ali', 'veli', 20]
+    s = set(a)
+
+    print(s)        # {10, 'ali', 20, 'veli'}
+
+    s = set(range(10))
+    print(s)        # {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+
+    s = set('ankara')
+    print(s)        # {'r', 'k', 'a', 'n'}
+
+Kümeler yinelenen elemanları atmak için iyi bir araç olabilmektedir.
+
+Aşağıdaki örnekte klavyeden girilen bir yazıdaki farklı karakterlerin sayısı yazdırılmaktadır.
+
+.. code-block:: python
+
+    s = input('Bir yazı giriniz:')
+
+    result = len(set(s))
+    print(result)
+
+Kümelerin Dolaşılması ve in Operatörü
+-------------------------------------
+
+Kümeler de *dolaşılabilir (iterable)* nesnelerdir. Bir kümeyi dolaştığımızda onun elemanlarını elde ederiz. Ancak
+elemanların hangi sırada elde edileceği hakkında bir belirleme yapılmamıştır. Yani biz kümeyi dolaştığımızda onun tüm
+elemanlarını elde ederiz, ancak sırası konusunda bir garanti verilmemektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'ankara', 12, 5, 'istanbul'}
+    >>> a = list(s)
+    >>> a
+    ['istanbul', 'ali', 5, 'ankara', 12]
+
+.. code-block:: python
+
+    s = {'ankara', 10, 20.5, False}
+    a = list(s)
+
+    print(a)        # listedeki sıra herhangi bir biçimde olabilir
+
+Bir elemanın küme içerisinde olup olmadığının belirlenmesi için yine ``in`` ve ``not in`` operatörleri
+kullanılmaktadır. Genel olarak kümeler gibi veri yapıları arka planda *hash tabloları (hash tables)* ya da *ikili
+ağaç (binary trees)* denilen algoritmik veri yapılarıyla gerçekleştirilmektedir. Örneğin CPython yorumlayıcısında
+kümeler *hash tabloları* ile gerçekleştirilmiştir. Bu veri yapıları özellikle algoritmik aramalarda en çok tercih
+edilen veri yapılarındandır. Bu nedenle kümelerde *var mı yok mu* testi listeler ve demetlere göre çok daha hızlı
+yapılabilmektedir. Çok sayıda elemandan oluşan toplulukta ``in`` ve ``not in`` operatörleriyle *var mı yok mu* testi
+yapacaksak listeleri ve demetleri değil kümeleri tercih etmeliyiz. Az sayıda eleman için böyle bir hız farkı anlamlı
+değildir. Listeler ve demetlerde *var mı yok mu* testi ancak *sıralı arama (sequential search)* denilen yöntemle
+yapılabilmektedir. Bunun ise zaman maliyeti yüksektir. (Örneğin 1,000,000 elemandan oluşan bir listede bir elemanın
+olup olmadığını belirlemek için ortalama 500,000 karşılaştırmanın yapılması gerekir.)
+
+.. code-block:: python
+
+    s = {'ankara', 10, 20.5, False}
+
+    result = 10 in s
+    print(result)       # True
+
+    result = 10 not in s
+    print(result)       # False
+
+Kümelerin Elemanlarının Hash'lenebilir Olması
+---------------------------------------------
+
+``set`` nesnesinden hash tablosu oluşturabilmek için ``set`` elemanlarının *hashlenebilir (hashable)* olması
+gerekmektedir. Temel türlerin hash'lenebilir olduğunu, listelerin hash'lenebilir olmadığını anımsayınız. Yine
+anımsayacağınız gibi eğer bir demetin tüm elemanları hash'lenebilir ise demet de hash'lenebilir bir nesnedir. Bu
+durumda bir liste bir kümenin elemanı yapılamamaktadır. Ayrıca kümelerin kendisi de hash'lenebilir değildir. Bu
+nedenle kümenin bir elemanı bir küme de olamaz. Eğer biz bir kümeye eleman olarak bir liste ya da küme eklemeye
+çalışırsak bu durumda exception (``TypeError``) oluşur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {1, (2, 3), 'ankara', 12.3}
+    >>> s
+    {(2, 3), 1, 'ankara', 12.3}
+    >>> k = {'ankara', [1, 2, 3], 'izmir'}
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unhashable type: 'list'
+    >>> m = {'ali', 12, {'veli', 'selami'}}
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unhashable type: 'set'
+
+Anımsanacağı gibi bir liste (ve küme) hiçbir zaman hash'lenebilir değildir. Ancak demetler *eğer onların elemanları
+hash'lenebilir ise* hash'lenebilir olmaktadır. Yani örneğin bir demetin elemanı bir liste ise artık o demet
+hash'lenebilir olmaz:
+
+.. code-block:: pycon
+
+    >>> s = {1, (2, 3, [4, 5]), 6}
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unhashable type: 'list'
+
+Bir elemanın bir kümede olup olmadığına ``==`` karşılaştırmasıyla karar verilmektedir. Aşağıdaki eşitlik
+karşılaştırmalarının geçerli ve ``True`` değeri verdiğine dikkat ediniz:
+
+.. code-block:: pycon
+
+    >>> 1 == True
+    True
+    >>> 1.0 == 1
+    True
+
+Dolayısıyla ``bool`` bir değer bir küme elemanı yapılırken eşitlik karşılaştırması yapılacağı için dikkatli olmak
+gerekir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {1, 'ali', True}
+    >>> s
+    {1, 'ali'}
+
+Aynı durum ``float`` ve ``int`` nesneler için de benzer biçimde söz konusudur:
+
+.. code-block:: pycon
+
+    >>> s = {1.0, 'ali', 1}
+    >>> s
+    {1.0, 'ali'}
+
+Kümelere Eleman Ekleme
+----------------------
+
+Kümeler değiştirilebilir (mutable) türlerdir. Yani biz bir ``set`` nesnesi içerisindeki değeri kümeden
+çıkartabiliriz, yeni bir değeri kümeye ekleyebiliriz.
+
+add Metodu
+~~~~~~~~~~
+
+``set`` sınıfının ``add`` isimli metodu tek bir elemanı kümeye eklemek için kullanılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'veli', 10, 20}
+    >>> s.add('istanbul')
+    >>> s
+    {'istanbul', 'ali', 10, 20, 'veli'}
+
+Anımsanacağı gibi listelerde tek bir elemanın eklenmesi ``append`` isimli metotla yapılıyordu. ``append`` sözcüğü
+*sona ekleme* anlamında listeler için daha uygun olabilir. Ancak kümelerde *sona ekleme* diye bir kavram olmadığı
+için ``append`` ismi yerine ``add`` ismi tercih edilmiştir.
+
+.. code-block:: python
+
+    s = {10, 20, 30, 40, 50}
+
+    s.add(60)
+    print(s)        # {50, 20, 40, 10, 60, 30}
+
+    s.add((100, 200, 300))
+
+    print(s)        # {50, 20, (100, 200, 300), 40, 10, 60, 30}
+
+update Metodu
+~~~~~~~~~~~~~
+
+Bir grup elemanı kümeye tek hamlede eklemek için ``update`` metodu kullanılmaktadır. (Bu metodu mantıksal olarak
+listelerdeki ``extend`` metoduna benzetebiliriz. Tabii ``extend`` sona ekleme yapmaktadır. Kümelerde sıra olmadığına
+göre ``update`` metodu sona ekleme yapmaz ekleme yapar.) ``update`` metodu *dolaşılabilir bir nesneyi* parametre olarak
+alır. Nesneyi dolaşarak elde edilen değerleri kümeye ekler. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 10, 'veli', 'istanbul'}
+    >>> s.update([30, 'izmir', 'selami'])
+    >>> s
+    {'istanbul', 'selami', 'ali', 10, 'izmir', 'veli', 30}
+    >>> s.update('sakarya')
+    >>> s
+    {'istanbul', 's', 'selami', 'ali', 'r', 'y', 10, 'a', 'izmir', 'k', 'veli', 30}
+
+.. code-block:: python
+
+    s = {10, 20, 30, 40, 50}
+
+    print(s)        # {50, 20, 40, 10, 30}
+
+    s.update((100, 200, 300))
+
+    print(s)        # {50, 20, 100, 40, 10, 300, 30, 200}
+
+    s.update('ankara')
+
+    print(s)        # {200, 10, 'a', 'k', 20, 30, 'n', 100, 'r', 40, 300, 50}
+
+Tabii daha önceden de belirttiğimiz gibi zaten var olan bir elemanın yeniden kümeye eklenmeye çalışılması bir
+exception'a yol açmayacaktır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {10, 20, 30}
+    >>> s.add(20)
+    >>> s
+    {10, 20, 30}
+
+Kümelerden Eleman Silme
+-----------------------
+
+remove Metodu
+~~~~~~~~~~~~~
+
+Kümedeki bir elemanı silmek için ``remove`` metodu kullanılmaktadır. ``remove`` ile silinecek eleman kümede yoksa
+exception (``KeyError``) oluşmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 10, 'veli', 20}
+    >>> s.remove(10)
+    >>> s
+    {'veli', 20, 'ali'}
+    >>> s.remove('sacit')
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    KeyError: 'sacit'
+
+discard Metodu
+~~~~~~~~~~~~~~
+
+Kümelerden eleman silmek için ``discard`` isimli bir metot da bulunmaktadır. ``discard`` metodu silinmek istenen
+eleman yoksa exception oluşturmaz. Sadece silme işlemini yapmaz. ``remove`` metodundan tek farkı budur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {10, 'ali', 20, 'veli'}
+    >>> s.discard('veli')
+    >>> s
+    {'ali', 10, 20}
+    >>> s.discard('can')
+    >>> s
+    {'ali', 10, 20}
+
+pop Metodu
+~~~~~~~~~~
+
+``set`` sınıfında eleman silme ile ilgili ``pop`` isimli bir metot da vardır. Ancak ``set`` sınıfının ``pop`` isimli
+metodu parametresizdir. Bu metot her çağrıldığında kümeden gelişigüzel bir elemanı siler ve sildiği elemanı bize geri
+dönüş değeri olarak verir. Ancak küme boşsa exception (``KeyError``) oluşmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 10, 'selami', 5}
+    >>> s.pop()
+    10
+    >>> s.pop()
+    'selami'
+    >>> s
+    {5, 'ali'}
+    >>> s.pop()
+    5
+    >>> s
+    {'ali'}
+    >>> s.pop()
+    'ali'
+    >>> s
+    set()
+    >>> s.pop()
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    KeyError: 'pop from an empty set'
+
+.. code-block:: python
+
+    s = {10, 'ali', 20, 'veli'}
+
+    val = s.pop()
+    print(val)
+
+    val = s.pop()
+    print(val)
+
+    val = s.pop()
+    print(val)
+
+    val = s.pop()
+    print(val)
+
+    print(s)        # set()
+
+Kümelerde eleman silme işlemi listelere göre çok daha hızlı yapılmaktadır. Listelerde bir eleman silme işleminde
+listenin elemanlarının kaydırılması (shrink edilmesi) gerekmektedir. Halbuki kümelerde böyle bir kaydırma
+yapılmadan çok hızlı bir biçimde eleman silinebilmektedir. Hash tablolarında eleman silme işlemi çok hızlı
+yapılmaktadır.
+
+clear Metodu
+~~~~~~~~~~~~
+
+``set`` sınıfının ``clear`` metodu kümedeki tüm elemanları silmek için kullanılmaktadır. Metot parametreye sahip
+değildir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = set(range(10))
+    >>> s
+    {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+    >>> s.clear()
+    >>> s
+    set()
+
+.. code-block:: python
+
+    s = {10, 'ali', 20, 'veli'}
+
+    print(s)        # {10, 'ali', 20, 'veli'}
+
+    s.clear()
+
+    print(s)        # set()
+
+Kümelerin Kopyalanması
+----------------------
+
+``set`` sınıfının ``copy`` isimli metodu kümenin bir kopyasını oluşturmak için kullanılmaktadır. Tabii buradaki
+kopyalama da aslında yine *sığ kopyalama (shallow copy)* biçiminde yapılmaktadır. Yani aslında küme elemanları da
+asıl nesnelerin adreslerini tutmaktadır. Dolayısıyla kopyalamada aslında adresler kopyalanmaktadır. Asıl nesneler
+kopyalanmamaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = set(range(10))
+    >>> s
+    {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+    >>> s.clear()
+    >>> s
+    set()
+    >>> s = set(range(10))
+    >>> s
+    {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+    >>> k = s.copy()
+    >>> k
+    {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+    >>> id(s)
+    2567818069376
+    >>> id(k)
+    2567817420576
+
+.. code-block:: python
+
+    s = {10, 'ali', 20, 'veli'}
+    k = s.copy()
+
+    print(s)            # {10, 'ali', 20, 'veli'}
+    print(k)            # {10, 'ali', 20, 'veli'}
+
+    s.add(100)
+
+    print(s)            # {100, 'ali', 10, 20, 'veli'}
+    print(k)            # {10, 'ali', 20, 'veli'}
+
+Biz bir ``set`` değişkenini başka bir değişkene atarsak iki farklı değişken aslında aynı nesneyi gösteriyor
+durumda olur. Bu durum bir kopyalama anlamına gelmemektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = set(range(10))
+    >>> s
+    {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+    >>> k = s
+    >>> k
+    {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+    >>> id(s)
+    2567818070048
+    >>> id(k)
+    2567818070048
+    >>> s.add(100)
+    >>> s
+    {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100}
+    >>> k
+    {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 100}
+
+.. code-block:: python
+
+    s = {10, 'ali', 20, 'veli'}
+    k = s
+
+    print(s, id(s))            # {'ali', 10, 20, 'veli'} 2594897135872
+    print(k, id(k))            # {'ali', 10, 20, 'veli'} 2594897135872
+
+    s.add(100)
+
+    print(s)            # {100, 'ali', 10, 20, 'veli'}
+    print(k)            # {100, 'ali', 10, 20, 'veli'}
+
+Küme İşlemleri
+--------------
+
+Kesişim
+~~~~~~~
+
+İki kümenin ortak elemanlarının bulunması işlemine *kesişim (intersection)* denilmektedir. Kesişim işlemi ``set``
+sınıfının ``intersection`` metoduyla ya da ``&`` operatörüyle yapılabilmektedir. ``a`` ve ``b`` iki küme olmak
+üzere:
+
+.. code-block:: python
+
+    c = a.intersection(b)
+
+işlemi ile
+
+.. code-block:: python
+
+    c = a & b
+
+işlemi aynı sonucu verecektir. Ancak arada şöyle bir farklılık vardır: ``&`` operatöründe sağ taraftaki operand
+yalnızca ``set`` ya da ileride görecek olduğumuz ``frozenset`` türünden olmak zorundadır. Ancak ``intersection``
+metodunun parametresi herhangi bir dolaşılabilir nesne olabilir. ``intersection`` metodunda parametre olarak verilen
+dolaşılabilir nesne dolaşılıp elde edilen değerler sanki bir kümeymiş gibi kesişim işlemine sokulmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 10, 'veli', 'eskişehir'}
+    >>> k = {10, 'eskişehir', 'adana', 20}
+    >>> result = s.intersection(k)
+    >>> result
+    {10, 'eskişehir'}
+    >>> result = s.intersection(['ali', 'adana', 'eskişehir'])
+    >>> result
+    {'ali', 'eskişehir'}
+    >>> result = s & k
+    >>> result
+    {10, 'eskişehir'}
+
+.. code-block:: python
+
+    a = {10, 'ali', 20, 'veli', 'selami', 30}
+    b = {30, 'veli', 'ayşe', 40, 20, 'fatma'}
+
+    c = a & b
+    print(c)        # {'veli', 20, 30}
+
+    c = a.intersection(b)
+    print(c)        # {'veli', 20, 30}
+
+    x = [10, 'ali', 100, 200, 'sibel']
+
+    c = a.intersection(x)       # parametre dolaşılabilir nesne olabilir
+    print(c)                    # {10, 'ali'}
+
+Aşağıdaki örnekte klavyeden (stdin dosyasından) iki sözcük okunmuştur. Bu iki sözcüğün ortak karakterleri ekrana
+yazdırılmıştır.
+
+.. code-block:: python
+
+    word1 = input('Bir sözcük giriniz:')
+    word2 = input('Bir sözcük daha giriniz:')
+
+    s = set(word1)
+
+    result = s.intersection(word2)
+    print(result)
+
+Aynı örnek aşağıdaki gibi de yapılabilirdi.
+
+.. code-block:: python
+
+    word1 = input('Bir sözcük giriniz:')
+    word2 = input('Bir sözcük daha giriniz:')
+
+    result = set(word1) & set(word2)
+    print(result)
+
+Aslında ``intersection`` metodunda biz birden fazla dolaşılabilir nesneyi de argüman olarak verebiliriz. Bu durumda
+sol taraftaki nesneyle argüman olarak verilmiş dolaşılabilir nesnelerin kesişimleri bulunmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'veli', 'selami', 'ayşe', 'fatma'}
+    >>> k = ['ali', 'fatma', 'hüseyin', 'ayşe']
+    >>> m = ['ayşe', 'ali', 'fatma', 'can']
+    >>> result = s.intersection(k, m)
+    >>> result
+    {'ali', 'ayşe', 'fatma'}
+
+Biz aslında ``s.intersection(k, m)`` işlemiyle ``s``, ``k`` ve ``m``'nin kesişimlerini bulmuş olduk. Yani yapmaya
+çalıştığımız şey ``s & k & m`` ile aynıdır.
+
+Birleşim
+~~~~~~~~
+
+İki kümenin birleşimi ``|`` operatörü ile ya da ``set`` sınıfının ``union`` metodu ile elde edilebilmektedir. Burada
+da yine ``|`` operatörünün sağ tarafındaki operand ``set`` ya da ``frozenset`` türünden olabilir. Ancak ``union``
+metodunun parametresi herhangi bir dolaşılabilir nesne olabilir. Yine ``union`` metoduna birden fazla dolaşılabilir
+nesneyi argüman olarak verebiliriz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'veli', 'selami', 'ayşe', 'fatma'}
+    >>> k = {'ali', 'can', 'veli', 'hüseyin', 'sibel'}
+    >>> result = s.union(k)
+    >>> result
+    {'veli', 'fatma', 'sibel', 'can', 'ayşe', 'ali', 'hüseyin', 'selami'}
+    >>> result = s | k
+    >>> result
+    {'veli', 'fatma', 'sibel', 'can', 'ayşe', 'ali', 'hüseyin', 'selami'}
+    >>> result = s.union(['kaan', 'ali', 'sacit'])
+    >>> result
+    {'veli', 'kaan', 'ayşe', 'fatma', 'ali', 'selami', 'sacit'}
+    >>> result = s.union(['kaan', 'ali', 'sacit'], ['umut', 'şükran'])
+    >>> result
+    {'veli', 'şükran', 'fatma', 'kaan', 'ali', 'sacit', 'umut', 'ayşe', 'selami'}
+
+.. code-block:: python
+
+    a = {10, 'ali', 20, 'veli', 'selami', 30}
+    b = {30, 'veli', 'ayşe', 40, 20, 'fatma'}
+
+    c = a | b
+    print(c)                    # {'ayşe', 'veli', 40, 10, 'selami', 20, 'fatma', 30, 'ali'}
+
+    c = a.union(b)
+    print(c)                    # {'ayşe', 'veli', 40, 10, 'selami', 20, 'fatma', 30, 'ali'}
+
+    x = [10, 'ali', 100, 200, 'sibel']
+
+    c = a.union(x)              # parametre dolaşılabilir nesne olabilir
+    print(c)                    # {200, 10, 20, 'sibel', 'ali', 30, 'veli', 100, 'selami'}
+
+    c = a.union('ankara')
+    print(c)                    # {'k', 10, 20, 'a', 'ali', 30, 'n', 'veli', 'r', 'selami'}
+
+Fark
+~~~~
+
+İki kümenin farkı ``-`` operatörü ile ya da ``difference`` metodu ile elde edilebilir. Yine diğerlerinde olduğu gibi
+``-`` operatörünün sağ tarafındaki operand ``set`` ya da ``frozenset`` türünden olmak zorundadır. Ancak
+``difference`` metodunun parametresi herhangi bir dolaşılabilir nesne olabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'veli', 'selami', 'ayşe', 'fatma'}
+    >>> k = {'ali', 'sacit', 'fatma', 'hüseyin', 'bora'}
+    >>> result = s - k
+    >>> result
+    {'selami', 'ayşe', 'veli'}
+    >>> result = s.difference(k)
+    >>> result
+    {'veli', 'ayşe', 'selami'}
+
+Yine ``difference`` metodunda birden fazla dolaşılabilir nesne argüman olarak verilebilir.
+
+.. code-block:: python
+
+    a = {10, 'ali', 20, 'veli', 'selami', 30}
+    b = {30, 'veli', 'ayşe', 40, 20, 'fatma'}
+
+    c = a - b
+    print(c)            # {'selami', 10, 'ali'}
+
+    c = a.difference(b)
+    print(c)            # {'selami', 10, 'ali'}
+
+    x = [10, 'ali', 'selami']
+    c = a.difference(x)
+
+    print(c)            # {'veli', 20, 30}
+
+Küme İşlemlerinin Devamı, frozenset ve Sözlükler
+================================================
+
+Exor (Simetrik Fark) İşlemi
+---------------------------
+
+İki kümenin ortak olmayan elemanlarının elde edilmesine *exor* işlemi denilmektedir. Exor işlemi ``^`` operatörü ile
+ya da ``symmetric_difference`` isimli metotla yapılmaktadır. Yine ``^`` operatörünün sağ tarafındaki operand ``set``
+ya da ``frozenset`` türünden olabilir. Ancak ``symmetric_difference`` metodunun parametresi herhangi bir dolaşılabilir
+nesne türünden olabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'veli', 'selami', 'ayşe', 'fatma'}
+    >>> s
+    {'veli', 'ayşe', 'fatma', 'ali', 'selami'}
+    >>> k = {'hüseyin', 'ali', 'sacit', 'selami'}
+    >>> k
+    {'ali', 'hüseyin', 'selami', 'sacit'}
+    >>> result = s ^ k
+    >>> result
+    {'veli', 'fatma', 'sacit', 'ayşe', 'hüseyin'}
+    >>> result = s.symmetric_difference(['ali', 'jale', 'mahmut'])
+    >>> result
+    {'veli', 'fatma', 'jale', 'mahmut', 'ayşe', 'selami'}
+
+``symmetric_difference`` metodunda argüman olarak tek bir dolaşılabilir nesne verilebilmektedir.
+
+.. code-block:: python
+
+    a = {10, 'ali', 20, 'veli', 'selami', 30}
+    b = {30, 'veli', 'ayşe', 40, 20, 'fatma'}
+
+    c = a ^ b
+    print(c)        # {'ayşe', 40, 10, 'selami', 'fatma', 'ali'}
+
+    c = a.symmetric_difference(b)
+    print(c)        # {'ayşe', 40, 10, 'selami', 'fatma', 'ali'}
+
+    x = 'ali', 10, 20, 'ayşe'
+
+    c = a.symmetric_difference(x)
+    print(c)        # {'ayşe', 'veli', 'selami', 30}
+
+update'li Küme İşlemleri
+------------------------
+
+Yukarıda görmüş olduğumuz temel küme işlemlerinin ``update``'li versiyonları da vardır. Bunlar aşağıda
+listelenmiştir:
+
+.. code-block:: text
+
+    a &= b ya da a.intersection_update(b)
+    a |= b ya da a.update(b)
+    a -= b ya da a.difference_update(b)
+    a ^= b ya da a.symmetric_difference_update(b)
+
+Burada yine operatör versiyonlarının sağ tarafındaki operand ``set`` ya da ``frozenset`` türünden olmak zorundadır.
+Metot biçimlerinin parametreleri ise herhangi bir dolaşılabilir nesne olabilmektedir. Yine metotlu versiyonlarda
+``symmetric_difference_update`` dışındaki metotlara birden fazla dolaşılabilir nesne argüman olarak
+verilebilmektedir.
+
+Yukarıdaki işlemlerde sonuç başka bir nesne olarak elde edilmemektedir. Sonuç soldaki nesne değiştirilerek elde
+edilmektedir. Yani bu işlemler sonucunda yeni bir nesne yaratılmamaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = {10, 'ali', 20, 'veli', 'selami', 30}
+    >>> b = {30, 'veli', 'ayşe', 40, 20, 'fatma'}
+    >>> id(a)
+    4373858784
+    >>> id(b)
+    4373859008
+    >>> a &= b
+    >>> a
+    {'veli', 20, 30}
+    >>> id(a)
+    4373858784
+
+Burada aslında ``a |= b`` işlemi ile ``a.update(b)`` işlemi aynıdır. Bu nedenle ``union_update`` isimli bir metot
+yoktur. Bu işlem zaten ``update`` metoduyla yapılmaktadır.
+
+.. code-block:: python
+
+    c = a.intersection(b)
+
+işleminde ``a`` ve ``b`` değişmemektedir. Bu işlemden yeni bir ``set`` nesnesi elde edilmektedir. Halbuki örneğin:
+
+.. code-block:: python
+
+    a.intersection_update(b)
+
+Burada ``a`` nesnesi artık ``a`` ve ``b``'nin kesişimlerinden oluşan bir küme haline gelmektedir. Bu işlemden yeni bir
+küme elde edilmemektedir.
+
+Alt Küme ve Üst Küme İşlemleri
+------------------------------
+
+Bir ``a`` kümesinin tüm elemanları ``b`` kümesinde varsa *a kümesi b kümesinin bir alt kümesidir (subset)*. Alt küme
+işleminin tersine *üst küme (superset)* denilmektedir. Öz alt küme (proper subset) kendisi dahil olmayan alt kümedir.
+Her küme kendisinin bir alt kümesidir ancak öz alt kümesi değildir. Benzer biçimde her küme kendisinin bir üst
+kümesidir ancak öz üst kümesi değildir.
+
+Bir kümenin diğer bir kümenin alt kümesi olup olmadığı ``<=`` operatörü ile ya da ``issubset`` metodu ile
+belirlenir. Yine ``<=`` operatöründe sağ taraftaki operand ``set`` ya da ``frozenset`` türünden olabilir. Ancak
+``issubset`` metodunda parametre herhangi bir dolaşılabilir sınıf türünden olabilir. Üst küme kontrolü de ``>=`` ya da
+``issuperset`` metoduyla yapılabilmektedir. Benzer biçimde ``>=`` operatörünün sol tarafındaki ve sağ tarafındaki
+nesneler ``set`` ya da ``frozenset`` türünden olmak zorundadır. Ancak ``issuperset`` metodunun parametresi herhangi
+bir dolaşılabilir nesne olabilir.
+
+Öz alt küme ve öz üst küme işlemleri için metotlar yoktur. Bu işlemler yalnızca ``<`` operatörü ve ``>`` operatörü
+ile yapılabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'veli', 'selami', 'ayşe', 'fatma'}
+    >>> k = {'ali', 'veli', 'selami'}
+    >>> result = k < s
+    >>> result
+    True
+    >>> result = s < s
+    >>> result
+    False
+    >>> result = s <= s
+    >>> result
+    True
+
+.. code-block:: python
+
+    a = {10, 20, 30, 40, 50}
+    b = {10, 40}
+
+    result = b < a
+    print(result)           # True
+
+    result = a < a
+    print(result)           # False
+
+    result = a <= a
+    print(result)           # True
+
+    result = a > b
+    print(result)           # True
+
+    result = a.issubset(range(10, 100, 10))
+    print(result)           # True
+
+Ayrık Kümeler
+-------------
+
+İki kümenin hiçbir ortak elemanı yoksa bu iki kümeye *ayrık kümeler (disjoint sets)* denilmektedir. Ayrıklık
+kontrolü ``set`` sınıfının ``isdisjoint`` metodu ile yapılmaktadır. Bu metodun parametresi herhangi bir dolaşılabilir
+nesne olabilir. Disjoint işleminin bir operatör karşılığı yoktur. Tabii işlem ``s & k == set()`` biçiminde de
+yapılabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 'veli', 'selami', 'ayşe', 'fatma'}
+    >>> k = {'hasan', 'hüseyin', 'kazım'}
+    >>> s.isdisjoint(k)
+    True
+
+.. code-block:: python
+
+    a = {10, 20, 30, 40, 50}
+    b = {100, 200}
+
+    result = a.isdisjoint(b)
+    print(result)       # True
+
+frozenset Sınıfı
+----------------
+
+Python'da *seyrek kullanılan* ``set`` sınıfının değiştirilemez (immutable) biçimi olan ``frozenset`` isimli bir sınıf
+da vardır. Nasıl ``tuple`` sınıfı ``list`` sınıfının değiştirilemez biçimi gibiyse ``frozenset`` sınıfı da ``set``
+sınıfının değiştirilemez biçimi gibidir. ``set`` sınıfı ile ``frozenset`` sınıfı arasındaki farklılıklar
+şunlardır:
+
+1\) ``frozenset`` sınıfı değiştirilebilir olmadığı için onun ``add`` gibi, ``update`` gibi, ``intersection_update``
+gibi, ``remove`` gibi metotları yoktur. Ancak değiştirme işlemi yapmayan metotları ``set`` sınıfı ile aynıdır.
+
+2\) ``frozenset`` sınıfında ``&=``, ``|=``, ``^=``, ``-=`` gibi operatörler soldaki nesne üzerinde işlem yapmazlar.
+Yeni nesne yaratırlar. Yani örneğin ``a |= b`` işlemi tamamen ``a = a | b`` işlemi ile eşdeğerdir.
+
+3\) ``frozenset`` elemanları eğer hash'lenebilir ise ``frozenset`` nesnesi de hash'lenebilir durumdadır.
+
+Bir ``frozenset`` nesnesi küme parantezleriyle yaratılamaz. Ancak ``frozenset`` fonksiyonu ile yaratılabilir. Bu
+fonksiyon diğer built-in veri yapılarında olduğu herhangi bir dolaşılabilir nesneyi parametre olarak
+alabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> fs = frozenset(['ali', 'veli', 'selami', 'ayşe', 'fatma'])
+    >>> fs
+    frozenset({'veli', 'fatma', 'ayşe', 'ali', 'selami'})
+
+.. code-block:: python
+
+    fs = frozenset([1, 'ali', 'selami', 2])
+    print(fs)
+
+    print(len(fs))
+
+``set`` ile ``frozenset`` nesneleri ``|``, ``&``, ``-``, ``^`` işlemlerine sokulabilmektedir. Bu durumda işlemin
+sonucu soldaki operandın türüne bağlıdır. Eğer soldaki operand ``set`` türündense sonuç ``set`` türünden,
+``frozenset`` türündense sonuç ``frozenset`` türünden olur. Tabii bunların metot karşılıklarında her zaman sonuç
+metodun çağrıldığı nesnenin türünden olmaktadır. Başka bir deyişle yukarıdaki operatör işlemlerinde sol taraftaki ya
+da sağ taraftaki operand ``set`` ya da ``frozenset`` olabilmektedir. Ancak işlemin sonucu her zaman sol taraftaki
+operand türünden olur. Örneğin (sembolik biçimde yazıyoruz):
+
+.. code-block:: text
+
+    set & frozenset => set
+    frozenset & set => frozenset
+    frozenset & frozenset => frozenset
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> fs = frozenset(['ali', 'veli', 'selami', 'ayşe', 'fatma'])
+    >>> s = {'ali', 'sacit', 'veli'}
+    >>> result = fs & s
+    >>> result
+    frozenset({'ali', 'veli'})
+    >>> result = s & fs
+    >>> result
+    {'ali', 'veli'}
+
+.. code-block:: python
+
+    fs = frozenset([1, 'ali', 'selami', 2])
+    s = {1, 'sibel', 10, 'veli'}
+
+    result = fs & s
+    print(result, type(result))     # frozenset({1}) <class 'frozenset'>
+
+    result = s & fs
+    print(result, type(result))     # {1} <class 'set'>
+
+Yukarıda da belirttiğimiz gibi ``frozenset`` sınıfında ``&=``, ``|=``, ``^=``, ``-=`` gibi işlemlerde bir update
+yapılmamaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> fs = frozenset(['ali', 'veli', 'selami'])
+    >>> id(fs)
+    1525529415904
+    >>> s = {'ali', 'ayşe', 'veli'}
+    >>> fs |= s
+    >>> fs
+    frozenset({'ayşe', 'ali', 'selami', 'veli'})
+    >>> id(fs)
+    1525529416800
+    >>> id(s)
+    1525529417024
+    >>> s |= fs
+    >>> s
+    {'ayşe', 'ali', 'selami', 'veli'}
+    >>> id(s)
+    1525529417024
+
+Kümenin bir elemanı küme olamaz. Çünkü kümeler hash'lenebilir değildir. Ancak kümenin bir elemanı ``frozenset``
+olabilir. Çünkü ``frozenset`` hash'lenebilir biçimdedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {1, 2, {3, 4}, 5}
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unhashable type: 'set'
+    >>> s = {1, 2, frozenset({3, 4}), 5}
+    >>> s
+    {frozenset({3, 4}), 1, 2, 5}
+
+Anımsanacağı gibi bir demetin elemanı bir liste olabiliyordu. Ancak bir ``frozenset``'in elemanlarının hash'lenebilir
+olması gerekmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> fs = frozenset([[1, 2, 3], 4, 5])
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unhashable type: 'list'
+
+.. code-block:: python
+
+    s = {10, frozenset((20, 30)), 40}
+
+    print(s)        # {40, 10, frozenset({20, 30})}
+
+Sözlükler (dict)
+----------------
+
+Sözlükler (dictionaries) *anahtar-değer* çiftlerini tutan, anahtar verildiğinde değerin hızlı bir biçimde
+bulunmasını sağlayan veri yapılarıdır. Sözlükler hızlı aramayı mümkün hale getirmek için özel algoritmik yöntemler
+kullanılarak gerçekleştirilmektedir. Programlama dillerinde sözlükler genellikle *hash tabloları (hash tables)*,
+*dengelenmiş ikili ağaçlar (balanced binary tree)* ve *sıralı diziler (sorted arrays)* biçiminde
+gerçekleştirilebilmektedir. CPython gerçekleştiriminde sözlükler tıpkı kümelerde olduğu gibi *hash tabloları*
+yoluyla gerçekleştirilmiştir.
+
+Sözlükler yine küme parantezleri kullanılarak yaratılırlar. Ancak küme parantezlerinin içerisi *anahtar: değer*
+çiftlerinden oluşturulmaktadır. Sözlük yaratma işleminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+    { anahtar: değer, anahtar: değer, anahtar: değer, ...}
+
+Burada sözlüklerin küme parantezleri içerisinde anahtardan sonra ``':'`` ile değer belirtilerek yaratıldığını
+görüyorsunuz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ankara': 6, 'istanbul': 34, 'eskişehir': 26, 'izmir': 35, 'denizli': 20}
+    >>> d
+    {'ankara': 6, 'istanbul': 34, 'eskişehir': 26, 'izmir': 35, 'denizli': 20}
+
+.. code-block:: python
+
+    d = {'ali': 100, 'veli': 200, 'selami': 300, 'ayşe': 1000, 'fatma': 400}
+
+    print(d)         # {'ali': 100, 'veli': 200, 'selami': 300, 'ayşe': 1000, 'fatma': 400}
+    print(type(d))   # <class 'dict'>
+
+Sözlükler ``dict`` isimli sınıfla temsil edilmiştir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> d
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> type(d)
+    <class 'dict'>
+
+Bir sözlüğü ``print`` fonksiyonu ile yazdırdığımızda sözlüğün bütün elemanları anahtar-değer çiftleri biçiminde
+yazdırılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> print(d)
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+Sözlüklerde Anahtar ve Değer Türleri
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sözlüklerde anahtarların hash'lenebilir olması gerekmektedir. Ancak değerler için böyle bir koşul yoktur. Dolayısıyla
+anahtarlar ``int``, ``float``, ``str`` gibi türlerden olabilir. Ancak ``list`` ve ``set`` türlerinden olamaz.
+Demetlerin ve ``frozenset`` nesnelerinin eğer elemanları hash'lenebilir ise hash'lenebilir olduğunu anımsayınız.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'eskişehir': ['mihalıççık', 'sivrihisar', 'seyitgazi'], 'istanbul': ['şişli', 'pendik', 'ataşehir'],
+    ...      'izmir': ['konak', 'gaziemir', 'karşıyaka']}
+
+Burada ``d`` sözlüğünün anahtarları ``str`` türündendir. ``str`` türü de hash'lenebilir bir türdür. Ancak ``d``
+sözlüğünün değerleri birer listedir. Değerlerin hash'lenebilir olması gerekmez. Yani sözlüklerin değerleri herhangi
+bir türden olabilir.
+
+Aşağıdaki örnekte sözlüğün anahtarının bir liste yapılamadığına dikkat ediniz.
+
+.. code-block:: pycon
+
+    >>> d = {[10, 20]: 100}
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unhashable type: 'list'
+
+Görüldüğü gibi biz sözlüğün anahtarını hash'lenebilir olmayan bir türden yapmak istersek exception (``TypeError``)
+oluşmaktadır.
+
+Demetler hash'lenebilir olabildiği için sözlük anahtarı yapılabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {(10, 20): 100}
+    >>> d
+    {(10, 20): 100}
+
+Sözlüklerde anahtarlar ve değerler herhangi bir türden olabilirler (anahtarlar hash'lenebilir olmak zorundadır).
+Anahtarların ve değerlerin aslında aynı sözlük içerisinde hep aynı türden olması gerekmemektedir. Örneğin:
+
+.. code-block:: python
+
+    d = {'ali': 100, 200: 'veli', 20: 30.2}
+
+Bu sözlük geçerlidir. Ancak uygulamada anahtarların ve değerlerin tutarlı biçimde aynı türlerden olması fayda
+sağlamaktadır. Bazen bir anahtar verildiğinde birden fazla değerin elde edilmesi istenebilir. Bu durumda değer bir
+liste ya da demet nesnesi olabilir. Örneğin:
+
+.. code-block:: python
+
+    d = {'eskişehir': ['alpu', 'mihalıççık', 'seyitgazi'], 'ankara': ['keçiören', 'polatlı', 'çankaya'],
+         'izmir': ['konak', 'buca', 'karşıyaka']}
+
+Burada anahtarlar şehir isimlerinden değerler de onların ilçelerini belirten listelerden oluşmaktadır. Programcı bir
+şehrin ismini verdiğinde onun ilçelerini hızlı bir biçimde elde etmek istemiş olabilir.
+
+.. code-block:: python
+
+    d = {'eskişehir': ['alpu', 'mihalıççık', 'seyitgazi'], 'ankara': ['keçiören', 'polatlı', 'çankaya'],
+         'izmir': ['konak', 'buca', 'karşıyaka']}
+
+    print(d)
+
+Sözlüklerin kendisi de hash'lenebilir değildir. Dolayısıyla bir sözlük başka bir sözlüğe anahtar yapılamaz. Ancak bir
+sözlüğün değeri bir sözlük olabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'içanadolu': {'eskişehir': 26, 'konya': 42, 'ankara': 6}, 'ege': {'izmir': 35, 'aydın': 9},
+    ...      'marmara': {'istanbul': 34, 'kocaeli': 41}}
+
+Sabit ve Değişken Elemanlar
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Listelerin, demetlerin, kümelerin ve sözlüklerin elemanları sabit olmak zorunda değildir. Elemanlar değişken olarak da
+verilebilir. Python'da bu bağlamda sabitle değişken arasında bir farklılık yoktur. Biz bir sabit oluşturduğumuzda
+zaten o sabit için önce bir nesne yaratılmakta sonra o nesnenin adresi kullanılmaktadır. Bunun doğrudan yapılmasıyla
+dolaylı yapılması arasında bir farklılık yoktur. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30]
+
+Böyle bir liste nesnesi yaratıldığında listenin elemanları ``10``, ``20`` ve ``30`` değerlerinin tutulduğu ``int``
+türden nesnelerin adreslerini tutmaktadır. Bu işlemin aşağıdakinden bir farkı yoktur:
+
+.. code-block:: python
+
+    x = 10
+    y = 20
+    z = 30
+    a = [x, y, z]
+
+Burada da liste elemanlarında yine ``10``, ``20``, ``30`` değerlerinin bulunduğu ``int`` türden nesnelerin adresleri
+tutulmaktadır. Yani burada listenin ilk elemanında ``x`` değişkeninin içerisindeki adres, sonraki elemanında ``y``
+değişkeninin içerisindeki adres ve sonraki elemanında da ``z`` değişkeninin içerisindeki adres bulunur. Örneğin:
+
+.. code-block:: python
+
+    x = 26
+    d = {x: 'eskişehir'}
+
+Burada aslında anahtar ``x`` değişkeninin içerisindeki adresteki nesnedir. Bunun aşağıdakinden bir farkı yoktur:
+
+.. code-block:: python
+
+    d = {26: 'eskişehir'}
+
+Biz her ne kadar atama işlemini bir operatör gibi ele almış olsak da aslında Python'da atama işlemi bir operatör
+değil deyim statüsündedir. Dolayısıyla aşağıdaki gibi bir işlem geçerli değildir:
+
+.. code-block:: pycon
+
+    >>> a = [x = 10 + 20, 20]
+    File "<stdin>", line 1
+        a = [x = 10 + 20, 20]
+            ^^^^^^^^^^^
+    SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?
+
+Tabii walrus operatörü gerçekten atama işlemi yapıp değer üreten bir operatördür. Dolayısıyla aşağıdaki gibi bir
+işlem geçerlidir:
+
+.. code-block:: pycon
+
+    >>> a = [x := 10, 20]
+    >>> a
+    [10, 20]
+    >>> x
+    10
+
+dict Fonksiyonu ile Sözlük Yaratma
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Yukarıda da belirtildiği gibi sözlükler ``dict`` isimli sınıfla temsil edilmiştir. Tıpkı diğer temel veri yapılarına
+ilişkin sınıflarda olduğu gibi ``dict`` fonksiyonu ile de sözlük nesnelerini yaratabiliriz. Örneğin boş bir sözlük
+``dict()`` biçiminde yaratılabilir:
+
+.. code-block:: pycon
+
+    >>> d = dict()
+    >>> d
+    {}
+
+Boş küme parantezleri de boş sözlük yaratmak için kullanılabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {}
+    >>> d
+    {}
+
+Boş küme parantezlerinin boş bir küme yaratmadığına boş bir sözlük yarattığına dikkat ediniz. Boş bir küme yaratmak
+için mecburen ``set()`` çağrısı kullanılmaktadır:
+
+.. code-block:: pycon
+
+    >>> s = set()
+    >>> s
+    set()
+
+.. code-block:: python
+
+    d = dict()
+    print(d)        # {}
+
+    d = {}
+    print(d)        # {}
+
+``dict`` fonksiyonuna biz iki elemanlı dolaşılabilir nesnelerden oluşan dolaşılabilir bir nesneyi argüman olarak
+verirsek, ``dict`` fonksiyonu bu nesneyi dolaşır. Her dolaşımda iki elemanlı bir dolaşılabilir nesne elde eder. O iki
+elemanlı dolaşılabilir nesnenin ilk elemanı anahtar ikinci elemanı değer olacak biçimde bir sözlük nesnesi
+oluşturur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [('ali', 10), ('veli', 20), ('selami', 30), ('ayşe', 40), ('fatma', 50)]
+    >>> d = dict(a)
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+Burada ``a`` nesnesi dolaşıldığında iki elemanlı dolaşılabilir nesneler elde edilecektir. İşte ``dict`` fonksiyonu
+bunlardan sözlük yapmaktadır. Bu örnekte listenin elemanları birer demettir. Ancak önemli olan elemanların iki
+elemanlı dolaşılabilir nesnelerden oluşmasıdır.
+
+.. code-block:: pycon
+
+    >>> a = (['ali', 10], ['veli', 20], ('selami', 30), ['ayşe', 40], ('fatma', 50))
+    >>> d = dict(a)
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+Ya da örneğin:
+
+.. code-block:: pycon
+
+    >>> a = (('ali', 10), ('veli', 20), ('selami', 30), ('ayşe', 40), ('fatma', 50))
+    >>> d = dict(a)
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = (['ali', 10], ['veli', 20], ['selami', 30], ('ayşe', 40), ['fatma', 50], 'ak', 'tk', 'xy', range(2))
+    >>> d = dict(a)
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50, 'a': 'k', 't': 'k', 'x': 'y', 0: 1}
+
+Dolaşılabilir nesnenin elemanlarının iki elemandan daha fazla eleman içeren dolaşılabilir nesne olması durumu geçerli
+değildir. Bu durumda exception (``ValueError``) oluşmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = dict([('ali', 10), ('veli', 20, 30)])
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: dictionary update sequence element #1 has length 3; 2 is required
+
+.. code-block:: python
+
+    a = [('ali', 10), ('veli', 20), ('selami', 30), ('ayşe', 40), ('fatma', 50)]
+
+    d = dict(a)
+    print(d)        # {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    a = [['ali', 10], ['veli', 20], ['selami', 30], ['ayşe', 40], ['fatma', 50]]
+
+    d = dict(a)
+    print(d)        # {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    a = (['ali', 10], ['veli', 20], ['selami', 30], ['ayşe', 40], ['fatma', 50])
+
+    d = dict(a)
+    print(d)        # {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    s = ['ak', 'sa', 'mk', 're']
+
+    d = dict(s)
+    print(d)
+
+``dict`` fonksiyonunda *değişken=değer* biçiminde argümanlar girdiğimizde ``dict`` fonksiyonu bize o değişkenlerin
+string halini anahtar, ``'='`` operatörünün sağındakileri de değer yaparak bir sözlük nesnesi oluşturur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = dict(x=10, y=20, z=30)
+    >>> d
+    {'x': 10, 'y': 20, 'z': 30}
+    >>> d = dict(eskişehir=26, istanbul=34, izmir=35)
+    >>> d
+    {'eskişehir': 26, 'istanbul': 34, 'izmir': 35}
+
+Bu biçimde sözlük nesnesi oluşturma işlemi seyrek olarak kullanılmaktadır. Burada değişken ismi yerine başka bir şey
+getirilemez. Örneğin aşağıdaki geçerli değildir:
+
+.. code-block:: python
+
+    d = dict('ali'= 10, 'veli'=20, 'selami'=30)         # geçersiz!
+    d = dict(10='ali', 20='veli', 30='selami')          # geçersiz!
+
+.. code-block:: python
+
+    d = dict(ali=10, veli=20, selami=30, ayşe=40, fatma=50)
+
+    print(d)    # {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+Bir sözlük nesnesi başka bir sözlük nesnesinden hareketle de oluşturulabilmektedir. Bu bir çeşit kopyalama anlamına
+gelir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> k = dict(d)
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> k
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+Sözlüklerde Anahtardan Değer Elde Etme
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Bir sözlükte anahtarı verip değeri elde etmek için ``[]`` operatörü kullanılır. Köşeli parantezin içerisine anahtar
+yazılır. Operatör de bize o anahtarın değerini verir. ``[]`` operatöründe verdiğimiz anahtar sözlükte yoksa exception
+(``KeyError``) oluşur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> val = d['ayşe']
+    >>> val
+    40
+    >>> val = d['fatma']
+    >>> val
+    50
+    >>> val = d['sacit']
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    KeyError: 'sacit'
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    print(d)
+
+    val = d['veli']
+    print(val)          # 20
+
+    val = d['fatma']
+    print(val)          # 50
+
+Yukarıda da belirttiğimiz gibi sözlüklerde anahtarların ve değerlerin türleri hep aynı olmak zorunda değildir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 20: 'veli', 1.5: 'selami'}
+    >>> d
+    {'ali': 10, 20: 'veli', 1.5: 'selami'}
+    >>> d['ali']
+    10
+    >>> d[20]
+    'veli'
+    >>> d[1.5]
+    'selami'
+
+.. code-block:: python
+
+    d = {10: 'ali', 'veli': 20, 30: False}
+
+    print(d)
+
+    val = d['veli']
+    print(val)              # 20
+
+    val = d[10]
+    print(val)              # ali
+
+get Metodu
+~~~~~~~~~~
+
+``dict`` sınıfının ``get`` isimli metodu da anahtar verildiğinde değerin elde edilmesi için kullanılır. Ancak ``get``
+metodu anahtar sözlükte yoksa exception oluşturmaz. İkinci parametresiyle girdiğimiz değere geri döner. Bu ikinci
+parametre için argüman girmeyebiliriz. Bu durumda ``get`` anahtar sözlükte bulunamazsa ``None`` değeri ile geri
+dönmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> val = d.get('ayşe')
+    >>> val
+    40
+    >>> val = d.get('sacit')
+    >>> print(val)
+    None
+    >>> val = d.get('ayşe', 'bulunamadı')
+    >>> val
+    40
+    >>> val = d.get('sacit', 'bulunamadı')
+    >>> val
+    'bulunamadı'
+    >>> val = d.get('sacit', 0)
+    >>> val
+    0
+
+Sözlüklerde anahtar verildiğinde değer elde edilmektedir, değer verilerek anahtar elde edilemez.
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    print(d)
+
+    val = d.get('selami', 'anahtar bulunamadı')
+    print(val)                          # 30
+
+    val = d.get('sacit', 'anahtar bulunamadı')
+    print(val)                          # anahtar bulunamadı
+
+    val = d.get('sacit')
+    print(val)                          # None
+
+in, not in Operatörleri ve len Fonksiyonu
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sözlüklerde ``in`` ve ``not in`` operatörleri belli bir anahtarın sözlükte olup olmadığını anlamak için
+kullanılabilir. Sözlüklerde de tıpkı kümelerde olduğu gibi ``in`` ve ``not in`` operatörleri çok hızlı
+çalışmaktadır. Bu operatörler anahtarın varlığını sorgulamaktadır, değerlerini değil. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> 'ayşe' in d
+    True
+    >>> 20 in d
+    False
+    >>> 20 not in d
+    True
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    print(d)
+
+    result = 'selami' in d
+    print(result)                   # True
+
+    result = 'fehmi' not in d
+    print(result)                   # True
+
+Built-in ``len`` fonksiyonuna biz bir sözlük nesnesini verirsek fonksiyon bize sözlükte kaç tane anahtar-değer çifti
+olduğunu verir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> len(d)
+    5
+    >>> d = {}
+    >>> len(d)
+    0
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    result = len(d)
+    print(result)           # 5
+
+    d = {}
+
+    result = len(d)
+    print(result)
+
+Sözlüklerin Dolaşılması
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Sözlükler de dolaşılabilir (iterable) nesnelerdir. Bir sözlük nesnesi dolaşıldığında yalnızca *anahtarlar* elde
+edilir. Ancak bu anahtarların elde edilmesi Python 3.6'ya kadar herhangi bir sırada olabiliyordu. Fakat Python 3.6 ve
+sonrasında artık sözlük nesneleri dolaşıldığında anahtarlar eklenme sırasıyla elde edilir hale getirildi. Yani mevcut
+Python sürümlerinde bir sözlük nesnesi dolaşıldığında her zaman anahtarlar sözlükteki sıraya göre elde edilmektedir.
+Bu durumun Python 3.6'da garanti edilmediğine dikkat ediniz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> a = list(d)
+    >>> a
+    ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    a = list(d)
+    print(a)            # ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+Sözlüğe Eleman Ekleme ve Değer Değiştirme
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sözlükler değiştirilebilir (mutable) türlerdir. Biz sözlüğe yeni bir anahtar-değer çifti ekleyebiliriz, sözlükten bir
+anahtar-değer çiftini silebiliriz. Mevcut bir anahtarın değerini değiştirebiliriz.
+
+Bir sözlükte anahtarlar *tektir (unique)*. Ancak daha önce var olan bir anahtara ilişkin anahtar-değer çiftini sözlüğe
+eklemek istersek bu durum herhangi bir soruna yol açmaz. Artık daha önceki anahtarın değeri değiştirilmiş olur.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ali': 40, 'selami': 50}
+    >>> d
+    {'ali': 40, 'veli': 20, 'selami': 50}
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50, 'ali': 100}
+
+    print(d)        # {'ali': 100, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+Sözlüğe yeni bir anahtar değer çifti eklemenin en basit yolu aşağıdaki gibi köşeli parantezli atama yapmaktır:
+
+.. code-block:: python
+
+    d[key] = value
+
+Ancak burada eğer anahtar zaten sözlükte varsa anahtarın değeri değiştirilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> d['sacit'] = 60
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50, 'sacit': 60}
+    >>> d['selami'] = 100
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 100, 'ayşe': 40, 'fatma': 50, 'sacit': 60}
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    print(d)            # {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    d['sacit'] = 60
+
+    print(d)            # {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50, 'sacit': 60}
+
+    d['veli'] = 100
+    print(d)            # {'ali': 10, 'veli': 100, 'selami': 30, 'ayşe': 40, 'fatma': 50, 'sacit': 60}
+
+update Metodu
+~~~~~~~~~~~~~
+
+Bir sözlüğe tek hamlede birden fazla anahtar-değer çifti eklemek için ``update`` metodu kullanılmaktadır. ``update``
+metoduna argüman tıpkı ``dict`` fonksiyonunda olduğu gibi girilmelidir. Yani metoda dolaşılabilir bir nesne
+verilmelidir. Bu dolaşılabilir nesne dolaşıldığında iki elemanlı dolaşılabilir nesneler elde edilmelidir. Bu iki
+elemanlı dolaşılabilir nesnelerin ilk elemanı anahtar ikinci elemanı değer olacak biçimde ekleme yapılır. Tabii zaten
+anahtar sözlükte bulunuyorsa onun değeri değiştirilecektir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> d.update([('sacit', 100), ('mehmet', 200), ('sibel', 300)])
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50, 'sacit': 100, 'mehmet': 200, 'sibel': 300}
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    print(d)            # {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    d.update([('sibel', 60), ('kazım', 70), ('hasan', 90)])
+
+    print(d)
+    # {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50, 'sibel': 60, 'kazım': 70, 'hasan': 90}
+
+Yukarıda da belirttiğimiz gibi bir sözlük nesnesi dolaşıldığında anahtarlar her zaman Python'un 3.6 ve sonrasında
+sözlüğe eklenme sırası dikkate alınarak elde edilmektedir. Yani biz bir sözlüğe köşeli parantezlerle ya da ``update``
+metodu ile ekleme yaptığımızda bu eklenenlerin anahtarları sözlük dolaşıldığında bizim eklediğimiz sırada elde
+edilecektir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> d['ahmet'] = 100
+    >>> d.update([('sacit', 200), ('mehmet', 300), ('sibel', 400)])
+    >>> a = list(d)
+    >>> a
+    ['ali', 'veli', 'selami', 'ayşe', 'fatma', 'ahmet', 'sacit', 'mehmet', 'sibel']
+
+pop Metodu
+~~~~~~~~~~
+
+Bir sözlükten bir anahtar-değer çiftini silmek için ``pop`` isimli metot kullanılır. ``pop`` metodu bizden anahtarı
+alır. Anahtar-değer çiftini sözlükten siler. Ancak silinen değeri bize geri dönüş değeri olarak verir. ``pop`` metodu
+anahtarı bulamazsa ve tek argüman ile çağrılmışsa exception (``KeyError``) oluşturmaktadır. Ancak ``pop`` metodu iki
+argümanla da çağrılabilir. Bu durumda anahtar bulunamazsa ikinci argümandaki değer geri döndürülmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> val = d.pop('selami')
+    >>> val
+    30
+    >>> d
+    {'ali': 10, 'veli': 20, 'ayşe': 40, 'fatma': 50}
+    >>> val = d.pop('sibel')
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    KeyError: 'sibel'
+    >>> val = d.pop('sibel', 'anahtar yok')
+    >>> val
+    'anahtar yok'
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    print(d)            # {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    value = d.pop('ayşe')
+    print(value)            # 40
+
+    print(d)                # {'ali': 10, 'veli': 20, 'selami': 30, 'fatma': 50}
+
+    value = d.pop('sacit', 'anahtar yok')
+    print(value)            # anahtar yok
+
+keys ve values Metotları
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Bir sözlüğün tüm anahtarlarını ``keys`` isimli metotla, tüm değerlerini ``values`` isimli metotla elde
+edebiliriz. Bu metotlar bize dolaşılabilir nesne verir. O nesne dolaşıldığında anahtarlar ve değerler elde
+edilecektir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> d
+    {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    >>> a = list(d.keys())
+    >>> a
+    ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+    >>> b = list(d.values())
+    >>> b
+    [10, 20, 30, 40, 50]
+
+Yine ``keys`` metodu Python 3.6 ve sonrasında bize anahtarları onların listeye eklenme sırasına göre vermektedir.
+Benzer biçimde yine Python 3.6 ve sonrasında ``values`` metodu da bize değerleri anahtarların eklenme sırasına göre
+vermektedir. Ancak Python'un önceki sürümleri bunu garanti etmemektedir.
+
+Burada ``keys`` metodunun aslında çok da gerekmediği ancak ``values`` metodunun gerektiği gibi bir sonuç
+çıkartabilirsiniz. Çünkü zaten biz sözlük nesnesini dolaştığımızda onun anahtarlarını elde edebiliyorduk.
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+    result = d.keys()
+    a = list(result)
+    print(a)                # [10, 20, 30, 40, 50]
+
+    result = d.values()
+    a = list(result)
+    print(a)                # ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+``dict`` sınıfının ``keys`` ve ``values`` metotlarıyla elde edilen nesneler *dolaşım (iterator)* nesneleri değil
+*dolaşılabilir (iterable)* nesnelerdir. Yani bunlar bir kere dolaşıldığında bitmezler, tekrar tekrar
+dolaşılabilirler. Örneğin:
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+    result = d.keys()
+    a = list(result)
+    print(a)                # [10, 20, 30, 40, 50]
+
+    result = d.keys()
+    a = list(result)
+    print(a)                # [10, 20, 30, 40, 50]
+
+View Nesneleri
+~~~~~~~~~~~~~~
+
+Python'da çeşitli konularda karşımıza *view* nesnesi kavramı çıkabilmektedir. View nesnesi ana bir nesnenin bir
+bölümünü ya da tamamını temsil eden bir nesnedir. Ancak ana nesne üzerinde değişiklik yapıldığında bu view nesnesi bu
+değişikliği görür. Bazı view nesneleri read only, bazıları read/write olabilmektedir. Eğer bir view nesnesi
+read/write biçimdeyse o view nesnesi üzerinde değişiklikler yapıldığında bundan ana nesne etkilenecektir.
+
+``keys`` ve ``values`` metotlarının bize verdiği dolaşılabilir nesneler aynı zamanda *view* nesneleridir. Yani biz bu
+metotlarla dolaşılabilir nesneleri elde ettikten sonra ana nesne üzerinde ekleme, silme gibi işlemleri yaptığımızda
+daha önce elde ettiğimiz view nesnesi son duruma ilişkin bir dolaşım sağlar. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> d
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> result = d.keys()
+    >>> a = list(result)
+    >>> a
+    [10, 20, 30, 40, 50]
+    >>> d[60] = 'sacit'
+    >>> d
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma', 60: 'sacit'}
+    >>> a = list(result)
+    >>> a
+    [10, 20, 30, 40, 50, 60]
+
+Burada biz ``keys()`` metodunu çağırarak view nesnesini elde ettik. Daha sonra sözlüğe eleman ekledik. Sonra bu view
+nesnesini dolaştığımızda elemanın ekli olduğunu gördük.
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+    keys = d.keys()
+    a = list(keys)
+    print(a)                # [10, 20, 30, 40, 50]
+
+    values = d.values()
+    a = list(values)
+    print(a)                # ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+    d[60] = 'nurettin'
+
+    a = list(keys)
+    print(a)                # [10, 20, 30, 40, 50, 60]
+
+    a = list(values)
+    print(a)                # ['ali', 'veli', 'selami', 'ayşe', 'fatma', 'nurettin']
