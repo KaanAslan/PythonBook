@@ -10447,3 +10447,6804 @@ nesnesini dolaştığımızda elemanın ekli olduğunu gördük.
 
     a = list(values)
     print(a)                # ['ali', 'veli', 'selami', 'ayşe', 'fatma', 'nurettin']
+
+===========================================
+Sözlüklerin Metotları (Devam) ve String'ler
+===========================================
+
+dict Sınıfının Metotları (Devam)
+================================
+
+items Metodu
+------------
+
+``dict`` sınıfının ``items`` isimli metodu dolaşılabilir bir view nesnesi verir. Bu nesne dolaşıldığında anahtar-değer
+çiftleri iki elemanlı demetler biçiminde elde edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> d
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> items = d.items()
+    >>> a = list(items)
+    >>> a
+    [(10, 'ali'), (20, 'veli'), (30, 'selami'), (40, 'ayşe'), (50, 'fatma')]
+    >>> t = tuple(items)
+    >>> t
+    ((10, 'ali'), (20, 'veli'), (30, 'selami'), (40, 'ayşe'), (50, 'fatma'))
+    >>> s = set(items)
+    >>> s
+    {(30, 'selami'), (40, 'ayşe'), (20, 'veli'), (50, 'fatma'), (10, 'ali')}
+    >>> d[60] = 'sacit'
+    >>> a = list(items)
+    >>> a
+    [(10, 'ali'), (20, 'veli'), (30, 'selami'), (40, 'ayşe'), (50, 'fatma'), (60, 'sacit')]
+
+Yine Python 3.6'ya kadar ``items`` metodundan elde edilen dolaşılabilir nesne dolaşıldığında elemanların hangi sırada
+elde edileceğinin bir garantisi yoktu. Ancak Python 3.6 ile birlikte artık dolaşımdan elde edilen değerler onların
+sözlüğe eklenme sırasına göre olmaktadır.
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+    result = d.items()
+
+    a = list(result)
+    print(a)        # [(10, 'ali'), (20, 'veli'), (30, 'selami'), (40, 'ayşe'), (50, 'fatma')]
+
+    d[60] = 'sacit'
+
+    a = list(result)
+    print(a)        # [(10, 'ali'), (20, 'veli'), (30, 'selami'), (40, 'ayşe'), (50, 'fatma'), (60, 'sacit')]
+
+clear Metodu
+------------
+
+``dict`` sınıfının ``clear`` isimli metodu sözlük içerisindeki anahtar-değer çiftlerinin hepsini siler. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> id(d)
+    2500835703104
+    >>> d.clear()
+    >>> d
+    {}
+    >>> id(d)
+    2500835703104
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+    print(d, id(d))        # {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'} 2449660834816
+
+    d.clear()
+
+    print(d, id(d))        # {} 2449660834816
+
+copy Metodu
+-----------
+
+``dict`` sınıfının ``copy`` isimli metodu sözlüğün bir kopyasını bize verir. Tabii kopya çıkartma işlemi yine
+*sığ kopyalama (shallow copy)* biçiminde yapılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> id(d)
+    2500835738496
+    >>> k = d.copy()
+    >>> k
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> id(k)
+    2500835703104
+    >>> id(d[10])
+    2500835729264
+    >>> id(k[10])
+    2500835729264
+
+Burada ``copy`` metodu ile çıkartılan kopya farklı bir sözlük nesnesidir. Ancak iki sözlük nesnesindeki değerlerin
+aynı olduğu görülmektedir. Aynı durum anahtarlar için de geçerlidir.
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+    k = d.copy()
+
+    print(d, id(d))
+    print(k, id(k))
+
+setdefault Metodu
+-----------------
+
+Daha önce sözlükten anahtarı verip değer elde etmenin iki yolunu görmüştük: ``[...]`` operatörü ve ``get`` metodu.
+Aslında bu iş için üçüncü bir metot daha vardır. O da ``setdefault`` isimli metottur. ``setdefault`` metodu bize her
+zaman anahtarın değerini verir. Eğer anahtarı bulamazsa ``setdefault`` o anahtarı bizim verdiğimiz değerle sözlüğe
+ekler eklediği anahtarın değerini bize verir. Yani ``setdefault`` anahtarı bulamazsa ikinci parametresiyle belirtilen
+değerle anahtarı eklemekte ve bu değeri bize vermektedir. Metotta ikinci parametre için argüman girilmeyebilir. Eğer
+ikinci argüman girilmezse ve ``setdefault`` anahtarı bulamazsa anahtar için değer olarak sözlüğe ``None`` eklemektedir.
+Tabii bu durumda ``setdefault`` metodu da ``None`` değeri ile geri dönecektir. ``setdefault`` anahtarı sözlükte
+bulursa ikinci argümanı hiç kullanmaz. Bu ikinci argüman *eğer anahtar bulamazsa* kullanılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> d
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> val = d.setdefault(20, 'kaya')
+    >>> val
+    'veli'
+    >>> val = d.setdefault(60, 'kaya')
+    >>> val
+    'kaya'
+    >>> d
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma', 60: 'kaya'}
+    >>> val = d.setdefault(30)
+    >>> val
+    'selami'
+    >>> val = d.setdefault(70)
+    >>> print(val)
+    None
+    >>> d
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma', 60: 'kaya', 70: None}
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+    val = d.setdefault(20)
+    print(val)                  # veli
+
+    result = d.setdefault(60, 'sacit')
+    print(result)           # sacit
+
+    print(d)            # {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma', 60: 'sacit'}
+
+del Deyimi ile Sözlükten Eleman Silmek
+--------------------------------------
+
+Biz daha önce sözlükten ``pop`` metodu ile anahtar-değer çiftini silmiştik. Ancak ``del`` deyimi ile de sözlükten bir
+anahtar-değer çiftini silebiliriz. Bunu sağlamak için ``del`` deyiminde anahtar yine köşeli parantez içerisinde
+belirtilir. Zaten ``del`` deyimi her zaman köşeli parantezle sanki elemana erişiyormuş gibi kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    del d[10]
+
+Burada ``del`` deyimi ``d`` sözlüğündeki 10 anahtarını ve o anahtara karşı gelen değeri sözlükten silecektir. Ancak
+anahtar sözlükte yoksa ``del`` deyimi ``pop`` metodunda olduğu gibi exception (``KeyError``) oluşturmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> d
+    {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+    >>> del d[40]
+    >>> d
+    {10: 'ali', 20: 'veli', 30: 'selami', 50: 'fatma'}
+    >>> del d[100]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    KeyError: 100
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+    del d[40]
+
+    print(d)            # {10: 'ali', 20: 'veli', 30: 'selami', 50: 'fatma'}
+
+String'ler
+==========
+
+String'lerin Genel Özellikleri
+------------------------------
+
+Anımsanacağı gibi string'ler Python'da ``str`` isimli bir sınıfla temsil edilmektedir. Yani biz string'leri tek
+tırnak, iki tırnak, üç tek tırnak ya da üç çift tırnak ile yarattığımızda aslında ``str`` sınıfı türünden bir nesne
+yaratmış olmaktayız. Yine biz ``str`` sınıfının *değiştirilemez (immutable)* bir sınıf olduğunu görmüştük. Biz
+string üzerinde onu yarattıktan sonra bir değişiklik yapamamaktayız.
+
+String'lerin Karakterlerine Erişim
+----------------------------------
+
+Tıpkı listeler gibi, demetler gibi string'ler de Python'da *sequence type* grubundadır. Yani adeta string'ler onları
+oluşturan karakterden oluşan bir dizilim gibi düşünülebilir.
+
+String'lerin de karakterlerine tıpkı listelerde ve demetlerde olduğu gibi ``[...]`` operatörü ile erişebiliriz.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> result = s[2]
+    >>> result
+    'k'
+    >>> type(result)
+    <class 'str'>
+
+Tabii Python'da Java, C# gibi bazı dillerde olduğu gibi tek bir karakteri temsil eden bir tür yoktur. Dolayısıyla biz
+Python'da bir string'in belli bir indeksteki karakterini yine bir string olarak (yani ``str`` nesnesi olarak) elde
+ederiz.
+
+String'ler değiştirilemez nesneler olduğu için biz bir string'in karakterlerini değiştiremeyiz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> c = s[2]
+    >>> c
+    'k'
+    >>> s[2] = 'x'
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: 'str' object does not support item assignment
+
+String'in Uzunluğu
+------------------
+
+Bir string'in karakter uzunluğu built-in ``len`` fonksiyonu ile elde edilebilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> result = len(s)
+    >>> result
+    6
+    >>> k = ''
+    >>> result = len(k)
+    >>> result
+    0
+
+.. code-block:: python
+
+    s = 'ankara'
+
+    result = len(s)
+    print(result)           # 6
+
+Negatif İndeksler ve Dilimleme
+------------------------------
+
+Elemana erişimde yine negatif indeksler liste ve demetlerle aynı biçimde kullanılabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> s[-1]
+    'a'
+    >>> s[-2]
+    'r'
+
+String'lerde dilimleme de tamamen listelerde ve demetlerde olduğu gibi yapılabilmektedir. Tabii bir string
+dilimlendiğinde dilimleme işlemi sonucunda yine bir string elde edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> s
+    'ankara'
+    >>> result = s[2:6]
+    >>> result
+    'kara'
+    >>> result = s[1:3]
+    >>> result
+    'nk'
+    >>> result = s[2:-2]
+    >>> result
+    'ka'
+
+Örneğin bir string'i ters çevirmek için yine aynı ``s[::-1]`` işlemini uygulayabiliriz:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> k = s[::-1]
+    >>> s
+    'ankara'
+    >>> k
+    'arakna'
+
+.. code-block:: python
+
+    s = 'ankara'
+
+    k = s[2:4]
+    print(k)            # ka
+
+    k = s[::-1]
+    print(k)            # arakna
+
+    k = s[-1]
+    print(k)            # a
+
+String'lerin Toplanması
+-----------------------
+
+İki string ``+`` operatörü ile toplanabilir. Bu durumda yeni bir string nesnesi yaratılır. Bu yeni string nesnesi iki
+string'in birleştirilmesinden oluşur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> k = 'izmir'
+    >>> result = s + k
+    >>> result
+    'ankaraizmir'
+
+Java, C# gibi bazı dillerde bir string ile başka bir türden nesne toplanabilmektedir. Bu durumda o dillerde string
+olmayan tür otomatik olarak string türüne dönüştürülüp string toplamı yapılmaktadır. Ancak Python'da böyle bir özellik
+yoktur. Yani biz Python'da örneğin bir string ile ``int`` bir değeri toplayamayız. (Halbuki bu işlem Java ve C# gibi
+bazı dillerde yapılabilmektedir.) Bu tür durumlarda bizim açıkça diğer operand'ı ``str`` türüne dönüştürmemiz gerekir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> s = 'a = ' + a
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: can only concatenate str (not "int") to str
+    >>> s = 'a = ' + str(a)
+    >>> s
+    'a = 10'
+
+.. code-block:: python
+
+    a = 'ankara'
+    b = 'izmir'
+
+    c = a + b
+    print(c)        # ankaraizmir
+
++= Operatörü ve String'ler
+--------------------------
+
+İki string toplandığında yeni bir string elde edilmektedir. Bu yeni string iki string'in uç uca eklenmesinden elde
+edilen yazıdan oluşur. Ancak ``s += k`` gibi bir işlem mevcut ``s`` yazısının sonuna ekleme yapma anlamına gelmez.
+Çünkü string'ler değiştirilemez (immutable) nesnelerdir. Dolayısıyla ``s += k`` tamamen ``s = s + k`` anlamına gelir.
+Anımsanacağı gibi bu durum değiştirilemez olan demetlerde de böyleydi. Ancak listeler değiştirilebilir olduğu için
+orada ``+=`` işlemi sona ekleme anlamına geliyordu. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ali'
+    >>> k = 'veli'
+    >>> id(s)
+    1986218231280
+    >>> id(k)
+    1986218230640
+    >>> s += k
+    >>> s
+    'aliveli'
+    >>> id(s)
+    1986218223088
+
+.. code-block:: python
+
+    s = 'ankara'
+    k = 'izmir'
+
+    result = s + k
+    print(result)           # ankaraizmir
+
+    print(id(s))
+    s += k                  # s = s + k
+    print(id(s))
+    print(s)                # ankaraizmir
+
+String'lerin Yinelenmesi
+------------------------
+
+Bir string tıpkı listelerde ve demetler olduğu gibi *yineleme (repetition)* işlemine sokulabilir. Bu durumda string
+n defa kendisiyle toplanmaktadır. Yine yineleme işleminde *çarpılan değer* 0 ya da negatif bir değerse boş string
+elde edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = '*' * 20
+    >>> s
+    '********************'
+    >>> s = 'ali' * 5
+    >>> s
+    'alialialialiali'
+    >>> s = 'veli' * 0
+    >>> s
+    ''
+
+.. code-block:: python
+
+    s = '*' * 10
+
+    print(s)            # **********
+
+    s = 'ali' * 3
+    print(s)            # alialiali
+
+Aşağıdaki örnekte klavyeden bir yazı girilmektedir. Sonra o yazı üstte ve altta tireler olacak biçimde afiş gibi ekrana
+yazdırılmaktadır.
+
+.. code-block:: python
+
+    s = input('Bir yazı giriniz:')
+
+    print('-' * len(s))
+    print(s)
+    print('-' * len(s))
+
+str Sınıfının Metotları
+=======================
+
+Şimdi de ``str`` sınıfının metotları üzerinde duracağız. Ancak bu konuda bir noktaya dikkat çekmek istiyoruz. ``str``
+sınıfının *değiştirilemez* olduğunu yukarıda belirtmiştik. Bu durumda ``str`` sınıfının sanki yazıyı değiştirecekmiş
+gibi işlemler yapan metotları aslında mevcut yazıyı değiştirmezler. Bize değiştirilmiş yeni bir yazı verirler. Zaten
+yaratılmış bir string nesnesi üzerinde değişiklik yapmanın bir yolu yoktur. İzleyen paragraflarda sanki string nesnesi
+üzerinde değişiklik yapılıyormuş gibi anlatımlar görürseniz şaşırmayınız. Biz konunun kolay anlatılması için bazen
+cümleleri sanki böyle bir anlam ifade ediliyormuş gibi kullanabileceğiz. Bu tür anlatımlarda söylemek istediğimiz şey
+aslında ilgili metotların değiştirilmiş yeni yazı ile geri döndüğüdür.
+
+capitalize Metodu
+-----------------
+
+``str`` sınıfının ``capitalize`` isimli metodu parametresizdir. Bu metot bize aynı yazıdan yalnızca ilk harfi büyük
+olan yeni bir yazı oluşturup onu vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'bu bir denemedir'
+    >>> k = s.capitalize()
+    >>> k
+    'Bu bir denemedir'
+    >>> s
+    'bu bir denemedir'
+    >>> s = '123 üç basamaklı bir sayıdır'
+    >>> k = s.capitalize()
+    >>> k
+    '123 üç basamaklı bir sayıdır'
+
+.. code-block:: python
+
+    s = 'bugün hava çok güzel'
+
+    k = s.capitalize()
+    print(k)            # Bugün hava çok güzel
+    print(s)            # bugün hava çok güzel
+
+title Metodu
+------------
+
+``str`` sınıfının ``title`` isimli metodu yazının tüm sözcüklerinin ilk harfi eğer küçük harfse büyük harf yapar (yani
+büyük harf yapılmış yazıyla geri döner.) Bu metot da parametresizdir. Tabii bir sözcük küçük harf değilse ona
+dokunmaz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'list sınıfı'
+    >>> k = s.title()
+    >>> k
+    'List Sınıfı'
+
+.. code-block:: python
+
+    s = 'bugün hava çok güzel'
+
+    k = s.title()
+    print(k)            # Bugün Hava Çok Güzel
+
+center Metodu
+-------------
+
+``str`` sınıfının ``center`` isimli metodu bir yazıyı belli bir genişlikte ortalar. Metodun birinci parametresi geri
+döndürülecek yazının uzunluğunu belirtir. Yani ortalanmış yazı bu uzunlukta olacaktır. Eğer metot tek argümanla
+çağrılırsa yazının iki tarafındaki boş alan boşluk karakteriyle doldurulur. Ancak metot iki argümanla da çağrılabilir.
+Bu durumda ikinci argüman tek karakterli bir string olarak girilmek zorundadır. Bu ikinci argümanda belirtilen karakter
+iki tarafın doldurulacağı karakteri belirtir. Ancak eğer birinci parametre ile belirtilen uzunluktan yazının uzunluğu
+çıkarıldığında tek sayı kalıyorsa bu durumda fazlalığın ne tarafa verileceği konusunda
+*Python Standard Library Reference* içerisinde bir şey söylenmemiştir. Bu durum herhangi bir garantinin verilmediği
+anlamına gelir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> k = s.center(20)
+    >>> print(':' + k + ':')
+    :       ankara       :
+    >>> s = 'ali'
+    >>> k = s.center(7)
+    >>> print(':' + k + ':')
+    :  ali  :
+    >>> k = s.center(6)
+    >>> print(':' + k + ':')
+    : ali  :
+    >>> k = s.center(20, '.')
+    >>> print(':' + k + ':')
+    :........ali.........:
+
+.. code-block:: python
+
+    s = 'ankara'
+
+    k = s.center(20);
+    print(':' + k + ':')
+
+    k = s.center(20, 'x');
+    print(':' + k + ':')
+
+    k = s.center(11, 'x');
+    print(':' + k + ':')
+
+find Metodu
+-----------
+
+``str`` sınıfının ``find`` metodu bir yazı içerisinde bir yazıyı aramak ve yerini bulmak için kullanılmaktadır. Eğer
+yazı bulunursa ``find`` metodu bize yazının *ilk bulunduğu yerin* asıl yazıdaki indeks numarasıyla geri döner. Eğer
+yazı bulunamazsa ``find`` -1 değeri ile geri dönmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> result = s.find('k')
+    >>> result
+    2
+    >>> result = s.find('ar')
+    >>> result
+    3
+    >>> result = s.find('a')
+    >>> result
+    0
+    >>> result = s.find('x')
+    >>> result
+    -1
+
+.. code-block:: python
+
+    s = 'bugün hava çok güzel, evet evet hava çok güzel'
+
+    index = s.find('hava')
+    print(index)            # 6
+
+    index = s.find('yarın')
+    print(index)            # -1
+
+``find`` metodu iki argümanlı da çağrılabilir. Bu durumda arama ikinci argümanla belirtilen indeksten başlatılır.
+
+.. code-block:: python
+
+    s = 'bugün hava çok güzel, evet evet hava çok güzel'
+
+    index = s.find('hava', 10)
+    print(index)            # 32
+
+``find`` metodu üç argümanla da çağrılabilir. Bu durumda üçüncü argüman aramanın bitirileceği indeksi belirtir. Ancak
+bu indeks aramaya dahil değildir.
+
+.. code-block:: python
+
+    s = 'bugün hava çok güzel, evet evet hava çok güzel'
+
+    index = s.find('z', 10, 20)
+    print(index)          # 17
+
+rfind Metodu
+------------
+
+``rfind`` isimli metot tamamen ``find`` metodu gibidir. Ancak son bulunan yerin indeks numarasını verir. Başka bir
+deyişle aramayı sondan başa doğru yapar. Yine metot iki ve üç argümanlı çağrılabilir. Argümanlar yine yazının başından
+itibaren indeks belirtir. Yani bu durumda ikinci ve üçüncü argümanlar sanki aranacak kısmın başını ve sonunu belirtiyor
+gibidir. (Bunu sanki önce dilimleme yapılıp bu dilimlemenin içerisinde ``rfind`` uygulanıyor gibi de düşünebilirsiniz.)
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'adıyaman'
+    >>> pos = s.rfind('a', 1, 6)
+    >>> pos
+    4
+    >>> pos = s.rfind('a', 1)
+    >>> pos
+    6
+    >>> pos = s.rfind('a')
+    >>> pos
+    6
+
+Aşağıdaki örnekte Windows'taki bir yol ifadesinin hedefindeki dosya ismi elde edilmiştir. Bu örnekte eğer yol
+ifadesinde ``'\'`` karakteri yoksa ``rfind`` -1 ile geri döndüğünden tüm yol ifadesinin elde edileceğine dikkat
+ediniz.
+
+.. code-block:: python
+
+    path = r'c:\windows\system\test.dll'
+
+    index = path.rfind('\\')
+    fname = path[index + 1:]
+
+    print(fname)        # test.dll
+
+Yukarıdaki programı girişi klavyeden isteyecek biçimde de değiştirebiliriz.
+
+.. code-block:: python
+
+    path = input('Bir yol ifadesi giriniz:')
+
+    index = path.rfind('\\')
+    fname = path[index + 1:]
+
+    print(fname)
+
+index ve rindex Metotları
+-------------------------
+
+``str`` sınıfının ``find`` metodu ile aynı işlemleri yapan ``index`` isimli bir metodu, ``rfind`` metodu ile aynı
+işlemleri yapan ``rindex`` isimli bir metodu da vardır. Yine ``index`` ve ``rindex`` de tek argümanla, iki argümanla
+ya da üç argümanla çağrılabilmektedir. Bu bakımdan bunların ``find`` metotlarından bir farkı yoktur. ``index`` ve
+``rindex`` metotlarının ``find`` ve ``rfind`` metotlarından tek farkları başarısızlık durumunda -1 ile geri dönmek
+yerine exception (``ValueError``) oluşturmalarıdır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> pos = s.index('a')
+    >>> pos
+    0
+    >>> pos = s.rindex('a')
+    >>> pos
+    5
+    >>> pos = s.rindex('x')
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: substring not found
+
+.. code-block:: python
+
+    s = 'bugün hava çok güzel'
+
+    result = s.index('çok')
+    print(result)                   # 11
+
+    result = s.rindex('a')
+    k = s[result:]
+    print(k)                        # a çok güzel
+
+    result = s.index('izmir')       # exception oluşur
+    print(result)
+
+count Metodu
+------------
+
+``count`` metodu belli bir karakterin ya da yazının asıl yazı içerisinde kaç tane olduğu bilgisini bize verir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> result = s.count('a')
+    >>> result
+    3
+    >>> s = 'bugün hava çok güzel, evet hava çok güzel'
+    >>> result = s.count('hava')
+    >>> result
+    2
+
+Yine ``count`` metodu da tek argümanla, iki argümanla ya da üç argümanla kullanılabilmektedir. İkinci ve üçüncü
+argümanlar yine aramanın yapılacağı başlangıç ve bitiş indekslerini belirtmektedir. Bitiş indeksi dahil değildir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> result = s.count('a', 2, 5)
+    >>> result
+    1
+
+.. code-block:: python
+
+    s = 'istanbul\'da iş buldum'
+
+    result = s.count('bul')
+    print(result)       # 2
+
+isxxx Metotları
+---------------
+
+``str`` sınıfının ``isxxx`` isimli bir grup metodu vardır. Bu metotlar yazının tüm karakterlerinin belirtilen koşulu
+sağlayıp sağlamadığına bakmaktadır. Örneğin ``isalpha`` metodu yazının tüm karakterlerinin alfabetik karakter olup
+olmadığına bakar. Python 3'lü versiyonlardan sonra tamamen UNICODE sisteme geçmiştir. Yani bu metotlar UNICODE
+tablodaki bütün dillerin harflerini bu testte dikkate alırlar. Önemli ``isxxx`` metotları şunlardır:
+
+* ``isalpha`` (alfabetik mi?)
+* ``isupper`` (büyük harf mi?)
+* ``islower`` (küçük harf mi?)
+* ``isspace`` (boşluk karakterlerinden mi?)
+* ``isalnum`` (alfanümerik karakter mi?)
+* ...
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> s.islower()
+    True
+    >>> s.isupper()
+    False
+    >>> s = '1234'
+    >>> s.isdigit()
+    True
+    >>> s = 'ali Ankara'
+    >>> s.islower()
+    False
+    >>> s = '1abc'
+    >>> s.isidentifier()
+    False
+    >>> s = 'abc1'
+    >>> s.isidentifier()
+    True
+    >>> s = '    \t    \n    '
+    >>> s.isspace()
+    True
+
+.. code-block:: python
+
+    s = 'ağrı-04'
+    k = 'AĞRIDağı'
+    m = '1293456789'
+    r = '             '
+
+    result = s.islower()
+    print(result)       # True
+
+    result = k.isupper()
+    print(result)       # False
+
+    result = m.isdigit()
+    print(result)       # True
+
+    result = k.isalpha()
+    print(result)       # True
+
+    result = r.isspace()
+    print(result)       # True
+
+String Nesneleri ile Doğrudan Metot Çağırmak
+--------------------------------------------
+
+Biz string nesnesi ile bir metot çağırmak için önce onu bir değişkene atamak zorunda değiliz. Doğrudan tırnaklarla
+oluşturulmuş string nesneleri ile metotlar çağrılabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> 'bugün hava çok güzel'.islower()
+    True
+    >>> 'bugün hava çok güzel'.count('a')
+    2
+
+join Metodu
+-----------
+
+``str`` sınıfının ``join`` isimli metodu argüman olarak dolaşılabilir bir nesne alır. Ancak bu dolaşılabilir nesne
+dolaşıldıkça string'ler elde edilmelidir. ``join`` metodu bu dolaşılabilir nesnenin elemanlarını aralarına metodun
+çağrılmasında belirtilen yazıyı ayraç yaparak bir yazı biçiminde birleştirir ve bize böyle bir yazı verir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = ', '
+    >>> result = s.join(['ali', 'veli', 'selami'])
+    >>> result
+    'ali, veli, selami'
+    >>> result = ', '.join(['ali', 'veli', 'selami'])
+    >>> result
+    'ali, veli, selami'
+    >>> result = '\n'.join(['adana', 'adıyaman', 'afyon'])
+    >>> result
+    'adana\nadıyaman\nafyon'
+    >>> print(result)
+    adana
+    adıyaman
+    afyon
+    >>> result = ''.join(['ali', 'veli', 'selami'])
+    >>> result
+    'aliveliselami'
+    >>> result = '-'.join('ankara')
+    >>> result
+    'a-n-k-a-r-a'
+
+.. code-block:: python
+
+    names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+    s = 'xxx'
+
+    k = s.join(names)
+    print(k)            # alixxxvelixxxselamixxxayşexxxfatma
+
+    s = ', '
+    k = s.join(names)
+    print(k)            # ali, veli, selami, ayşe, fatma
+
+    k = ' '.join(names)
+    print(k)            # ali veli selami ayşe fatma
+
+    k = ''.join(names)
+    print(k)            # aliveliselamiayşefatma
+
+    k = ' '.join('ankara')
+    print(k)            # a n k a r a
+
+    k = '\n'.join(names)
+    print(k)
+
+    """
+    ali
+    veli
+    selami
+    ayşe
+    fatma
+    """
+
+split Metodu
+------------
+
+``str`` sınıfının ``split`` metodu adeta ``join`` metodunun tersi gibidir. ``split`` yazının ayrıştırılacağı yazıyı
+parametre olarak alır. Bu parametre yazıyı ayraç kabul ederek yazıyı parçalara ayırır ve bu parçalardan bir string
+listesi yapar bize o string listesini verir. ``split`` parametresiz kullanılırsa tüm boşluk karakterlerini ayraç kabul
+etmektedir. Yani bir yazıyı tüm boşluklardan ayrıştırmak için ``split`` parametresiz kullanılabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ali, veli, selami, ayşe, fatma'
+    >>> result = s.split(', ')
+    >>> result
+    ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+    >>> result = s.split(',')
+    >>> result
+    ['ali', ' veli', ' selami', ' ayşe', ' fatma']
+    >>> result = s.split(' ')
+    >>> result
+    ['ali,', 'veli,', 'selami,', 'ayşe,', 'fatma']
+    >>> result = s.split('xxx')
+    >>> result
+    ['ali, veli, selami, ayşe, fatma']
+    >>> s = 'ali,,,veli,,,selami'
+    >>> result = s.split(',')
+    >>> result
+    ['ali', '', '', 'veli', '', '', 'selami']
+    >>> s = '   ali     veli   \n\n\t \t    selami \t   '
+    >>> result = s.split()
+    >>> result
+    ['ali', 'veli', 'selami']
+    >>>
+
+``join`` ile ``split`` metotlarının adeta ters işlemler yaptıklarına dikkat ediniz:
+
+.. code-block:: pycon
+
+    >>> names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+    >>> result = ', '.join(names).split(', ')
+    >>> result
+    ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+.. code-block:: python
+
+    s = 'ali, veli, selami, ayşe, fatma'
+
+    a = s.split(',')
+    print(a)            # ['ali', ' veli', ' selami', ' ayşe', ' fatma']
+
+    a = s.split(', ')
+    print(a)            # ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+    a = s.split(' ')
+    print(a)            # ['ali,', 'veli,', 'selami,', 'ayşe,', 'fatma']
+
+    s = 'ali,,,veli,,,selami'
+    a = s.split(',')
+    print(a)            # ['ali', '', '', 'veli', '', '', 'selami']
+
+    s = 'ali   veli   selami'
+    a = s.split(' ')
+    print(a)            # ['ali', '', '', 'veli', '', '', 'selami']
+
+    s = 'ali   veli   \t\t\t     selami'
+    a = s.split()
+    print(a)            # ['ali', 'veli', 'selami']
+
+    s = 'ali, veli, selami'
+    a = s.split('xxx')
+    print(a)            # ['ali, veli, selami']
+
+    s = 'ali, veli, selami, ayşe, fatma'
+    a = s.split(', ')
+    k = ', '.join(a)
+    print(k)            # ali, veli, selami, ayşe, fatma
+
+    d = '13/06/2022'
+    a = d.split('/')
+    print(a)            # ['13', '06', '2022']
+
+strip Metodu
+------------
+
+``str`` sınıfının ``strip`` isimli metodu argümansız çağrılırsa metot yazının başındaki ve sonundaki boşluk
+karakterlerini (white space) atar. Bu işlev pek çok programlama dilinde *trim* isimli metotlarla yapılmaktadır.
+``strip`` metodu parametreli kullanılırsa strip edilecek karakteri de belirlememize olanak sağlar. Burada argüman
+birden fazla karakter biçiminde girilirse tüm bu karakterler bireysel olarak strip karakterleri olarak ele
+alınmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = '     Ali Serçe    '
+    >>> k = s.strip()
+    >>> print(':' + k + ':')
+    :Ali Serçe:
+    >>> s = '........Ali Serçe.......'
+    >>> k = s.strip('.')
+    >>> print(':' + k + ':')
+    :Ali Serçe:
+    >>> s = '.,.,.,.,.,Ali Serçe.,.,.,.,.'
+    >>> k = s.strip('.,')
+    >>> print(':' + k + ':')
+    :Ali Serçe:
+    >>> k = s.strip(',.')
+    >>> print(':' + k + ':')
+    :Ali Serçe:
+
+``strip`` metodunu parametresiz çağırmakla boşluk karakteri parametresiyle çağırmak arasındaki farka dikkat ediniz:
+
+.. code-block:: pycon
+
+    >>> '  \t\t  ankara \t\t  '.strip()
+    'ankara'
+    >>> '  \t\t  ankara \t\t  '.strip(' ')
+    '\t\t  ankara \t\t'
+
+.. code-block:: python
+
+    s = '   ankara    '
+
+    k = s.strip()
+    print(':' + k + ':')        # :ankara:
+
+    s = 'xxxyyyyyyyyxxxankaraxxxxxxxxxxxxxyyyyyy'
+    k = s.strip('xy')
+    print(':' + k + ':')        # :ankara:
+
+    s = '    ankara    izmir    '
+    k = s.strip()
+    print(':' + k + ':')        # :ankara    izmir:
+
+Kişinin adını soyadını okumak isteyelim. Bu ad ve soyadı veritabanına yazacak olalım. Burada yanlışlıkla girilmiş
+baştaki ve sondaki boşluk karakterlerinin atılması uygundur. Peki ya kullanıcı ad ile soyad arasında birden fazla
+boşluk karakteri bırakmışsa onu tek boşluk karakterli hale nasıl getirebiliriz. Örneğin:
+
+.. code-block:: python
+
+    s = '     Kaan      Aslan    '
+
+Biz burada ``'Kaan Aslan'`` yazısını elde etmek isteyelim. Bunu nasıl yapabiliriz? Burada ``strip`` metodu aradaki
+boşluk karakterlerini atamayacaktır. O halde en pratik yöntem önce boşluklardan ``split`` yapmak ve sonra tek boşlukla
+``join`` yapmak olabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = '     Kaan      Aslan    '
+    >>> ' '.join(s.split())
+    'Kaan Aslan'
+
+.. code-block:: python
+
+    name = input('Adı soyadı:')
+    name = ' '.join(name.split())
+
+    print(name)
+
+lstrip ve rstrip Metotları
+--------------------------
+
+``strip`` metodunun ``lstrip`` ve ``rstrip`` isimli biçimleri de vardır. ``lstrip`` (left strip) yalnızca sol
+taraftaki strip karakterlerini atar, ``rstrip`` (right strip) ise yalnızca sağ taraftaki strip karakterlerini atar.
+(``strip`` her iki taraftaki strip karakterlerini atmaktadır). Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = '    Ali Serçe   '
+    >>> k = s.lstrip()
+    >>> print(':' + k + ':')
+    :Ali Serçe   :
+    >>> k = s.rstrip()
+    >>> print(':' + k + ':')
+    :    Ali Serçe:
+    >>> s = '......,,,,,,,Ali Serçe,,,,,.....'
+    >>> k = s.lstrip('.,')
+    >>> print(':' + k + ':')
+    :Ali Serçe,,,,,.....:
+    >>> k = s.rstrip('.,')
+    >>> print(':' + k + ':')
+    :......,,,,,,,Ali Serçe:
+    >>> s = '     Kaan Aslan    '
+    >>> s.lstrip()
+    'Kaan Aslan    '
+    >>> s.rstrip()
+    '     Kaan Aslan'
+    >>> s.lstrip().rstrip()
+    'Kaan Aslan'
+
+.. code-block:: python
+
+    s = '    bugün hava çok güzel    '
+
+    result = s.lstrip()
+    print(':' + result + ':')       # :bugün hava çok güzel    :
+
+    result = s.rstrip()
+    print(':' + result + ':')       # :    bugün hava çok güzel:
+
+partition Metodu
+----------------
+
+``str`` sınıfının ``partition`` isimli metodu yazı içerisinde aranacak bir yazıyı parametre olarak alır. Yazıyı bulursa
+üçlü bir demete geri döner. Demetin ilk elemanı yazıda bulunan yerin sol tarafındaki yazıdan, sonraki elemanı bulunan
+yazının kendisinden ve sonraki elemanı da bulunan yazının sağ tarafındaki yazıdan oluşacaktır. ``partition`` eğer
+parametresiyle belirtilen yazıyı bulamazsa birinci elemanı tüm yazı olan, ikinci ve üçüncü elemanları boş string olan
+yine üçlü bir demete geri dönmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'aliveliselami'
+    >>> result = s.partition('veli')
+    >>> result
+    ('ali', 'veli', 'selami')
+    >>> s = 'ali   veli selami'
+    >>> s = '  ali  veli  selami  '
+    >>> result = s.partition('veli')
+    >>> result
+    ('  ali  ', 'veli', '  selami  ')
+    >>> s = 'aliveliselami'
+    >>> result = s.partition('selami')
+    >>> result
+    ('aliveli', 'selami', '')
+    >>> result = s.partition('ali')
+    >>> result
+    ('', 'ali', 'veliselami')
+    >>> result = s.partition('xxx')
+    >>> result
+    ('aliveliselami', '', '')
+
+Burada eğer yazı asıl yazının başında bulunursa demetin ilk elemanının boş string olduğuna, sonunda bulunursa demetin
+son elemanın boş string olduğuna dikkat ediniz. Eğer yazı asıl yazıda bulunamazsa demetin ilk elemanı asıl yazıdan
+ikinci ve üçüncü elemanları boş string'ten oluşmaktadır.
+
+.. code-block:: python
+
+    s = 'ankaraizmiristanbul'
+
+    t = s.partition('izmir')
+    print(t)        # ('ankara', 'izmir', 'istanbul')
+
+    left, center, right = s.partition('izmir')
+    print(left)         # ankara
+    print(center)       # izmir
+    print(right)        # istanbul
+
+replace Metodu
+--------------
+
+``str`` sınıfının ``replace`` isimli metodu bir yazı içerisinde belli bir yazıyı başka yazıyla yer değiştirir.
+Metodun iki parametresi vardır. Birinci parametre aranacak yazıyı, ikinci parametre yer değiştirilecek yazıyı
+belirtir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ali top at, ali ip atla'
+    >>> k = s.replace('ali', 'veli')
+    >>> k
+    'veli top at, veli ip atla'
+    >>> s
+    'ali top at, ali ip atla'
+
+Tabii istersek ``replace`` metodunu yazıdan belli kısımları atmak amacıyla da kullanabiliriz. Örneğin yazıdaki bütün
+``'a'`` karakterlerinin atılmak istendiğini varsayalım:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara ankara güzel ankara seni görmek ister her bahtı kara'
+    >>> k = s.replace('a', '')
+    >>> k
+    'nkr nkr güzel nkr seni görmek ister her bhtı kr'
+
+.. code-block:: python
+
+    s = 'istanbul istanbul güzel istanbul'
+
+    k = s.replace('istanbul', 'ankara')
+    print(k)            # ankara ankara güzel ankara
+
+``replace`` metodunun isteğe bağlı bir üçüncü parametresi de vardır. Bu parametre girilecekse ``int`` bir sayı olarak
+girilmelidir. Bu durumda ``replace`` yalnızca burada belirtilen sayıda değiştirme yapar. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'istanbul istanbul güzel istanbul'
+    >>> k = s.replace('istanbul', 'ankara', 2)
+    >>> k
+    'ankara ankara güzel istanbul'
+
+startswith Metodu
+-----------------
+
+``str`` sınıfının ``startswith`` isimli metodu yazının parametresiyle belirtilen yazı ile başlayıp başlamadığını
+belirlemek için kullanılmaktadır. Metodun geri dönüş değeri ``bool`` türündendir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = '- bu bir denemedir'
+    >>> result = s.startswith('-')
+    >>> result
+    True
+    >>> result = s.startswith('- ')
+    >>> result
+    True
+    >>> result = s.startswith('- xxx')
+    >>> result
+    False
+
+.. code-block:: python
+
+    s = 'ankara'
+
+    result = s.startswith('an')
+    print(result)               # True
+
+    result = s.startswith('anka')
+    print(result)               # True
+
+    result = s.startswith('anki')
+    print(result)               # False
+
+endswith Metodu
+---------------
+
+``str`` sınıfının ``endswith`` isimli metodu yazının parametresiyle belirtilen yazı ile bitip bitmediğini belirlemek
+için kullanılmaktadır. Bu metot da ``bool`` değerle geri dönmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'bu bir denemedir...'
+    >>> result = s.endswith('...')
+    >>> result
+    True
+
+.. code-block:: python
+
+    s = 'ankara'
+
+    result = s.endswith('ra')
+    print(result)               # True
+
+    result = s.endswith('kara')
+    print(result)               # True
+
+    result = s.endswith('an')
+    print(result)               # False
+
+upper ve lower Metotları
+------------------------
+
+``str`` sınıfının ``upper`` metodu yazıdaki küçük harfleri büyük harflere ``lower`` metodu da büyük harfleri küçük
+harflere dönüştürür. Ancak ``upper`` ve ``lower`` büyük ya da küçük harf olmayan karakterleri olduğu gibi bırakır.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'AnKaRa-06'
+    >>> k = s.upper()
+    >>> k
+    'ANKARA-06'
+    >>> k = s.lower()
+    >>> k
+    'ankara-06'
+
+Türkçe'deki küçük harf ``'i'``'nin UNICODE büyük harf karşılığı ``'I'`` biçimindedir. Benzer biçimde büyük harf
+``'I'`` karakterinin de küçük harf karşılığı ``'i'`` biçimindedir. Bu da bazen Türkçe yazılar için istediğimiz sonucun
+elde edilmesini engeller. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'iznik gölü'
+    >>> k = s.upper()
+    >>> k
+    'IZNIK GÖLÜ'
+
+Bu problem şöyle çözülebilir:
+
+.. code-block:: pycon
+
+    >>> s = 'iznik gölü'
+    >>> k = s.replace('i', 'İ').upper()
+    >>> k
+    'İZNİK GÖLÜ'
+
+.. code-block:: python
+
+    s = 'AğRı dAğI-04'
+
+    k = s.upper()
+    print(k)            # AĞRI DAĞI-04
+
+    k = s.lower()
+    print(k)            # ağrı daği-04
+
+=================================================================
+String Karşılaştırması, ord / chr Fonksiyonları ve Formatlı Yazım
+=================================================================
+
+String'lerin Karşılaştırılması
+==============================
+
+İki string ``>``, ``>=``, ``<``, ``<=``, ``==`` ve ``!=`` operatörleriyle karşılaştırılabilir. Karşılaştırma
+leksikografik olarak yapılmaktadır. Leksikografik karşılaştırma sözlükteki sıraya göre karşılaştırma anlamına gelir.
+Yani iki yazıda karşılıklı karakterler aynı olduğu sürece ilerlenir. İlk aynı olmayan karakterlerin UNICODE sıra
+numaralarına bakılır. Hangi karakterin UNICODE sıra numarası büyükse o yazı diğerinden büyüktür. Tabii aslında daha
+çok iki string'in eşit olması ya da eşit olmaması biçiminde karşılaştırmalar kullanılmaktadır.
+
+.. code-block:: python
+
+    password = 'maviay'
+    s = input('Enter password:')
+
+    result = s == password
+    print(result)
+
+Karşılaştırmanın Türkçe'ye göre değil UNICODE tabloya göre yapıldığına dikkat ediniz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'aysel'
+    >>> k = 'ayçe'
+    >>> result = s > k
+    >>> result
+    False
+
+Burada eğer karşılaştırma Türkçe karakterlere göre yapılsaydı *aysel* yazısı *ayçe* yazısından büyük olurdu. Ancak
+UNICODE tabloda ``'ç'`` karakteri ``'s'`` karakterinden daha ileride bulunmaktadır. Türkçeye özgü ``'ç'``, ``'ü'``,
+``'ö'``, ``'ı'``, ``'ğ'``, ``'ş'`` karakterleri ve bunların büyük harf karşılıkları (``'I'`` hariç) UNICODE tabloda
+tüm İngilizce karakterlerden daha ileride bulunmaktadır.
+
+.. code-block:: python
+
+    s = 'aysel'
+    k = 'ayçe'
+
+    result = s > k
+    print(result)           # False 's'nin UNICODE numarası 'ç'nin UNICODE numarasından küçük
+
+Tabii bir yazı diğer yazıyı baştan sona kapsıyorsa bu durumda uzun olan yazı daha büyük olur. Yani örneğin ``'aliye'``
+yazısı ``'ali'`` yazısından daha büyüktür.
+
+.. code-block:: python
+
+    s = 'ali'
+    k = 'aliye'
+
+    result = k > s
+    print(result)           # True
+
+UNICODE tabloda önce büyük harfler sonra küçük harfler gelmektedir. Zaten UNICODE tablonun ilk 128 karakteri standart
+ASCII tablosu ile aynıdır. Sonraki 128 karakteri ASCII Latin-1 Code Page'i ile aynıdır. Büyük harflerin tabloda önce
+gelmesi ASCII tablosundan kaynaklanmaktadır.
+
+.. code-block:: python
+
+    s = 'ali'
+    k = 'Ali'
+
+    result = s > k
+    print(result)           # True
+
+ord Fonksiyonu
+==============
+
+Bir karakterin UNICODE tablodaki sıra numarası ``ord`` isimli built-in fonksiyonla elde edilebilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> result = ord('A')
+    >>> result
+    65
+    >>> result = ord('a')
+    >>> result
+    97
+    >>> result = ord('0')
+    >>> result
+    48
+    >>> result = ord('5') - ord('0')
+    >>> result
+    5
+
+``ord`` fonksiyonuna biz tek karakterli bir string'i argüman olarak verebiliriz. Aksi takdirde exception
+(``TypeError``) oluşur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> result = ord('ali')
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: ord() expected a character, but string of length 3 found
+
+(Bize göre fonksiyonun birden fazla karakter için ``TypeError`` ile exception oluşturması ve exception mesajı biraz
+uygunsuz olmuştur. Zira Python'da ``char`` diye bir tür yoktur. Dolayısıyla fonksiyonun ``TypeError`` yerine
+``ValueError`` exception'ı oluşturması daha uygun gözükmektedir.)
+
+C, C++, Java ve C# gibi dillerde bir karakteri tek tırnak içerisine aldığımızda zaten bu ifade o karakterin ilgili
+tablodaki sıra numarasını belirtmektedir. Bu dillerde tek karakterden oluşan yazılar *char* isimli bir türdendir. Bu
+``char`` türü de zaten bu dillerde aritmetik işlemlere sokulabilmektedir. Dolayısıyla bu dillerde ``ord`` gibi bir
+fonksiyona gereksinim duyulmamaktadır.
+
+.. code-block:: python
+
+    s = input('Bir karakter giriniz:')
+    result = ord(s)
+    print(result)
+
+chr Fonksiyonu
+==============
+
+``ord`` fonksiyonunun yaptığı şeyin tersi ``chr`` fonksiyonuyla yapılmaktadır. ``chr`` fonksiyonu bizden ``int`` bir
+değeri parametre olarak alır. Onun UNICODE tablodaki karakter karşılığını tek elemanlı bir string olarak verir.
+
+.. code-block:: python
+
+    n = int(input('Bir karakter numarası giriniz:'))
+    result = chr(n)
+    print(result)
+
+    k = ord(result)
+    print(k)
+
+Formatlı Yazım
+==============
+
+Formatlı Yazım Nedir?
+---------------------
+
+Aşağıdaki gibi üç değişken olsun:
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+
+Burada ``a``, ``b``, ``c``'nin değerlerini bilmediğimizi varsayalım ve aşağıdaki gibi bir yazıyı ekrana basmak
+isteyelim:
+
+.. code-block:: text
+
+    a = 10, b = 20, c = 30
+
+Bunu şimdiye kadarki bilgilerimizle ancak string'leri toplayıp yapabiliriz:
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+
+    s = 'a = ' + str(a) + ', b = ' + str(b) + ', c = ' + str(c)
+    print(s)
+
+Ya da örneğin:
+
+.. code-block:: python
+
+    print('a = ' + str(a) + ', b = ' + str(b) + ', c = ' + str(c))
+
+Bu tür yazımlara *formatlı yazım* denilmektedir. Formatlı yazım işlemleri çok sık karşımıza çıkmaktadır. Ancak
+görüldüğü gibi string toplamlarıyla formatlı yazıların oluşturulması oldukça zordur. Formatlı yazım için Python'da
+zaman içerisinde üç değişik yöntem standart kütüphaneye ve dile dahil edilmiştir:
+
+1) ``%`` operatör metodu yoluyla formatlı yazım
+2) ``str`` sınıfının ``format`` metoduyla formatlı yazım
+3) string enterpolasyonu yoluyla formatlı yazım
+
+String enterpolasyonu Python'a çok sonra 3.6 versiyonuyla girmiştir. String enterpolasyonu diğer iki yönteme göre hem
+daha pratik hem de daha hızlı bir formatlama sunmaktadır. Bu nedenle artık programcılar hemen her zaman string
+enterpolasyonu ile formatlama yapmaktadır. Biz kursumuzda ağırlıklı olarak string enterpolasyonu ile formatlama
+yapacağız. Ancak diğer iki yöntemi de göreceğiz.
+
+format Metodu
+-------------
+
+``str`` sınıfının ``format`` isimli metodu istenildiği kadar çok argüman alabilmektedir. Bu metot yazı içerisindeki
+``{n}`` kalıbını (burada ``n`` bir sayı belirtmek zorundadır) yer tutucu olarak kabul eder ve bu ``{n}`` yer tutucusu
+yerine ``format`` metodunun n'inci argümanının değerini yerleştirir. ``format`` metodunun ilk argümanı 0'ıncı
+argümanıdır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10; b = 20; c = 30
+    >>> s = 'a = {0}, b = {1}, c = {2}'.format(a, b, c)
+    >>> print(s)
+    a = 10, b = 20, c = 30
+
+Burada ``{0}`` ``a`` ile, ``{1}`` ``b`` ile ve ``{2}`` ``c`` ile eşleştirilmiştir. Genellikle programcılar bu
+``format`` metodunu doğrudan ``print`` fonksiyonunun içerisine yerleştirirler. Örneğin:
+
+.. code-block:: pycon
+
+    >>> print('a = {0}, b = {1}, c = {2}'.format(a, b, c))
+    a = 10, b = 20, c = 30
+
+Format sentaksındaki sayıların peşi sıra gelme gibi bir zorunluluğu yoktur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> print('a = {2}, b = {1}, c = {0}'.format(a, b, c))
+    a = 30, b = 20, c = 10
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10; b = 20; c = 30
+    >>> print('{0}{1}{2}'.format(a, b, c))
+    102030
+
+Uygunsuz durumlarda exception oluşmaktadır. Örneğin yer tutucu içerisindeki sayı argüman sayısından büyükse exception
+oluşur:
+
+.. code-block:: pycon
+
+    >>> print('a = {10}, b = {1}, c = {2}'.format(a, b, c))
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    IndexError: Replacement index 10 out of range for positional args tuple
+
+Ancak ``format`` metodundaki argümanlar string'te kullanılmamışsa bu durum bir soruna yol açmamaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10; b = 20; c = 30
+    >>> print('{0}'.format(a, b, c))
+    10
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+
+    s = 'a = {0}, b = {1}, c = {2}'
+    k = s.format(a, b, c)
+    print(k)            # a = 10, b = 20, c = 30
+
+    s = '{2} {0} {1}'
+    k = s.format(a, b, c)
+    print(k)            # 30 10 20
+
+    print('a = {0}, b = {1}, c = {2}'.format(a, b, c))      # a = 10, b = 20, c = 30
+
+Aynı numaralı yer tutucu yazı içerisinde birden fazla kez kullanılabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> b = 20
+    >>> print('{0}, {1}, {0}'.format(a, b))
+    10, 20, 10
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 30
+
+    print('{2} {2} {1} {0} {1}'.format(a, b, c))      # 30 30 20 10 20
+
+``format`` metodundaki argüman türleri herhangi bir türden olabilir.
+
+.. code-block:: python
+
+    city = 'Eskişehir'
+    plate = 26
+    region = 'İç Anadolu'
+
+    print('{0}-{1}-{2}'.format(city, plate, region))        # Eskişehir-26-İç Anadolu
+
+Numarasız Yer Tutucular
+-----------------------
+
+Yer tutucularda küme parantezinin içi boş bırakılabilir. Bu durumda her boş küme parantezi argümanlarla sırasıyla
+eşleştirilir. Ancak yazıdaki bir yer tutucu numaralı diğeri numarasız olamaz. Ya tüm yer tutucular numaralı olmalı ya
+da hiçbiri numaralı olmamalıdır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> b = 20
+    >>> c = 30
+    >>> print('a = {}, b = {}, c = {}'.format(a, b, c))
+    a = 10, b = 20, c = 30
+    >>> print('a = {}, b = {}, c = {}'.format(a, b, c))
+
+Numarasız yer tutucu kullanımı genellikle tercih edilmektedir. Ancak tabii bu biçimde aynı argüman birden fazla kez
+kullanılamamaktadır.
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+    c = 20
+
+    print('a = {}, b = {}, c = {}'.format(a, b, c))     # a = 10, b = 20, c = 20
+
+Ayrıntılı Formatlama
+--------------------
+
+``format`` metodunda aslında daha ayrıntılı belirlemeler yapılabilmektedir. Biz şimdilik ``format`` metodunun bu
+ayrıntıları üzerinde durmayacağız. Bunun için Internet'te çeşitli kaynaklara ya da Python Library Reference
+içerisindeki aşağıdaki kısma göz gezdirebilirsiniz:
+
+https://docs.python.org/3/library/string.html#formatspec
+
+Ayrıntılı formatlama işlemi küme parantezi içerisinde ``':'`` sentaksı ile yapılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    day = 8
+    month = 5
+    year = 2007
+
+    print('{0:02d}/{1:02d}/{2:04d}'.format(day, month, year))       # 08/05/2007
+
+Burada formattaki ``:0nd`` sentaksı *n karakterlik alana başına 0 getirerek yazıyı oluştur* anlamına gelmektedir.
+
+Örneğin biz değerleri değişik sayı sistemlerinde yazdırabiliriz:
+
+.. code-block:: python
+
+    x = 100
+
+    print('{:X}'.format(x))     # 64
+
+Bazen birtakım değerlerin bıçakla kesilmiş gibi alt alta gelmesini isteyebiliriz. Örneğin:
+
+.. code-block:: python
+
+    a = 123
+    b = 6
+    c = 123456
+
+    print('{}    {}'.format(a, a * a))
+    print('{}    {}'.format(b, b * b))
+    print('{}    {}'.format(c, c * c))
+
+Bu program çalıştırıldığında aşağıdaki gibi bir çıktı oluşacaktır:
+
+.. code-block:: text
+
+    123    15129
+    6    36
+    123456    15241383936
+
+Fakat örneğin ``{:<n}`` formatı ile biz ilgili çıktı için n karakter yer ayrılıp yazının sola dayalı bir biçimde
+oluşturulmasını sağlayabiliriz:
+
+.. code-block:: python
+
+    print('{:<20} {}'.format(a, a * a))
+    print('{:<20} {}'.format(b, b * b))
+    print('{:<20} {}'.format(c, c * c))
+
+Burada şöyle çıktı elde edilmiştir:
+
+.. code-block:: text
+
+    123                  15129
+    6                    36
+    123456               15241383936
+
+Klavyeden önce bir sayı sonra da alan uzunluğunu alıp o sayıyı bu alan uzunluğuna sağa dayalı olarak hizalamak
+isteyelim. Bu durumda bizim ``{:>n}`` gibi (``n`` burada bir sayı belirtiyor) yazıyı oluşturmamız gerekir. Bu işlem
+aşağıdaki gibi yapılabilir.
+
+.. code-block:: python
+
+    a = int(input('Sayı giriniz:'))
+    n = int(input('Sağa hizalanacak değeri giriniz:'))
+
+    fstr = '{:>' + str(n) + '}'
+    print(fstr.format(a))
+
+Küme Parantezlerinin Yazıda Kullanılması
+----------------------------------------
+
+``format`` metodu yazı içerisindeki küme parantezlerini normal küme parantezi olarak değil yer tutucu olarak ele
+almaktadır. Eğer gerçekten yazı içerisinde küme parantezi oluşturulacaksa ``{{`` ya da ``}}`` biçiminde iki küme
+parantezi kullanılmalıdır. Örneğin klavyeden okunan sayıyı küme parantezleri içerisinde yazdırmak isteyelim. Bu işlem
+aşağıdaki gibi yapılamaz:
+
+.. code-block:: python
+
+    val = int(input('Sayı giriniz:'))
+    print('{{}}'.format(val))
+
+Bu işlemin şöyle yapılması gerekir:
+
+.. code-block:: python
+
+    val = int(input('Sayı giriniz:'))
+    print('{{{}}}'.format(val))
+
+String Enterpolasyonu
+---------------------
+
+Python'a 3.6 ile birlikte *string enterpolasyonu* denilen bir özellik de eklenmiştir. Aslında string
+enterpolasyonları bazı programlama dillerinde uzun süredir bulunmaktaydı. Artık Python'un yanı sıra pek çok
+programlama diline bu özellik eklenmiştir.
+
+String enterpolasyonu bir string'e ona yapışık bir ``'f'`` ya da ``'F'`` öneki getirilerek oluşturulmaktadır. String
+enterpolasyonunda yapılanlar string sınıfının ``format`` metoduna benzerdir. Ancak string enterpolasyonunda küme
+parantezleri içerisinde bir ifade bulunmak zorundadır. Yorumlayıcı akış sırasında string enterpolasyonu ile
+karşılaştığında bizzat kendisi bu ifadenin değerini o anda hesaplayarak yer tutucu yerine yerleştirir ve yeni bir
+string oluşturur. Örneğin:
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+
+    print(f'a = {a}, b = {b}')          # yorumlayıcı buradaki string'i 'a = 10, b = 20' halinde dönüştürür.
+
+``str`` sınıfının ``format`` metodu ismi üzerinde bir metottur. Yani bu metot yoluyla formatlama yapılacağı zaman
+formatlama program çalışırken metot tarafından yapılmaktadır. Oysa string enterpolasyonları doğrudan yorumlayıcı
+tarafından program çalıştırılırken işleme sokulur. Bu nedenle string enterpolasyonları hem daha kolay bir yazım
+sunmakta hem de göreli olarak daha hızlı sonuç vermektedir. Dolayısıyla artık Python programcıları bu tarz
+formatlamalar için her zaman string enterpolasyonlarını tercih etmelidir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10; b = 20; c = 30
+    >>> s = f'a = {a}, b = {b * b}, c = {c}'
+    >>> s
+    'a = 10, b = 400, c = 30'
+    >>> print(s)
+    a = 10, b = 400, c = 30
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+
+    print(f'a = {a}, b = {b}')      # a = 10, b = 20
+
+Tabii string enterpolasyonlarında küme parantezlerinin içerisinde aslında herhangi bir ifade olabilir. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    x = 10
+    print(f"karekök {x} = {math.sqrt(x)}")          # karekök 10 = 3.1622776601683795
+
+.. code-block:: python
+
+    import math
+
+    a = 10
+    b = 20
+
+    print(f"a'nın karesi = {a * a}, b'nin karesi = {b * b}")
+    print(f"a'nın karekökü = {math.sqrt(a)}, b'nin karekökü = {math.sqrt(b)}")
+
+String enterpolasyonunda küme parantezlerinin içerisinde gerçek tırnaklar kullanılacaksa asıl string'in tırnağının bu
+tırnaklarla karışması engellenmelidir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = f'{', '.join(a)}'
+    File "<stdin>", line 1
+        s = f'{', '.join(a)}'
+                ^
+    SyntaxError: f-string: expecting '}'
+
+Burada ``f'{', '.join(a)}'`` biçimindeki string enterpolasyonu geçerli değildir. Çünkü küme parantezlerinin içerisinde
+de tek tırnak karakteri kullanılmıştır. Tabii biz bu tür durumlarda string'in tırnaklarını çift tırnak ya da üç tırnak
+yaparak sorunu çözebiliriz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = f"{', '.join(a)}"
+    >>> s
+    'ali, veli, selami, ayşe, fatma'
+
+String enterpolasyonunda küme parantezleri içerisinde ters bölü karakteri kullanılamamaktadır. Yani aşağıdaki gibi bir
+string enterpolasyonu geçerli değildir:
+
+s = f'{\', \'.join(a)}'
+
+.. code-block:: python
+
+    a = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+    print(f"{', '.join(a)}")        # ali, veli, selami, ayşe, fatma
+
+Yukarıda da belirttiğimiz gibi artık (3.6 ve sonrasında) string enterpolasyonu ``str`` sınıfının ``format`` metoduna
+göre tercih edilmelidir. Ancak yine de seyrek bazı durumlarda ``str`` sınıfının ``format`` metodu daha kolay bir
+kullanım sunabilmektedir. Örneğin string içerisinde aynı ifadenin değerinin birden fazla kez kullanılması durumunda
+string enterpolasyonunda küme parantezleri içerisinde bu ifadenin tekrar tekrar yazılması gerekir. Halbuki ``str``
+sınıfının ``format`` metodunda bu işlem daha az tuşa basılarak yapılabilir. Örneğin:
+
+.. code-block:: python
+
+    x = 10
+
+    print(f'{x * x}, {x * x}, {x * x}, {x * x}, {x * x}')
+
+    print('{0}, {0}, {0}, {0}, {0}'.format(x * x))
+
+String enterpolasyonundaki format kuralları ``str`` sınıfının ``format`` metodundaki gibidir. Örneğin:
+
+.. code-block:: python
+
+    day = 8
+    month = 7
+    year = 2009
+
+    print(f'{day:02d}/{month:02d}/{year:04d}')
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+
+    print(f'{a:<20}{b:>20}')    # 10                                    20
+
+% Operatörü ile Formatlama
+--------------------------
+
+Python'un 2'li versiyonlarında string formatlama string sınıfının ``%`` operatör metodu ile yapılıyordu. O zamanlar C
+Programlama Dili bütün programlama dillerini etkisi altına almıştı ve bu biçimdeki formatlama aslında C Programlama
+Dilindeki *printf* gibi, *scanf* fonksiyonlardan esinlenerek oluşturulmuştu. Bu çeşit formatlamada yer tutucular C'nin
+``printf`` fonksiyonunda olduğu gibi ``%`` karakterleriyle oluşturulmaktadır. Örneğin ``%d`` *int türünü 10'luk
+sistemde yazdır*, ``%f`` *float türünü 10'luk sistemde yazdır* anlamına gelmektedir. Bu yöntemde string içerisindeki
+``%`` karakterleri ``%`` operatörünün sağındaki demetin elemanlarıyla eşleştirilmektedir. Bu formatlama biçiminde yine
+``printf`` fonksiyonundaki formatlama biçimleri (``%8.3f`` gibi) kullanılabilmektedir. Tipik kullanılan format
+karakterleri şunlardır:
+
+* ``%d`` ---> ``int`` türünü 10'luk sistemde yazdırmak için
+* ``%x`` ---> ``int`` türünü 16'lık sistemde yazdırmak için
+* ``%f`` ---> ``float`` türünü 10'luk sistemde yazdırmak için
+* ``%s`` ---> string yazdırmak için
+
+Ancak artık bu yöntem Python'da eski bir yöntem olarak değerlendirilmektedir. Yeni programlarda artık bu tarzda
+formatlama tercih edilmemektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> x = 10
+    >>> y = 20
+    >>> print('x = %d, y = %d' % (x, y))
+    x = 10, y = 20
+
+Bu biçimdeki formatlamada ``%`` operatörünün solunda string'in sağında ise bir demetin bulunduğuna dikkat ediniz.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> import math
+    >>> x = 0.5
+    >>> print('sin(%.1f) = %.2f' % (x, math.sin(x)))
+    sin(0.5) = 0.48
+
+Bu formatlama biçiminde ``%`` operatörünün sağında ya tek bir ifade bulundurulur ya da bir demet biçiminde birden
+fazla ifade bulundurulur. Yani başka bir deyişle tek bir değeri formatlamak için demet kullanmaya gerek yoktur. Ancak
+birden fazla değeri formatlamak için demet kullanmak gerekir. Demet yerine liste ya da başka bir dolaşılabilir nesne
+kullanamayız. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> print('a = %d' % a)
+    a = 10
+
+Burada string içerisinde tek bir yer tutucu olduğu için ``%`` operatörünün sağında demet yerine doğrudan bir ifade
+kullanılmıştır.
+
+.. code-block:: python
+
+    a = 10
+    b = 20
+
+    s = 'a = %d, b = %d' % (a, b)
+    print(s)                        # a = 10, b = 20
+
+    s = 'a = %x, b = %x' % (a, b)
+    print(s)                        # a = a, b = 14
+
+    c = 12.3456
+
+    print('%-10.3f' % c)            # 12.346
+
+=========================================================
+del Deyimi, Karşılaştırmalar, Girinti Düzeyi ve if Deyimi
+=========================================================
+
+del Deyimi
+==========
+
+Değişkenlerin Silinmesi
+-----------------------
+
+Daha önce de belirttiğimiz gibi Python'da genel bir silme semantiği için ``del`` isimli bir deyim bulundurulmuştur.
+``del`` deyiminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+    del <değişken listesi>
+    del a[ifade], ...
+
+``del`` deyimi değişkenleri de silebilmektedir. Burada silmek demekle sanki o değişken hiç yaratılmamış gibi bir durum
+oluşturma kastedilmektedir. Yani bir değişkeni ``del`` deyimi ile sildikten sonra o değişkeni kullanırsak bu durum
+exception'a yol açar. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> print(a)
+    10
+    >>> del a
+    >>> print(a)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    NameError: name 'a' is not defined
+
+Tabii ``del`` deyiminde ``','`` atomu ile tek hamlede birden fazla değişkeni silebiliriz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10; b = 20
+    >>> print(a, b)
+    10 20
+    >>> del a, b
+    >>> print(a, b)
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    NameError: name 'a' is not defined
+
+Anımsanacağı gibi Python'da *değişken (variable)* kavramı ile *nesne (object)* kavramı farklı anlamlara gelmektedir.
+Python'da adres tutan yani bir nesneyi gösteren isimlere değişken denmektedir. Değişkenin gösterdiği yere nesne
+denilmektedir. ``del`` deyimi değişkenleri siler. Nesnelerin silinmesi yorumlayıcı tarafından
+*çöp toplama (garbage collection)* mekanizması yoluyla otomatik olarak sağlanmaktadır. Bir nesneyi gösteren hiçbir
+değişken kalmadıysa Python'un çöp toplama mekanizması devreye girer ve o nesne silinir. Örneğin:
+
+.. code-block:: python
+
+    s = 'ankara'
+    s = 'izmir'
+
+Burada ``s`` değişkeni önce *ankara* yazısının bulunduğu nesneyi gösterirken sonra *izmir* yazısının bulunduğu nesneyi
+gösterir hale gelmiştir. İşte Python'un çöp toplayıcı mekanizması devreye girip *ankara* yazısının bulunduğu nesneyi
+otomatik olarak silecektir. Her ne kadar ``del`` deyimi nesneleri silmiyorsa da nesnelerin silinmesi için bir zemin de
+oluşturabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    s = 'ankara'
+    del s
+
+Burada ``del`` deyimi ile ``s`` değişkeni silindiği için artık *ankara* yazısına ilişkin nesneyi gösteren bir değişken
+kalmayacaktır. Dolayısıyla ``del`` deyimi dolaylı da olsa bu nesnenin silinmesine de önayak olacaktır.
+
+Veri Yapılarının Elemanlarının Silinmesi
+----------------------------------------
+
+Anımsanacağı gibi ``del`` deyimi ile köşeli parantez ile erişebildiğimiz veri yapılarının elemanları da
+silinebilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100]
+    >>> del a[3]
+    >>> a
+    [1, 2, 3, 5, 6, 7, 8, 9, 100]
+    >>> a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100]
+    >>> del a[2:5]
+    >>> a
+    [1, 2, 6, 7, 8, 9, 100]
+
+Tabii ``del`` ile biz ancak değiştirilebilir veri yapılarında silme yapabiliriz. Örneğin bir demet değiştirilemez
+olduğuna göre demetin bir elemanını ``del`` deyimi ile silemeyiz.
+
+``del`` deyimi ile bu biçimde silme yapılırken silme işleminin soldan sağa yürütüldüğüne dikkat ediniz. Örneğin:
+
+.. code-block:: python
+
+    del a[2], a[5]
+
+Burada önce listenin 2'inci indeksli elemanı silinecektir. Bu silinme işleminden sonra 5'inci indeksli eleman bu
+silinmeden sonra oluşan listenin 5'inci indeksli elemanı olacaktır. Yani:
+
+.. code-block:: python
+
+    del a[2], a[5]
+
+işlemi ile aşağıdaki işlem eşdeğerdir:
+
+.. code-block:: python
+
+    del a[2]
+    del a[5]
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    >>> del a[2], a[5]
+    >>> a
+    [1, 2, 4, 5, 6, 8, 9, 10]
+
+Anımsanacağı gibi ``del`` deyimi ile dilimleme yapılarak da birden fazla eleman silinebilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100]
+    >>> del a[2:6]
+    >>> a
+    [1, 2, 7, 8, 9, 100]
+
+``del`` deyimi ile sözlüklerden de elemanlar silinebilir. Çünkü sözlük elemanlarına da aslında köşeli parantez sentaksı
+ile erişilebilmektedir. Tabii bu durumda sözlüğün yalnızca anahtarı ya da değeri değil anahtar-değer çifti silinir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 30}
+    >>> del d['veli'], d['selami']
+    >>> d
+    {'ali': 10}
+
+Farklı Türlerin Karşılaştırılması
+=================================
+
+== ve != Operatörleri
+---------------------
+
+Python'da farklı türler her zaman ``==`` ve ``!=`` operatörüyle karşılaştırılabilirler. ``int``, ``float`` ve ``bool``
+türlerinin dışındaki farklı türler ``==`` ve ``!=`` operatörleriyle karşılaştırıldığında ``==`` operatörü ile
+karşılaştırma her zaman ``False``, ``!=`` operatör ile karşılaştırma her zaman ``True`` değerini verir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3]
+    >>> b = (1, 2, 3)
+    >>> a == b
+    False
+    >>> a != b
+    True
+    >>> a == 10
+    False
+    >>> b != 10
+    True
+
+Burada ``a`` ``list`` türünden ``b`` de ``tuple`` türündendir. Dolayısıyla ``a == b`` hiçbir zaman eşit olamayacağı
+için ``False`` değerini vermiştir. Benzer biçimde biz bir ``list`` ya da demet ile örneğin ``int``, ``float`` gibi
+türleri ``==`` ve ``!=`` operatörleriyle karşılaştırabiliriz. Bu durumda ``==`` yine her zaman ``False`` değerini,
+``!=`` ise ``True`` değerini verir. (Yani biz Python'da *elma* ile *armutu* ``==`` ile karşılaştırdığımızda her zaman
+``False``, ``!=`` ile karşılaştırdığımızda her zaman ``True`` değerini elde ederiz.)
+
+Tabii daha önceden de belirttiğimiz gibi ``int``, ``float`` ve ``bool`` türleri kendi aralarında tüm karşılaştırma
+operatörleriyle karşılaştırılabilir. Bu durumda sayıların değerleri karşılaştırılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> b = 10.0
+    >>> a == b
+    True
+    >>> a = 1.0
+    >>> b = True
+    >>> a == b
+    True
+
+İki string'i karşılaştırabileceğimizi görmüştük. Ancak bir string ile farklı türden bir değişken ``==``
+operatörüyle karşılaştırıldığında her zaman ``False`` değeri, ``!=`` operatörüyle karşılaştırıldığında her zaman
+``True`` değeri elde edilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = 'ankara'
+    >>> s == 123
+    False
+    >>> s != 123
+    True
+
+.. code-block:: python
+
+    a = [10, 20]
+    b = (10, 20)
+
+    result = a == b
+    print(result)           # False
+
+    result = a != b
+    print(result)           # True
+
+>, <, >= ve <= Operatörleri
+---------------------------
+
+Ancak ``int``, ``float`` ve ``bool`` türlerinin dışındaki türlerin ``>``, ``<``, ``>=`` ve ``<=`` operatörleriyle
+karşılaştırılması geçersiz bir durumdur ve exception'a yol açar. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20]
+    >>> b = (10, 20)
+    >>> a > b
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: '>' not supported between instances of 'list' and 'tuple'
+
+Özetle ``int``, ``float`` ve ``bool`` dışındaki farklı türleri ``==`` ve ``!=`` operatörleriyle karşılaştırabiliriz
+ancak ``>``, ``<``, ``>=``, ``<=`` operatörleriyle karşılaştıramayız.
+
+Yukarıda da belirttiğimiz gibi ``int``, ``float`` ve ``bool`` türleri farklı tür olsalar da birbirleriyle
+karşılaştırılabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> b = 3.7
+    >>> a > b
+    True
+    >>> c = True
+    >>> a > c
+    True
+
+Listelerin ve Demetlerin Karşılaştırılması
+------------------------------------------
+
+İki listeyi ve iki demeti kendi aralarında tüm karşılaştırma operatörleriyle karşılaştırabiliriz. Bu durumda
+karşılaştırma string'lerde olduğu gibi *leksikografik* biçimde yapılır. Yani karşılıklı elemanlar eşit olduğu sürece
+ilerlenir. İlk eşit olmayan elemanların durumlarına bakılarak karar verilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3, 4, 5]
+    >>> b = [1, 2, 3, 5, 1]
+    >>> a > b
+    False
+    >>> a < b
+    True
+    >>> a = [1, 2, 3, 4, 5]
+    >>> b = [1, 2, 3, 4, 5]
+    >>> a == b
+    True
+    >>> a = [1, 2, 3, 4, 5]
+    >>> b = [1, 2, 3, 4, 5, 6]
+    >>> a == b
+    False
+    >>> a > b
+    False
+    >>> a < b
+    True
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+    b = [10, 20, 40, 3, 5]
+
+    result = a > b
+    print(result)           # False
+
+    result = b > a
+    print(result)           # True
+
+    result = a == b
+    print(result)           # False
+
+Tabii listeler ve demetler heterojen türlere sahip olabildiğine göre karşılıklı elemanların kullanılan operatöre göre
+karşılaştırılabilir olması gerekmektedir. Eğer karşılıklı elemanlar karşılaştırılabilir değilse exception oluşur.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 'ali', 20]
+    >>> b = [10, 20, 30]
+    >>> a > b
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: '>' not supported between instances of 'str' and 'int'
+
+Aşağıdaki gibi bir durumda exception oluşmadığına dikkat ediniz:
+
+.. code-block:: pycon
+
+    >>> a = [10, 'ali', 20]
+    >>> b = [20, 30, 40]
+    >>> a > b
+    False
+
+Çünkü burada ``str`` ile ``int`` türleri karşılaştırılmadan zaten karşılaştırmanın sonucu tespit edilebilmiştir.
+
+Tabii listenin elemanları liste ya da demet, demetin elemanları da liste ya da demet olabilir. Bu durumda karşılaştırma
+özyinelemeli biçimde yapılır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, [2, 3, 4], 5]
+    >>> b = [1, [2, 3, 5], 2]
+    >>> a > b
+    False
+    >>> a < b
+    True
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, [2, 3, 4], 5]
+    >>> b = [1, (2, 3, 4), 2]
+    >>> a == b
+    False
+    >>> a > b
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: '>' not supported between instances of 'list' and 'tuple'
+
+Sözlüklerin Karşılaştırılması
+-----------------------------
+
+İki sözlük nesnesi kendi aralarında yalnızca ``==`` ve ``!=`` operatörleriyle karşılaştırılabilir. Bu durumda iki
+sözlüğün anahtar-değer çiftlerinin bire bir aynı olup olmadığına bakılmaktadır (yani yalnızca anahtarlara
+bakılmamaktadır). Örneğin:
+
+.. code-block:: pycon
+
+    >>> d1 = {'ali': 10, 'veli': 20, 'selami': 30}
+    >>> d2 = {'ali': 10, 'veli': 20, 'selami': 50}
+    >>> d1 == d2
+    False
+    >>> d1 > d2
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: '>' not supported between instances of 'dict' and 'dict'
+
+İki sözlük nesnesinin ``>``, ``<``, ``>=`` ve ``<=`` operatörleriyle karşılaştırılmasının geçersiz olduğuna dikkat
+ediniz.
+
+Her ne kadar Python'da 3.7 ve sonrasında sözlük elemanlarında dolaşım sırasında bir sıra söz konusu olsa da ``==`` ve
+``!=`` operatörlerinde bu biçimde leksikografik bir karşılaştırma yapılmamaktadır. Yani eşitlik koşulu için karşılıklı
+anahtar-değer çiftlerinin eşitliğine değil tüm anahtar-değer çiftlerinin eşitliğine bakılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> d = {'ali': 30, 'veli': 30, 'selami': 40}
+    >>> k = {'ali': 30, 'selami': 40, 'veli': 30}
+    >>> d == k
+    True
+
+Kümelerin Karşılaştırılması
+---------------------------
+
+İki küme ``==`` ve ``!=`` operatörleriyle karşılaştırılabilir. Bu durumda iki kümenin elemanlarının tamamen aynı olup
+olmadığına bakılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = {'ali', 100, 'veli', 120}
+    >>> k = {100, 120, 'veli', 'ali'}
+    >>> s == k
+    True
+    >>> s != k
+    False
+
+Kümelerde ``>``, ``>=``, ``<``, ``<=`` operatörlerinin küme işlemi yaptığını anımsayınız. (Kümelerde ``'<'`` öz alt
+küme, ``'>'`` öz üst küme, ``'<='`` alt küme ve ``'>='`` üst küme işlemlerini yapmaktadır.) Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = {10, 'ali', 'veli'}
+    >>> b = {10, 'veli'}
+    >>> a > b
+    True
+    >>> b < a
+    True
+    >>> c = set()
+    >>> c < a
+    True
+
+Girinti Düzeyi
+==============
+
+Bir satırın başından itibaren ilk boşluk olmayan karaktere kadarki SPACE sayısına *girinti düzeyi (indent level)*
+denilmektedir. Bir satırın girinti düzeyi eğer satırın başında hep SPACE karakteri varsa SPACE karakterlerinin toplamı
+olarak hesaplanır. Ancak satırın başında SPACE ve TAB karakterleri varsa hesap şöyle yapılmaktadır: Her TAB karakteri
+görüldüğünde bu TAB karakterlerinin o zamana kadarki SPACE sayısını 8'in katlarına tamamlamak için n tane SPACE anlamına
+geldiği kabul edilir. (n hiçbir zaman 0 olamamaktadır.) Bu biçimdeki SPACE'lerin sayısı satırın girinti düzeyini
+vermektedir. Örneğin:
+
+.. code-block:: text
+
+    SPACE SPACE SPACE
+
+Bu satırın girinti düzeyi 3'tür. Örneğin:
+
+.. code-block:: text
+
+    SPACE TAB SPACE
+
+Bu satırın girinti düzeyi 9'dur. Çünkü:
+
+.. code-block:: text
+
+    SPACE (1) TAB (7) SPACE
+
+Örneğin:
+
+.. code-block:: text
+
+    SPACE TAB TAB SPACE
+
+Bu satırın girinti düzeyi 17'dir. Çünkü:
+
+.. code-block:: text
+
+    SPACE (1) TAB (7) TAB (8) SPACE (1)
+
+Örneğin:
+
+.. code-block:: text
+
+    TAB TAB TAB SPACE
+
+Bu satırın girinti düzeyi 25'tir. Örneğin aşağıdaki iki satırın girinti düzeyleri editörde bu iki satır alt alta
+gözükmüyor olsa bile Python yorumlayıcısına göre aynıdır:
+
+.. code-block:: text
+
+    SPACE SPACE SPACE SPACE SPACE SPACE SPACE SPACE SPACE
+    SPACE TAB SPACE
+
+Buradaki hesabın editörün tab ayarıyla ilgili olmadığına dikkat ediniz. Yukarıdaki iki satır editörde alt alta
+gözükmüyor olsa bile aynı girinti düzeyine sahiptir.
+
+Daha önceden de belirttiğimiz gibi Python editörlerinin hemen hepsi zaten TAB yerine n tane SPACE karakterini dosyaya
+yazmaktadır. Bu durumda yorumlayıcı zaten artık TAB karakterlerini görmez, çünkü dosyada yalnızca SPACE karakterleri
+bulunmaktadır. Haliyle girinti düzeyi hesabı oldukça kolay hale gelmektedir. Tabii Python editörünüzün TAB yerine SPACE
+basması yönünde bir zorunluluk yoktur.
+
+Eğer TAB yerine editörünüz n tane SPACE yerleştiriyorsa bu durumda alt alta gelen iki satırın girinti düzeyi her
+zaman aynı olur. Eğer TAB yerine editörünüz n tane SPACE yerleştirmiyorsa bu durumda TAB ayarı 8 olduğunda da aynı
+girinti düzeyine sahip olan iki satır alt alta gözükecektir. PEP 8'de Python editörlerinin TAB ayarlarının 8 yapılması
+tavsiye edilmektedir. Ancak 8'lik TAB'lar programlama dünyasında pek kabul görmemiştir.
+
+Python programlarında girinti düzeyi 0 ile başlamak zorundadır. Yani Python programları en soldaki sütuna dayalı bir
+biçimde yazılır.
+
+Deyimler
+========
+
+Basit ve Bileşik Deyimler
+-------------------------
+
+Bir programlama dilinde çalıştırma birimlerine *deyim (statement)* denilmektedir. Yani *imperative dillerde* programın
+çalışması deyimlerin çalıştırılmasıyla sağlanmaktadır. Python yorumlayıcısı yukarıdan aşağıya doğru deyimleri tek tek
+sırasıyla çalıştırır. C, C++, Java ve C# gibi pek çok dilde program ``main`` ya da ``Main`` isimli özel bir
+fonksiyondan çalışmaya başlamaktadır. Ancak Python gibi bazı dillerde program kaynak kodun tepesinden çalışmaya başlar.
+
+Her programlama dilinde deyimlerin sınıflandırılması o dile özgü bir biçimde yapılır. Python'da deyimler iki gruba
+ayrılmaktadır:
+
+1) Basit Deyimler (Simple Statements)
+2) Bileşik Deyimler (Compound Statements)
+
+Python'da basit deyimler tek parçadan oluşan deyimlerdir. Bu deyimler tek satır üzerine yazılabilmektedir. Ancak
+bileşik deyimler birden fazla parçadan oluşan ve tek satır üzerinde yazılamayan ya da yazılmak zorunda olmayan
+deyimlerdir. Basit deyimlerin en önemli özellikleri birden fazla basit deyimin aynı satıra aralarına ``';'`` atomu
+getirilerek yazılabilmesidir. Ancak bileşik deyimlerle diğer deyimler hiçbir zaman aynı satıra yazılamazlar. Örneğin
+``if`` gibi ``for`` gibi deyimler Python'da bileşik deyimler grubundandır. Python'da basit deyimlerin de bileşik
+deyimlerin de çeşitli biçimleri vardır.
+
+İfadesel Deyim ve Atama Deyimi
+------------------------------
+
+Python'daki en yalın basit deyim *ifadesel deyimdir (expression statement)*. Bir ifade programın parçası halinde
+bulundurulduğunda bu artık deyim olur. Bu tür deyimlere ifadesel deyim denir. Örneğin:
+
+.. code-block:: python
+
+    print(z)
+    input('Bir yazı giriniz:')
+
+Bu iki deyim ifadesel deyimdir. Bir ifadeyi bir satıra yazdığımızda artık o ifadenin bir deyim haline geldiğine dikkat
+ediniz. Örneğin:
+
+.. code-block:: python
+
+    print(a + b)
+
+Tabii ifadeler başka deyimlerin parçalarını da oluşturabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    if val % 2 == 0:
+        print('çift')
+    else:
+        print('tek')
+
+Burada ``if`` cümlesinin tamamı tek bir deyimdir. ``val % 2 == 0`` bir ifadedir ancak burada deyim değildir. Bir ifade
+bağımsız olarak bir satıra yazıldığında deyim olmaktadır.
+
+Python'da atama işlemi aslında bir operatör değil bir deyim statüsündedir. Buna *atama deyimi (assignment statement)*
+denilmektedir. Örneğin:
+
+.. code-block:: python
+
+    x = 10
+    y = 20
+    z = x + y
+    print(z)
+
+Burada ilk üç deyim atama deyimidir. Son deyim ise ifadesel deyimdir. Ancak bunların hepsi kategorik olarak basit deyim
+statüsündedir.
+
+Yukarıda da belirttiğimiz gibi biz basit deyimleri istersek tek satır üzerinde onların aralarına ``';'`` getirerek de
+yazabiliriz:
+
+.. code-block:: python
+
+    x = 10; y = 20; z = x + y; print(z)
+
+Bloklama ve Girinti Düzeyi Tekniği
+----------------------------------
+
+Programlama dillerinde bileşik deyimlerin parçalarını oluşturan deyimlerin nasıl yazılması gerektiğine yönelik çeşitli
+biçimler bulunmaktadır. Örneğin C, C++, Java ve C# gibi diller bloklama tekniğini kullanırlar. Bu dillerde bileşik
+deyimin parçalarını oluşturan deyimler bloklanarak belirlenir. Bloklama bu dillerde küme parantezleri ile
+yapılmaktadır. Örneğin:
+
+.. code-block:: text
+
+    if (koşul) {
+        ifade1;
+        ifade2;
+        ifade3;
+    }
+    ifade4;
+
+Ancak Python'da bloklama için girinti düzeyi tekniği kullanılmaktadır. Bir bileşik deyimin içindeki deyimlerin neler
+olduğu o deyimlerin girinti düzeylerine bakılarak belirlenir. Örneğin:
+
+.. code-block:: text
+
+    if koşul:
+        ifade1
+        ifade2
+        ifade3
+    ifade4
+
+Burada ``ifade1``, ``ifade2`` ve ``ifade3`` aynı girinti düzeyine sahip olduğu için bileşik deyimin parçalarını
+oluşturmaktadır. Yani burada ``ifade1``, ``ifade2`` ve ``ifade3`` ``if`` deyiminin *doğruysa kısmını*
+oluşturmaktadır. ``ifade4`` ise ``if`` deyiminin dışındadır.
+
+Bir bileşik deyimin içindeki deyimlerin aynı girinti düzeyine sahip olması gerekir. Örneğin:
+
+.. code-block:: text
+
+    if koşul:
+        ifade1;
+          ifade2
+          ifade3
+    ifade4
+
+Bu yazım geçersizdir. Tabii yukarıda açıkladığımız girinti düzeyi kuralına göre editörde alt alta gözükmediği halde iki
+satır aslında aynı girinti düzeyine sahip olabilir. Ancak daha önceden de belirttiğimiz gibi Python editörünüz eğer TAB
+yerine belli miktar SPACE basıyorsa zaten o koddaki bileşik deyimin parçaları hep aynı hizada görüntülenecektir.
+
+Python'da bileşik deyimler genel olarak bir anahtar sözcükle başlatılır, sonra bunu bir ya da birden fazla ifade
+izler sonra da bir ``':'`` atomu bulundurulur.
+
+Suit Kavramı
+------------
+
+Python'da bileşik deyimin anahtar sözcüğü ile aynı satıra yazılan birden fazla basit deyime ya da farklı satırlara
+aynı girinti düzeyiyle yazılan birden fazla deyime *suit* denilmektedir. Pek çok deyim bir suit içermek durumundadır.
+Örneğin:
+
+.. code-block:: text
+
+    while ifade: ifade1; ifade2; ifade3
+
+Burada ``ifade1``, ``ifade2`` ve ``ifade3`` bir suit belirtmektedir. Örneğin:
+
+.. code-block:: text
+
+    while ifade:
+        ifade1
+        ifade2
+        ifade3
+
+Burada da ``ifade1``, ``ifade2`` ve ``ifade3`` bir suit belirtir. Örneğin:
+
+.. code-block:: text
+
+    while ifade: ifade1
+        ifade2
+        ifade3
+
+Burada ``ifade1``, ``ifade2`` ve ``ifade3`` bir suit belirtmemektedir. Çünkü suit ya deyimin anahtar sözcüğü ile aynı
+satıra yazılmış birden fazla deyimi belirtir ya da farklı satırlara aynı girinti düzeyiyle yazılmış birden fazla
+deyimi belirtir. Örneğin:
+
+.. code-block:: text
+
+    while ifade:
+        ifade1
+        ifade2; ifade3
+
+Bu bir suit belirtmektedir. Görüldüğü gibi farklı satırlara yazılmış deyimlerdeki satırlarda birden fazla basit deyim
+olabilmektedir. Örneğin:
+
+.. code-block:: text
+
+    while ifade:
+        ifade1
+          ifade2
+        ifade3
+
+Burada ``ifade1``, ``ifade2`` ve ``ifade3`` bir suit belirtmez. Çünkü aynı girinti düzeyine sahip değildir.
+
+Suit'i oluşturan *farklı satırlardaki aynı girinti düzeyine sahip deyimler* arasında boş satırlar olabilir. Bu suit
+kuralını bozmaz. Örneğin:
+
+.. code-block:: text
+
+    while ifade:
+        ifade1
+        ifade2
+
+        ifade3
+        ifade4
+
+Buradaki suit yazımı geçerlidir.
+
+if Deyimi
+=========
+
+Genel Biçim
+-----------
+
+Artık gerekli hazırlıkları tamamladık. Şimdi Python'un bileşik deyimlerini tek tek ele alıp açıklayacağız.
+
+``if`` deyimi bir ifadenin doğru ya da yanlış olması durumuna göre farklı işlemlerin yapılmasını sağlayan en temel
+bileşik deyimdir. Genel biçimi şöyledir:
+
+.. code-block:: text
+
+    if <ifade>: <suite>
+    [else: <suite>]
+
+Buradan da görüldüğü gibi ``if`` deyiminin *doğruysa* ve *yanlışsa* kısmında ayrı suite'ler vardır. ``if`` deyiminin
+``else`` kısmı hiç olmayabilir. Aşağıdaki ``if`` deyimi yazım bakımından geçerlidir:
+
+.. code-block:: text
+
+    if ifade:
+        ifade1
+        ifade2
+    else:
+        ifade3
+        ifade4
+
+``else`` anahtar sözcüğü ile ``if`` anahtar sözcüğünün aynı girinti düzeyine sahip olması gerekmektedir. Aşağıdaki
+``if`` deyimi de geçerlidir:
+
+.. code-block:: text
+
+    if ifade: ifade1; ifade2
+    else:
+        ifade3
+        ifade4
+
+Aşağıdaki ``if`` deyimi de geçerlidir:
+
+.. code-block:: text
+
+    if ifade:
+        ifade1; ifade2
+    else:
+        ifade3
+        ifade4
+
+``if`` deyiminin *doğruysa* ve *yanlışsa* kısmındaki suit'lerin aynı girinti düzeyine sahip olması gerekmez. Örneğin:
+
+.. code-block:: text
+
+    if ifade:
+            ifade1
+            ifade2
+    else:
+        ifade3
+        ifade4
+
+Bu yazım geçerlidir. Tabii böyle bir yazımda okunabilirlik bozuk olacaktır. Bu nedenle Python programcıları her ne
+kadar zorunlu olmasa da ``if`` deyiminin doğruysa ve yanlışsa kısımlarındaki suit'leri aynı girinti düzeyine sahip
+olacak biçimde yazarlar. Örneğin:
+
+.. code-block:: text
+
+    if ifade:
+        ifade1
+        ifade2
+    else:
+        ifade3
+        ifade4
+
+Yukarıda da belirttiğimiz gibi Python'da genel olarak bileşik deyimlerde deyimin kontrol kısmının sonunda ``':'``
+atomu bulunmaktadır. Bu atom ifadeye yapışık olmak zorunda değildir. Ancak aynı satırda bulunmak zorundadır. Örneğin:
+
+.. code-block:: text
+
+    if ifade                   :
+            ifade1; ifade2
+    else                  : ifade3; ifade4
+
+Bu ``if`` deyimi geçerlidir. Tabii bu yazım iyi bir görüntüye sahip değildir. ``':'`` atomunun boşluk bırakılmadan
+yapışık yazılması tavsiye edilmektedir.
+
+Geçersiz Yazımlar
+-----------------
+
+Suit *aynı satır üzerine yazılmış olan birden fazla basit deyim ya da farklı satırlara yazılmış olan aynı girinti
+düzeyine sahip birden fazla deyim* anlamına geldiğine göre aşağıdaki ``if`` sentaksı geçersizdir:
+
+.. code-block:: text
+
+    if ifade: ifade1
+        ifade2
+    else: ifade3; ifade4
+
+Çünkü ``if`` deyiminin doğruysa kısmındaki deyimler suit oluşturmamaktadır. Örneğin:
+
+.. code-block:: text
+
+    if ifade:
+        ifade1
+            ifade2
+    else: ifade3
+
+Bu yazım da yanlıştır. Çünkü ``if`` deyiminin doğruysa kısmındaki ifadeler suit belirtmemektedir. Örneğin:
+
+.. code-block:: text
+
+    if ifade: ifade1; ifade2
+    else: ifade3; ifade4
+    ifade5
+
+Bu yazım doğrudur. Burada ``ifade5`` ``if`` deyiminin ``else`` kısmında değildir. Yani buradaki ``ifade5`` ``if``
+deyimi ile aynı girinti düzeyine sahip olduğu için artık ``if`` deyimi içerisinde değildir. Örneğin:
+
+.. code-block:: text
+
+    if ifade:
+        ifade1
+        ifade2
+    else:
+        ifade3
+        ifade4
+      ifade5
+
+Bu yazım geçersizdir. Çünkü burada ``ifade5`` ``if`` dışında değildir. ``ifade5``'in ``if`` dışında olabilmesi için
+``if`` ile aynı hizada yazılması gerekirdi. Öte yandan ``ifade5`` ``else`` kısmındaki suite yazımına da aykırıdır.
+
+Örneğin:
+
+.. code-block:: text
+
+    if ifade: ifade1 else: ifade2
+
+Bu ``if`` deyimi geçersizdir. ``else`` anahtar sözcüğü ``if`` ile aynı girinti düzeyinde yazılmak zorundadır.
+
+if Deyiminin Çalışması
+----------------------
+
+``if`` deyimi şöyle çalışmaktadır: Önce yorumlayıcı ``if`` anahtar sözcüğünün yanındaki ifadenin türüne bakar. Eğer bu
+ifade ``bool`` türden değilse onu ``bool`` türüne dönüştürür. Bu dönüşümden sonra eğer bu ifade ``True`` ise yalnızca
+``if`` deyiminin doğruysa kısmındaki suite çalıştırılır eğer bu ifade ``False`` ise yalnızca ``if`` deyiminin yanlışsa
+kısmındaki suit çalıştırılır. Böylece ``if`` deyiminin çalışması biter. Program ``if`` deyiminden sonraki deyiminden
+çalışmaya devam eder. Örneğin:
+
+.. code-block:: python
+
+    x = 10
+    if x > 0:
+        print('ankara')
+        print('izmir')
+    else:
+        print('adana')
+    print('eskişehir')
+
+Burada toplam üç deyim vardır. İlk deyim atama deyimidir ve basit bir deyimdir. İkinci deyim ``if`` deyimidir. Üçüncü
+deyim ``'eskişehir'``'i ekrana yazdıran basit deyimdir. ``x > 0`` ifadesi zaten ``bool`` türdendir. Bu ifade ``True``
+ise ``'ankara'`` ve ``'izmir'`` yazıları ``False`` ise ``'adana'`` yazısı ekrana çıkacaktır. ``'eskişehir'`` yazısını
+basan basit deyim ``if`` içerisinde değildir. Çünkü bu deyim ``if`` ile aynı girinti düzeyinde yazılmıştır.
+
+.. code-block:: python
+
+    x = int(input('Bir sayı giriniz:'))
+
+    if x % 2 == 0:
+        print('çift')
+    else:
+        print('tek')
+
+    print('program sonlanıyor')
+
+if Deyiminde bool Dönüşümü
+--------------------------
+
+Boş bir listenin, boş bir demetin ve boş bir string'in ``bool`` türüne ``False`` olarak, dolu bir listenin, dolu bir
+demetin ve dolu bir string'in ``bool`` türüne ``True`` olarak dönüştürüldüğünü anımsayınız. Örneğin:
+
+.. code-block:: text
+
+    a = []
+    if a:
+        ifade1
+        ifade2
+    else:
+        ifade3
+        ifade4
+
+Bu ``if`` deyimi yanlışsa kısmından sapacaktır. Benzer biçimde sıfırdan farklı ``int`` ve ``float`` değerlerin
+``bool`` türüne ``True`` olarak, 0 değerinin ``False`` olarak dönüştürüldüğünü de anımsayınız. Örneğin:
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+    if a:
+        print('girilen değer sıfır değil')
+    else:
+        print('girilen değer sıfır')
+
+İkinci Derece Denklemin Kökleri
+-------------------------------
+
+Aşağıda ikinci derece bir denklemin köklerini bulan program verilmiştir.
+
+.. code-block:: python
+
+    import math
+
+    a = float(input('a:'))
+    b = float(input('b:'))
+    c = float(input('c:'))
+
+    delta = b ** 2 - 4 * a * c
+    if delta < 0:
+        print('kök yok')
+    else:
+        x1 = (-b + math.sqrt(delta)) / (2 * a)
+        x2 = (-b - math.sqrt(delta)) / (2 * a)
+
+    print(f'x1 = {x1}, x2 = {x2}')
+
+else Kısmı Olmayan if Deyimi
+----------------------------
+
+Yukarıdaki genel biçimden de görüldüğü gibi ``if`` deyiminin ``else`` kısmı olmayabilir. ``if`` deyiminin doğruysa
+kısmındaki suite'ten sonra ``else`` anahtar sözcüğü gelmezse derleyici bunun *else kısmı olmayan bir if* olduğunu kabul
+eder. Örneğin:
+
+.. code-block:: text
+
+    if ifade:
+        ifade1
+        ifade2
+    ifade3
+
+Burada toplamda iki deyim vardır. ``if`` deyimi ve ``ifade3``'ten oluşan basit deyim. Buradaki ``if`` deyiminin
+``else`` kısmı bulunmamaktadır. ``ifade3`` ``if`` deyiminin dışında olan başka bir basit deyimdir. Örneğin:
+
+.. code-block:: python
+
+    a = int(input('Bir sayı giriniz:'))
+
+    if a > 0:
+        print('Pozitif')
+    print('Program sonlanıyor')
+
+Burada ``if`` deyiminin ``else`` kısmı bulundurulmamıştır.
+
+.. code-block:: python
+
+    a = int(input('Bir sayı giriniz:'))
+
+    if a > 0:
+        print('Pozitif')
+    print('Program sonlanıyor')
+
+====================================
+if Deyimi (Devam) ve while Döngüleri
+====================================
+
+if Deyimi (Devam)
+=================
+
+Koşul İfadesinin Parantez İçerisinde Olması
+-------------------------------------------
+
+C, C++, Java ve C# gibi dillerde ``if`` anahtar sözcüğünden sonra ``if`` koşul ifadesinin parantezler içerisinde
+olması zorunludur. Örneğin:
+
+.. code-block:: text
+
+    if (a > 0)
+        ifade1;
+    else
+        ifade2;
+
+Peki neden Python'da böyle bir zorunluluk yoktur? Bu dillerde bu zorunluluğun olmasının asıl nedeni ``if`` ifadesi ile
+``if``'in doğruysa kısmının ayrıştırılmasının sağlanmak istenmesidir. Örneğin C'de bu parantezlerin gerekmediğini
+varsayalım:
+
+.. code-block:: text
+
+    if a > 10 b = 20;
+
+Görüldüğü gibi koşul ifadesiyle ``if`` deyiminin doğruysa kısmında ifade derleyici tarafından ayrıştırılamayacaktır.
+Parantezler bu ayrıştırmayı sağlamaktadır:
+
+.. code-block:: text
+
+    if (a > 10) b = 20;
+
+Artık her şey çok açıktır. Python'da zaten ``if`` deyiminin koşul ifadesinden sonra ``':'`` atomu gelmek zorunda
+olduğu için bu ayrıştırma parantezlere gereksinim duyulmadan da yapılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    if a > b: b = 20
+
+Swift gibi Kotlin gibi yeni bazı dillerde küme parantezleri zorunlu tutulduğu için o dillerde de koşul ifadesinin
+paranteze alınması gerekmemiştir. Örneğin:
+
+.. code-block:: text
+
+    if a > 10 {
+        b = 20;
+    }
+
+Tabii Python'da biz istersek ``if`` deyiminin koşul ifadesinde de parantezleri kullanabiliriz. Ne de olsa parantezler
+her ifadede kullanılabilir. Örneğin:
+
+.. code-block:: python
+
+    if (a > 10):
+        b = 20
+
+deyimi Python'da sentaks olarak geçerlidir. Tabii gerekmeyen parantezlerin kullanılmasının da anlamı yoktur.
+
+İç İçe if Deyimleri
+-------------------
+
+``if`` deyiminin doğruysa kısmında başka bir ``if`` deyimi olabilir. Örneğin:
+
+.. code-block:: text
+
+    ifade1
+    if ifade2:
+        ifade3
+        if ifade4:
+            ifade5
+            ifade6
+        else:
+            ifade7
+        ifade8
+    else:
+        ifade9
+    ifade10
+
+Burada toplamda dışarıdan bakıldığında üç deyim vardır. Dıştaki ``if`` deyiminin doğruysa kısmında başka bir ``if``
+deyimi vardır.
+
+C/C++, Java ve C# gibi dillerde hizalamanın (girinti düzeyinin) bir önemi olmadığı için programcılar *dangling else*
+denilen bir durumda bazen hata yapabilmektedir. *Dangling else* iki ``if`` için tek bir ``else`` bulunması durumudur.
+Ancak Python'da girinti düzeylerine bakılarak ``else``'in aslında hangi ``if`` deyiminin ``else`` kısmı olduğu zaten
+anlaşılmaktadır. Örneğin:
+
+.. code-block:: text
+
+    if ifade1:
+        if ifade2:
+            ifade3
+            ifade4
+    else:
+        ifade5
+
+Buradaki ``else`` dıştaki ``if``'in ``else`` kısmıdır. Fakat örneğin:
+
+.. code-block:: text
+
+    if ifade1:
+        if ifade2:
+            ifade3
+            ifade4
+        else:
+            ifade5
+
+Buradaki ``else`` artık içteki ``if``'in ``else`` kısmıdır.
+
+Aşağıdaki örnekte üç sayının en büyüğü bulunmuştur.
+
+.. code-block:: python
+
+    a = int(input('Sayı giriniz:'))
+    b = int(input('Sayı giriniz:'))
+    c = int(input('Sayı giriniz:'))
+
+    if a > b:
+        if a > c:
+            print(a)
+        else:
+            print(c)
+    else:
+        if b > c:
+            print(b)
+        else:
+            print(c)
+
+Yukarıdaki örnekte üç sayıyı aynı satırda bir yazı olarak da girebiliriz:
+
+.. code-block:: python
+
+    s = input('Üç sayıyı yan yana giriniz:')
+
+    vals = s.split()
+    a = int(vals[0])
+    b = int(vals[1])
+    c = int(vals[2])
+
+    if a > b:
+        if a > c:
+            print(a)
+        else:
+            print(c)
+    else:
+        if b > c:
+            print(b)
+        else:
+            print(c)
+
+Ayrık Koşullar
+--------------
+
+Bir grup koşuldan bir tanesi doğru iken diğerlerinin doğru olma olasılığı yoksa bu koşullara
+*ayrık (discrete) koşullar* denilmektedir. Örneğin:
+
+.. code-block:: text
+
+    a > 0
+    a < 0
+
+Bu iki koşul ayrıktır. Örneğin:
+
+.. code-block:: text
+
+    a > 0
+    a < 0
+    a == 0
+
+Bu üç koşul da ayrıktır. Örneğin:
+
+.. code-block:: text
+
+    a > 0
+    a > 5
+
+Bu koşullar ayrık değildir. Örneğin:
+
+.. code-block:: text
+
+    a == 1
+    a == 2
+    a == 3
+
+Buradaki üç koşul da ayrıktır.
+
+Programlamada ayrık koşulların ayrı ``if``'lerle ifade edilmesi kötü bir tekniktir. Örneğin:
+
+.. code-block:: text
+
+    if a > 0:
+        ifade1
+    if a < 0:
+        ifade2
+    if a == 0:
+        ifade3
+
+Burada ``a > 0`` durumunda gereksiz bir biçimde diğer iki karşılaştırma da yapılacaktır. Bu karşılaştırmalar önemsiz
+olsa da bir bilgisayar zamanının harcanmasına yol açar. Örneğin:
+
+.. code-block:: text
+
+    if a == 1:
+        ifade1
+    if a == 2:
+        ifade2
+    if a == 3:
+        ifade3
+
+Bu da benzer biçimde kötü bir tekniktir. Ayrık koşulların ayrı ``if``'lerle değil ``else-if`` biçiminde organize
+edilmesi doğru tekniktir. Örneğin:
+
+.. code-block:: text
+
+    if a == 1:
+        ifade1
+    else:
+        if a == 2:
+            ifade2
+        else:
+            if a == 3:
+                ifade3
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+
+    if a == 1:
+        print('bir')
+    else:
+        if a == 2:
+            print('iki')
+        else:
+            if a == 3:
+                print('üç')
+            else:
+                if a == 4:
+                    print('dört')
+                else:
+                    if a == 5:
+                        print('beş')
+                    else:
+                        print('hiçbiri')
+
+    print('program sonlanıyor')
+
+elif Kısmı
+----------
+
+Yukarıdaki örnekte görüldüğü gibi ``else-if`` merdivenlerinin kaydırmalı bir biçimde yazılması gerektiği için görüntüyü
+bozmaktadır. Bu görüntünün bozulmaması ve bu tür ``else-if`` merdivenlerinin daha kolay yazılması için Python'da ``if``
+deyiminin bir parçası olarak ``elif`` kısmı da bulundurulmuştur. ``elif`` (``else if``'ten kısaltma) tamamen
+``else if`` anlamına gelmektedir. Ancak yazımda ``if`` ile aynı girinti düzeyine sahip olmak zorundadır. ``elif`` bir
+koşul ifadesiyle birlikte bulundurulur. ``elif`` kısımlarından sonra son bir ``else`` kısmı da bulundurulabilmektedir.
+Örneğin:
+
+.. code-block:: python
+
+    if a == 1:
+        print('bir')
+    elif a == 2:
+        print('iki')
+    elif a == 3:
+        print('üç')
+    elif a == 4:
+        print('dört')
+    elif a == 5:
+        print('beş')
+    else:
+        print('hiçbiri')
+
+``if``, ``elif`` ve ``else`` anahtar sözcüklerinin aynı girinti düzeyine sahip olması gerektiğine dikkat ediniz.
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+
+    if a == 1:
+        print('bir')
+    elif a == 2:
+        print('iki')
+    elif a == 3:
+        print('üç')
+    elif a == 4:
+        print('dört')
+    elif a == 5:
+        print('beş')
+    else:
+        print('program sonlanıyor')
+
+Döngü Deyimleri
+===============
+
+Bir program parçasının yinelemeli olarak çalıştırılmasını sağlayan deyimlere döngü deyimleri denilmektedir. Python
+döngü deyimleri bakımından minimalist biçimde tasarlanmıştır. Python'da iki döngü deyimi vardır:
+
+1) ``while`` Döngüleri
+2) ``for`` Döngüleri
+
+C/C++, Java ve C# gibi dillerde ``while`` döngüleri kendi aralarında *kontrolün başta yapıldığı while döngüleri* ve
+*kontrolün sonda yapıldığı while döngüleri (do-while)* olmak üzere ikiye ayrılmaktadır. Ancak Python'da kontrolün sonda
+yapıldığı ``while`` döngüleri yoktur.
+
+while Döngüleri
+===============
+
+Genel Biçim ve Çalışma Şekli
+----------------------------
+
+``while`` döngüsünün genel biçimi şöyledir:
+
+.. code-block:: text
+
+    while <ifade>: <suite>
+    [else: <suite>]
+
+``while`` anahtar sözcüğünden sonra bir ifade ve sonra da ``':'`` atomu bulunmak zorundadır. Bu ``':'`` atomundan sonra
+da bir *suite* bulunmalıdır.
+
+``while`` döngüsü şöyle çalışır: Yorumlayıcı önce ``while`` anahtar sözcüğünün sağındaki ifadenin türüne bakar. Eğer bu
+ifade ``bool`` türden değilse onu ``bool`` türüne dönüştürür. Sonra ifadenin değerine bakar. Eğer ifade ``True`` ise
+suit'i oluşturan deyimleri çalıştırır ve başa döner. Eğer ifade ``False`` ise döngü deyiminin çalışması sonlandırılır.
+Program döngü deyiminden sonraki deyimle çalışmaya devam eder. Yani ``while`` döngüleri
+*bir ifade doğru olduğu sürece yinelenen* döngülerdir.
+
+.. code-block:: python
+
+    i = 0
+    while i < 10:
+        print(i)
+        i += 1
+
+Aşağıdaki örnekte bir listenin elemanları ``while`` döngüsü ile yazdırılmaktadır.
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    i = 0
+    while i < len(a):
+        print(a[i])
+        i += 1
+
+Aşağıdaki örnekte de bir listenin elemanları ``while`` döngüsü ile sondan başa doğru yazdırılmaktadır.
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    i = len(a) - 1
+    while i >= 0:
+        print(a[i], end=' ')
+        i -= 1
+
+Aşağıdaki örnekte 1'den klavyeden girilen sayıya kadar olan tamsayıların toplamı yazdırılmıştır. (Tabii aslında bu
+toplam ``(n * (n + 1)) / 2`` biçimindedir.)
+
+.. code-block:: python
+
+    n = int(input('Bir sayı giriniz:'))
+
+    i = 1
+    total = 0
+
+    while i <= n:
+        total += i
+        i += 1
+
+    print(total)
+
+while Döngüsünde bool Dönüşümü
+------------------------------
+
+``while`` ifadesi ``bool`` türünden değilse ``bool`` türüne dönüştürülmektedir. Boş bir string'in ya da listenin
+``bool`` türüne ``False`` olarak, dolu bir string'in ya da listenin ``True`` olarak dönüştürüldüğünü anımsayınız.
+
+.. code-block:: python
+
+    s = 'ankara'
+
+    while s:
+        print(s)
+        s = s[:-1]
+
+``int`` ya da ``float`` bir değerin ``bool`` türüne sıfır dışı ise ``True`` olarak sıfır ise ``False`` olarak
+dönüştürüldüğünü anımsayınız. Dolayısıyla aşağıdaki örnekte ``i`` değeri 0'a geldiğinde döngüden çıkılacaktır.
+
+.. code-block:: python
+
+    i = 10
+    while i:
+        print(i)
+        i -= 1
+
+Walrus Operatörünün Kullanımı
+-----------------------------
+
+Python'da atama operatörünün değer üretmediğini bunun için dile Walrus operatörünün eklendiğini anımsayınız. Aşağıdaki
+``while`` döngüsünde girilen sayının karesi ekrana yazdırılmaktadır. Ancak 0 girildiğinde döngü sonlandırılmaktadır.
+
+.. code-block:: python
+
+    while (n := int(input('Bir değer giriniz:'))) != 0:
+        print(n * n)
+
+Yukarıdaki kalıp çokça kullanılmaktadır. Peki Walrus operatörü olmasaydı (yani eski Python sürümlerinde çalışıyor
+olsaydık) aynı şeyi nasıl yapabilirdik? Aşağıdaki gibi bir çözüm akla gelebilir:
+
+.. code-block:: python
+
+    val = int(input('Bir değer giriniz:'))
+
+    while val != 0:
+        print(val * val)
+        val = int(input('Bir değer giriniz:'))
+
+Yukarıdaki çözümde rahatsız edici bir nokta vardır. ``input`` satırı kodda tekrarlanmaktadır. Bu tekrarın aşağıdaki gibi
+engellenmesi de aklınıza gelebilir:
+
+.. code-block:: python
+
+    val = 1
+    while val != 0:
+        val = int(input('Bir değer giriniz:'))
+        print(val * val)
+
+Ancak kodun bu biçimde organize edilmesi yine okunabilirliği bozmaktadır. Koda bakan kişi ne yapılmak istendiğini
+hemen anlayamayacaktır. Burada ayrıca 0'ın karesinin de ekrana yazdırılacağına dikkat ediniz. O halde Walrus'lu kalıp
+gerçekten iyi işlev görmektedir:
+
+.. code-block:: python
+
+    while (val := int(input('Bir değer giriniz:'))) != 0:
+        print(val * val)
+
+Aslında zaten ``int`` değerler 0'dan farklıysa ``bool`` türüne ``True`` olarak dönüştürüldüğüne göre ifadedeki
+karşılaştırma kısmını da atabiliriz:
+
+.. code-block:: python
+
+    while val := int(input('Bir değer giriniz:')):
+        print(val * val)
+
+Fakat bu yazım biçimi yerine açıkça karşılaştırma yapmak kodu daha anlaşılabilir hale getirecektir.
+
+İç İçe Döngüler
+---------------
+
+İç içe döngüler söz konusu olabilir. Yani bir suit içerisinde başka bir döngü de olabilir.
+
+.. code-block:: python
+
+    i = 0
+
+    while i < 10:
+        k = 0
+        while k < 10:
+            print(f'({i}, {k})')
+            k += 1
+        i += 1
+
+Aşağıda da benzer bir iç içe döngü örneği verilmiştir. Bu örnekte klavyeden bir sayı istenmiştir. İlk satırı bir tane
+``*``, ikinci satırı 2 tane ``*``, ..., n'inci satıra n tane ``*`` bastırılmıştır.
+
+.. code-block:: python
+
+    n = int(input('Bir sayı giriniz:'))
+
+    i = 1
+    while i <= n:
+        k = 0
+        while k < i:
+            print('*', end='')
+            k += 1
+        print()
+        i += 1
+
+Tabii yukarıdaki örneği aslında *yineleme (repetition)* ile çok daha kolay biçimde aşağıdaki gibi yapabilirdik.
+
+.. code-block:: python
+
+    n = int(input('Bir sayı giriniz:'))
+
+    i = 1
+    while i <= n:
+        print('*' * i)
+        i += 1
+
+Asal Çarpanların Bulunması ve Algoritma Kavramı
+-----------------------------------------------
+
+Bilindiği gibi her sayı asal sayıların çarpımı biçiminde yazılabilir. Buna sayının *asal çarpanları (prime factors)*
+denilmektedir. Örneğin 100'ün asal çarpanları ``2 * 2 * 5 * 5`` biçimindedir. Bir sayının asal çarpanlarını bulmak
+*düz mantıkla (brute force)* oldukça kolaydır. Sayı 1 olmadığı sürece döngüye sokulur. Sayının bölüneceği sayı bir
+değişkende tutulur ve başlangıçta bu değişkenin içerisinde 2 vardır. Sayı bu sayıya bölündüğü sürece bölünerek
+ilerlenir. Sayı bu sayıya bölünmezse sonraki sayı ile devam edilir. Aşağıda bu algoritma uygulanmıştır.
+
+.. code-block:: python
+
+    n = int(input('Bir sayı giriniz:'))
+
+    divider = 2
+    while n != 1:
+        if n % divider == 0:
+            print(divider, end=' ')
+            n //= divider
+        else:
+            divider += 1
+    print()
+
+Bir problemi kesin çözüme götüren adımlar topluluğuna *algoritma (algorithm)* denilmektedir. Tabii söz konusu problemi
+çözebilecek birden fazla alternatif algoritmalar söz konusu olabilir. Bu durumda bunların kıyaslanması
+gerekebilmektedir. Algoritmaları kıyaslamak için en çok kullanılan iki temel ölçüt *hız* ve *kaynak kullanımı*'dır.
+Ancak default ölçüt olarak her zaman *hız* kullanılmaktadır. Alternatif algoritmaların hızlarını karşılaştırmak da o
+kadar kolay olmayabilir. Çünkü algoritmalar listeler gibi birtakım veri yapıları üzerinde işlemler yapıyor olabilir.
+Onların çalışma hızı o veri yapısının dağılımına göre değişebilir. Örneğin falanca sort algoritması filance biçimdeki
+dizilerde daha hızlı çalışırken başka dizilerde daha yavaş çalışıyor olabilir. Algoritmaların kıyaslanması sürecine
+genel olarak *algoritma analizi (analysis of algorithm)* denilmektedir.
+
+Bazen algoritmaların kesin sonucu bulması mevcut bilgisayarlarla seneler sürüyor olabilir. Bu tür durumlarda kesin
+sonucu bulmak yerine *nispeten tatmin edici* bir sonucun bulunması da arzu edilebilmektedir. Genellikle kesin çözümü
+bulmayan bu tür adımlar topluluğuna *sezgisel yöntemler (heuristics)* denilmektedir.
+
+Sonsuz Döngüler
+---------------
+
+Python'da sonsuz döngü oluşturmak için ``while`` anahtar sözcüğünün yanındaki ifadeyi ``True`` yapabiliriz. Örneğin:
+
+.. code-block:: python
+
+    while True:
+        ...
+
+Burada koşul her zaman sağlanacağına göre bu döngü de her zaman yinelenecektir. Tabii bir döngünün sürekli dönmesi çoğu
+kez arzu edilen bir durum değildir. Şüphesiz sonsuz döngü için ``while`` yanındaki ifadeyi sıfır dışı herhangi bir sayı
+biçiminde de yazabiliriz. Örneğin:
+
+.. code-block:: python
+
+    while 1:
+        ....
+
+Ancak sonsuz döngü oluşturmak için ``while`` anahtar sözcüğünün yanındaki ifadeyi açıkça ``True`` yapmak daha
+anlaşılabilir bir durum oluşturur. Sonsuz döngüye giren bir programı sonlandırmak için IDE'lerde özel sonlandırma
+düğmeleri bulundurulmaktadır. Eğer program komut satırından çalıştırılıyorsa sonlandırma *Ctrl+C* tuş kombinasyonuyla
+yapılabilir.
+
+.. code-block:: python
+
+    i = 0
+    while True:
+        print(i)
+        i += 1
+
+Kontrolün Sonda Yapıldığı while Döngüleri
+-----------------------------------------
+
+Yukarıda da belirttiğimiz gibi Python'da C/C++, Java ve C# gibi dillerde bulunan
+*kontrolün sonda yapıldığı while döngüleri (do-while döngüleri)* yoktur. Bazı algoritmik problemlerde kontrolün sonda
+yapıldığı ``while`` döngüleri işlemleri kolaylaştırabilmektedir.
+
+while Döngüsünün else Kısmı
+---------------------------
+
+Aslında ``while`` deyiminde isteğe bağlı olarak bir ``else`` kısmı da bulundurulabilmektedir. Bu ``else`` kısmı
+``while`` döngüsünden ``break`` dışında ya da exception dışında normal bir biçimde çıkılırken bir kez
+çalıştırılmaktadır. ``else`` anahtar sözcüğü yine ``while`` anahtar sözcüğü ile aynı girinti düzeyine sahip olacak
+biçimde yazılmalıdır. Örneğin:
+
+.. code-block:: python
+
+    i = 0
+    while i < 5:
+        print(i)
+        i += 1
+    else:
+        print('ends', i)
+
+Burada ``while`` döngüsünden koşul sağlanmaması nedeniyle çıkılırken en sonunda döngünün ``else`` kısmı da
+çalıştırılacaktır. Dolayısıyla programı çalıştırdığınızda ekranda şunları göreceksiniz:
+
+.. code-block:: text
+
+    0
+    1
+    2
+    3
+    4
+    ends 5
+
+``while`` döngüsüne girilir girilmez koşul sağlanmıyor olsa da yine deyimin ``else`` kısmı çalıştırılmaktadır. Peki
+yukarıdaki döngünün aşağıdakinden farkı nedir?
+
+.. code-block:: python
+
+    i = 0
+    while i < 5:
+        print(i)
+        i += 1
+    print('ends', i)
+
+İşte döngüden ``break`` deyimi ile ya da exception oluştuğundan dolayı çıkılırsa bu ``else`` kısmı
+çalıştırılmamaktadır. Örneğin:
+
+.. code-block:: python
+
+    i = 0
+    while i < 5:
+        print(i)
+        val = input('break (y/n)?')
+        if val == 'y':
+            break
+        i += 1
+    else:
+        print('ends', i)
+
+Burada klavyeden *y* girildiğinde programın akışı ``break`` deyimini görecektir. Böylece döngü kırılacaktır. Ancak
+``else`` kısmı çalıştırılmayacaktır. Tabii ``while`` deyiminin ``else`` kısmı çok seyrek kullanılmaktadır. ``break``
+deyimi ve exception konusu ileride ele alınacaktır.
+
+==========================================
+for Döngüleri, break ve continue Deyimleri
+==========================================
+
+for Döngüleri
+=============
+
+Genel Biçim ve Çalışma Şekli
+----------------------------
+
+``for`` döngülerinin genel biçimi şöyledir:
+
+.. code-block:: text
+
+    for <değişken> in <dolaşılabilir nesne>: <suite>
+    [else: <suite>]
+
+Python'da ``for`` döngüleri C/C++, Java ve C#'taki belli bir miktar yinelemeye yol açan tarzda ``for`` döngüleri gibi
+değildir. Python'daki ``for`` döngüleri diğer bazı dillerdeki *foreach* döngülerine benzemektedir. Python'da ``for``
+döngüleri aslında dolaşılabilir nesneleri dolaşan bir döngüdür.
+
+``for`` döngüleri şöyle çalışır: Döngünün her yinelenmesinde dolaşılabilir nesnenin sıradaki elemanı döngü değişkenine
+atanır. (Tabii bu aslında onun adresinin döngü değişkenine atandığı anlamına gelmektedir.) Sonra suit çalıştırılır.
+Böylece elemanlar sırasıyla tek tek ``for`` döngüsündeki değişkene atanmış olur. Dolaşılabilir nesne bittiğinde dolaşım
+da biter. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+    for x in a:
+        print(x)
+
+Burada döngünün her yinelenmesinde ``x``'e listenin elemanları (yani o elemanların adresleri) atanacaktır. Liste
+elemanları bittiğinde döngü de bitecektir. Tabii aslında döngü değişkenine atama bir adres atamasıdır. Yani yukarıdaki
+örnekte aslında ``x``'e sırasıyla 10, 20, 30, 40, 50 nesnelerinin adresleri atanmaktadır.
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    for x in a:
+        print(x, end=' ')
+
+    print()
+
+    i = 0
+    while i < len(a):
+        print(id(a[i]))
+        i += 1
+
+    print()
+
+    for x in a:
+        print(id(x))
+
+Dolaşılabilir Nesnelerin Dolaşılması
+------------------------------------
+
+Biz ``for`` döngüleri ile dolaşılabilir olan her nesneyi dolaşabiliriz. Örneğin:
+
+.. code-block:: python
+
+    s = 'ankara'
+
+    for c in s:
+        print(c)
+
+Burada yazının karakterleri ekrana bastırılmaktadır.
+
+.. code-block:: python
+
+    s = 'ankara'
+
+    for c in s:
+        print(c)
+
+``for`` döngüleri dolaşılabilir nesneleri dolaşmak için kullanılan temel bir deyimdir. Biz daha önceden zaten ``list``,
+``tuple``, ``set``, ``dict`` gibi sınıflar türünden nesneler yaratırken bu fonksiyonlara dolaşılabilir nesneler
+verdiğimizde bu fonksiyonlar o nesneleri dolaşıp bize ilgili türden dolaşılabilir nesneler veriyordu. Yani bu
+fonksiyonlar dolaşımı kendileri yapıyordu. Oysa ``for`` döngüleriyle biz doğrudan dolaşılabilir nesneleri
+dolaşabilmekteyiz.
+
+Dolaşılabilir olmayan nesnelere ``for`` döngüsüyle dolaşılamazlar. Örneğin:
+
+.. code-block:: python
+
+    a = 10
+
+    for x in a:
+        print(x)
+
+Burada ``in`` anahtar sözcüğünün yanındaki ifade ``int`` türdendir. ``int`` türü de dolaşılabilir bir tür değildir.
+Dolayısıyla burada bir error oluşacaktır.
+
+Sözlüklerin Dolaşılması
+-----------------------
+
+Bir sözlük dolaşıldığında sözlüğün anahtarlarının elde edildiğini anımsayınız. Örneğin:
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    for x in d:
+        print(x)
+
+Burada sözlüğün anahtarları elde edilip ekrana yazdırılmaktadır.
+
+.. code-block:: python
+
+    d = {'ali': 58, 'veli': 87, 'selami': 59, 'ayşe': 98, 'fatma': 81}
+
+    for x in d:
+        print(x)
+
+``dict`` sınıfının ``items`` metodunun dolaşılabilir bir nesne verdiğini, o nesne dolaşıldığında anahtar-değer
+çiftlerine ilişkin demetlerin elde edildiğini anımsayınız. Örneğin:
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    for t in d.items():
+        print(t)
+
+Burada sözlüğün anahtar-değer çiftleri ekrana yazdırılmaktadır. Program çalıştırıldığında ekranda şunları
+göreceksiniz:
+
+.. code-block:: text
+
+    ('ali', 10)
+    ('veli', 20)
+    ('selami', 30)
+    ('ayşe', 40)
+    ('fatma', 50)
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    for t in d.items():
+        print(t)
+
+range Fonksiyonu ile Klasik for Döngüsünün Emüle Edilmesi
+---------------------------------------------------------
+
+Biz Python'da C, C++, Java ve C# gibi dillerdeki ``for`` döngülerini ``range`` fonksiyonu ile emüle edebiliriz.
+Örneğin:
+
+.. code-block:: python
+
+    for i in range(n):
+        ...
+
+Bu ``for`` döngüsü C'deki aşağıdaki ``for`` döngüsüne benzemektedir:
+
+.. code-block:: text
+
+    for (i = 0; i < n; ++i) {
+        ...
+    }
+
+Örneğin:
+
+.. code-block:: python
+
+    for i in range(10):
+        print(i, end=' ')
+
+.. code-block:: python
+
+    for i in range(10):
+        print(i, end=' ')
+
+Tabii diğer dillerdeki klasik ``for`` döngülerine benzer bir döngü ``while`` ile de oluşturabilir. Örneğin:
+
+.. code-block:: python
+
+    i = 0
+    while i < 10:
+        print(i)
+        i += 1
+
+Buradaki kod işlevsel olarak aşağıdaki ile eşdeğerdir:
+
+.. code-block:: python
+
+    for i in range(10):
+        print(i)
+
+İndeks Yoluyla ve Doğrudan Dolaşma
+----------------------------------
+
+Bir liste, demet ya da string'i dolaşmak isteyelim. ``for`` döngüsü ile iki alternatif yöntem kullanılabilir.
+Birincisi indeks yoluyla dolaşma olabilir. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    for i in range(len(a)):
+        print(a[i], end=' ')
+
+İkincisi onu doğrudan dolaşmak olabilir. Örneğin:
+
+.. code-block:: python
+
+    for x in a:
+        print(x, end=' ')
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    for i in range(len(a)):
+        print(a[i], end=' ')
+
+    print()
+
+    for x in a:
+        print(x, end=' ')
+
+Döngü Değişkeninin Değiştirilmesi
+---------------------------------
+
+``for`` döngüsünde biz döngü değişkenini değiştirmekle dolaşılabilir nesneyi değiştirmiş olmayız. Örneğin bir listenin
+elemanlarını onların kareleriyle değiştirmek isteyelim. Bunu şöyle yapamayız:
+
+.. code-block:: python
+
+    for x in a:
+        x = x ** 2
+
+Çünkü biz burada ``x``'i değiştiriyoruz, ``a``'da bir değişiklik yapmıyoruz. ``int`` türü değiştirilemez olduğu için
+burada aslında ``x`` yeni yaratılan başka bir ``int`` nesneyi gösteriyor olmaktadır. Ancak örneğin:
+
+.. code-block:: python
+
+    for i in range(len(a)):
+        a[i] = a[i] ** 2
+
+Burada gerçekten liste elemanları değiştirilmiştir.
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+
+    for x in a:
+        x = x ** 2
+
+    print(a)
+
+    for i in range(len(a)):
+        a[i] = a[i] ** 2
+
+    print(a)
+
+Dolaşılabilir Nesnelerden Oluşan Dolaşılabilir Nesneler
+-------------------------------------------------------
+
+Tabii dolaşılabilir bir nesne de dolaşılabilir nesnelerden oluşuyor olabilir. Örneğin bir demet listesi söz konusu
+olabilir. Bu durumda biz listeyi dolaştığımızda demetleri elde ederiz:
+
+.. code-block:: python
+
+    a = [('ali', 100, 'eskişehir'), ('veli', 200, 'konya'), ('selami', 300, 'nevşehir'),
+     ('ayşe', 400, 'sivas'), ('fatma', 700, 'istanbul')]
+
+    for t in a:
+        print(t)
+
+Burada her dolaşımda elde edilen demetler de iç bir ``for`` döngüsüyle dolaşılabilir. Örneğin:
+
+.. code-block:: python
+
+    a = [('ali', 100, 'eskişehir'), ('veli', 200, 'konya'), ('selami', 300, 'nevşehir'),
+     ('ayşe', 400, 'sivas'), ('fatma', 700, 'istanbul')]
+
+    for t in a:
+        for x in t:
+            print(x, end=' ')
+        print()
+
+.. code-block:: python
+
+    a = [(1, 2), (3, 4), (5, 6), (7, 8), (9, 10)]
+
+    for t in a:
+        print(t)
+
+    print()
+
+    for t in a:
+        for k in t:
+            print(k, end=' ')
+        print()
+
+Tabii listenin elemanı bir liste ise listeler dolaşılabilir nesneler olduğu için biz döngü değişkeni yoluyla eleman
+olan listelerde değişiklikler yapabiliriz. Örneğin:
+
+.. code-block:: python
+
+    a = [['ali', 100, 'eskişehir'], ['veli', 200, 'konya'], ['selami', 300, 'nevşehir'],
+        ['ayşe', 400, 'sivas'], ['fatma', 700, 'istanbul']]
+
+    for x in a:
+        x.append(100)
+
+Burada listenin her elemanındaki listelere ekleme yapılmıştır.
+
+Açım (Unpacking) İşleminin for Döngüsünde Yapılması
+---------------------------------------------------
+
+Eğer ``for`` döngüsü ile dolaşımda dolaştıkça elde edilen nesneler de dolaşılabilir ise biz *açım (unpacking)*
+işlemini ``for`` döngüsünün içerisinde yapabiliriz. Örneğin:
+
+.. code-block:: python
+
+    a = [(1, 2), (3, 4), (5, 6), (7, 8), (9, 10)]
+
+    for t in a:
+        x, y = t
+        print(x, y)
+
+Aslında bu açım doğrudan ``for`` döngüsünün sentaksında da yapılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    for x, y in a:
+        print(x, y)
+
+Yani biz dolaşılabilir bir nesneyi ``for`` ile dolaşırken eğer dolaşımdan elde ettiğimiz nesneler de dolaşılabilir ise
+doğrudan ana nesneyi açım yaparak dolaşabiliriz. Tabii bu açım işleminde köşeli parantezler ya da normal parantezler de
+kullanılabilir. Ancak gereksizdir. Örneğin:
+
+.. code-block:: python
+
+    for [x, y] in a:
+        print(x, y)
+
+    for (x, y) in a:
+        print(x, y)
+
+.. code-block:: python
+
+    a = [(1, 2), (3, 4), (5, 6), (7, 8), (9, 10)]
+
+    for t in a:
+        x, y = t
+        print(x, y)
+
+    print()
+
+    for x, y in a:
+        print(x, y)
+
+_ Değişkeninin Kullanımı
+------------------------
+
+Python'da ``_`` normal bir değişken ismi olarak kullanılabilmektedir. Ancak genel olarak programcılar ``_`` ismini
+*ben bu değişkenle ilgilenmiyorum, yalnızca bu değişkeni yer tutucu olarak kullanıyorum* anlamında kullanmaktadır.
+Örneğin biz 1000 kere dönen bir döngüde bir şeyler yapacak olalım. Ancak döngü değişkenini döngü içerisindeki suit'te
+hiç kullanmayacak olalım. Bu durumu vurgulamak için döngü değişkeni için ``_`` ismini kullanabiliriz. Örneğin:
+
+.. code-block:: python
+
+    for _ in range(1000):
+        ...
+
+.. code-block:: python
+
+    for _ in range(1000):
+        pass
+
+Sözlüklerin Dolaşılması (Devam)
+-------------------------------
+
+Sözlüklerin de dolaşılabilir olduğunu, sözlükleri dolaştıkça anahtarların elde edildiğini anımsayınız. Tabii elimizde
+bir anahtar varsa biz onun değerini de elde edebiliriz. Python'da eskiden sözlük nesneleri dolaşıldığında anahtarların
+hangi sırada dolaşılacağının bir garantisi yoktu. Ancak 3.7 ile birlikte artık dolaşımın anahtarların sözlüğe
+eklendiği sırayla yapılması garanti edilmiştir.
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 5: 'selami'}
+
+    d[100] = 'sacit'
+    d[300] = 'fehmi'
+
+    for x in reversed(d):
+        print(x)
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    for key in d:
+        print(key, d[key])
+
+``dict`` sınıfının ``items`` isimli metodunun bize dolaşılabilir bir nesne verdiğini, o nesne dolaşıldığında da anahtar
+değer çiftlerinden oluşan demetlerin elde edildiğini anımsayınız. O zaman biz sözlükteki anahtar değer çiftlerini şöyle
+de elde edebiliriz:
+
+.. code-block:: python
+
+    for key, value in d.items():
+        print(key, value)
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    for t in d.items():
+        print(t)
+
+    print()
+
+    for key, value in d.items():
+        print(key, value)
+
+Kümelerin Dolaşılması
+---------------------
+
+Küme nesnelerinin dolaşılabilir olduğunu belirtmiştik. Ancak bir küme nesnesi dolaşıldığında dolaşımın hangi sırada
+yapılacağının bir garantisi yoktur. Örneğin:
+
+.. code-block:: python
+
+    s = {'ali', 'veli', 'selami', 'ayşe', 'fatma'}
+
+    for name in s:
+        print(name)
+
+Burada isimlerin hangi sırada ekranda görüneceğinin bir garantisi yoktur.
+
+.. code-block:: python
+
+    s = {'ali', 'veli', 'selami', 'ayşe', 'fatma'}
+
+    for name in s:
+        print(name)
+
+Walrus Operatörünün for Döngüsünde Kullanılması
+-----------------------------------------------
+
+``for`` döngüsünde ``in`` anahtar sözcüğünün yanındaki ifadede walrus operatörü kullanılabilir. Ancak ifadenin parantez
+içerisine alınması gerekmektedir. Örneğin:
+
+.. code-block:: python
+
+    for x in (b := a):
+        pass
+
+Burada hem ``a`` ``b``'ye atanmış hem de ``for`` döngüsüyle dolaşılmıştır.
+
+Tersten Dolaşım
+---------------
+
+Dolaşılabilir bir nesneyi tersten dolaşabilir miyiz? Bunun yanıtı
+*o nesneye ilişkin sınıfı yazan kişi buna izin verdiyse dolaşabiliriz* biçimindedir. Tabii ``str`` gibi, ``list``
+gibi, ``tuple`` gibi nesneler ters indekslemeyle ya da ters çeviren dilimleme ile tersten dolaşılabilirler. Bu türlere
+daha önceden de belirttiğimiz gibi *sequence type* denilmektedir.
+
+Aşağıda bir listenin tersten dolaşımına bir örnek görüyorsunuz.
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    for i in range(len(a) - 1, -1, -1):
+        print(a[i], end=' ')
+
+    print()
+
+    for x in a[::-1]:
+        print(x, end=' ')
+
+Tersten dolaşım daha önce görmüş olduğumuz built-in ``reversed`` fonksiyonu ile yapılabilmektedir. Anımsanacağı gibi
+``reversed`` fonksiyonu bize tersten dolaşılabilir bir nesne vermekteydi. O zaman tersten dolaşımı aşağıdaki gibi de
+yapabiliriz:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    for x in reversed(a):
+        print(x, end=' ')
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    for x in reversed(a):
+        print(x, end=' ')
+
+Tabii biz her dolaşılabilir nesneyi ``reversed`` fonksiyonuna sokamayız. Bir dolaşılabilir nesnenin tersten
+dolaşılabilirliği o sınıfı yazanlar tarafından sağlanmaktadır. Örneğin kümeler dolaşılabilir nesnelerdir. Kümeler
+dolaşıldığında elemanların hangi sırada elde edileceğinin bir garantisi yoktur. Ancak kümeler tersten dolaşılabilir
+değildir. Dolayısıyla biz bir küme nesnesini ``reversed`` fonksiyonuna sokamayız.
+
+Python'da 3.7 versiyonundan önce sözlük nesnelerinin tıpkı küme nesnelerinde olduğu gibi hangi sırada dolaşılacağının
+bir garantisi yoktu. Dolayısıyla eskiden sözlük nesneleri tersten dolaşılabilir değildi. Ancak 3.7 ile birlikte sözlük
+nesnelerinin anahtarlarının onların eklenme sırasına göre dolaşılması garanti edilmiştir. Dolayısıyla 3.7 ile birlikte
+artık sözlük nesneleri de tersten dolaşılabilir hale getirilmiştir. Örneğin:
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    for x in reversed(d):
+        print(x)
+
+Burada anahtarlar ters sırada ekrana yazdırılmaktadır.
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    for x in reversed(d):
+        print(x)
+
+for Döngüsü ile Sonsuz Döngü
+----------------------------
+
+Peki ``for`` döngüsüyle sonsuz döngüler oluşturabilir miyiz? Bu işlem ancak sonsuz sayıda değer veren özel dolaşılabilir
+nesnelerle yapılabilmektedir. Örneğin ``itertools`` modülündeki ``count`` isimli fonksiyon bize 0'dan itibaren sonsuza
+kadar ardışık ``int`` değerler vermektedir. Biz de bu ``count`` ile bir sonsuz döngü etkisi yaratabiliriz. Örneğin:
+
+.. code-block:: python
+
+    for _ in count():
+        ...
+
+Tabii aslında sonsuz döngülerin ``for`` ile değil ``while`` ile oluşturulması daha uygundur. Örneğin:
+
+.. code-block:: python
+
+    while True:
+        ...
+
+for Döngüsünün else Kısmı
+-------------------------
+
+``for`` döngüsünün de isteğe bağlı olarak bir ``else`` kısmı olabilir. Döngünün ``else`` kısmı döngünün normal
+sonlanmasında bir kez çalıştırılmaktadır. Ancak tıpkı ``while`` döngülerinde olduğu gibi eğer döngüden ``break`` deyimi
+ya da exception nedeniyle çıkılırsa bu ``else`` kısmı çalıştırılmamaktadır. Yine ``else`` anahtar sözcüğü ``for``
+anahtar sözcüğü ile aynı girinti düzeyine sahip olmalıdır. Örneğin:
+
+.. code-block:: python
+
+    for i in range(10):
+        print(i)
+    else:
+        print('ends')
+
+Aşağıdaki örnekte döngü ``break`` deyimi ile kırıldığında ``else`` kısmı çalıştırılmayacaktır:
+
+.. code-block:: python
+
+    for i in range(10):
+        print(i)
+        val = input('break (y/n)?')
+        if val == 'y':
+            break
+    else:
+        print('ends')
+
+``for`` döngüsünün de ``else`` kısmı çok seyrek kullanılmaktadır.
+
+break Deyimi
+============
+
+``break`` deyimi yalnızca döngüler içerisinde (yani ``while`` ve ``for`` döngüleri içerisinde) kullanılabilir. Genel
+biçimi şöyledir:
+
+.. code-block:: python
+
+    break
+
+Programın akışı ``break`` anahtar sözcüğünü gördüğünde döngü deyimi sonlandırılır ve akış döngüden sonraki ilk deyim
+ile devam eder. Tabii genellikle ``break`` bir koşul ile birlikte kullanılır. Örneğin:
+
+.. code-block:: python
+
+    while True:
+        ...
+        if koşul:
+            break
+        ...
+
+Örneğin:
+
+.. code-block:: python
+
+    while True:
+        val = float(input('Bir sayı giriniz:'))
+        if val == 0:
+            break
+        print(val * val)
+
+Burada bir sonsuz döngü içerisinde girilen değerin karesi yazdırılmaktadır. Ancak klavyeden 0 girildiğinde ``break``
+ile döngü deyimi sonlandırılacaktır.
+
+.. code-block:: python
+
+    while True:
+        val = float(input('Bir sayı giriniz:'))
+        if val == 0:
+            break
+        print(val * val)
+
+Örneğin kullanıcıdan parola isteyelim. Eğer kullanıcı parolayı yanlış girmişse en fazla üç deneme hakkı olsun. Böyle
+bir kod parçasını nasıl yazabiliriz? Burada ilk akla gelen yöntem en fazla 3 kez dönecek bir döngü oluşturmak ancak
+parola doğru girilmişse döngüden erken bir biçimde çıkmaktır:
+
+.. code-block:: python
+
+    for i in range(3):
+        passwd = input('Enter password:')
+        if passwd == 'maviay':
+            print('ok')
+            break
+        else:
+            print('invalid password!')
+
+    if passwd != 'maviay':
+        print('try again later...')
+
+Tabii aslında ``if`` deyiminin doğruysa kısmında ``break`` var ise o ``if`` deyiminin ``else`` kısmına gerek yoktur.
+Yani ``else`` kısmı aslında ``if`` deyiminin dışına alınabilir. Örneğin:
+
+.. code-block:: python
+
+    for i in range(3):
+        passwd = input('Enter password:')
+        if passwd == 'maviay':
+            print('ok')
+            break
+        print('invalid password!')
+
+Burada zaten ``if`` deyimi doğruysa döngü kırılacağı için akış aşağıya hiç geçmeyecektir.
+
+İç İçe Döngülerde break
+-----------------------
+
+İç içe döngülerde ``break`` yalnızca kendi döngüsünü sonlandırmaktadır. Örneğin:
+
+.. code-block:: python
+
+    for i in range(10):
+        for k in range(10):
+            print(f'({i}, {k})')
+            response = input('break? (y/n):')
+            if response == 'y':
+                break
+    print('program continues...')
+
+Burada ``'y'`` tuşuna basıldığında içteki döngü sonlanacak ancak dıştaki döngü sonlanmayacaktır. C, C++, C# gibi
+dillerde tüm döngülerden tek hamlede çıkabilmek için ``goto`` deyimi kullanılmaktadır. Ancak Python'da ``goto`` deyimi
+yoktur. Dolayısıyla iç döngüden çıktıktan sonra dış döngüde de yeniden ``break`` uygulanması gerekir. Örneğin:
+
+.. code-block:: python
+
+    for i in range(10):
+        for k in range(10):
+            print(f'({i}, {k})')
+            response = input('break? (y/n):')
+            if response == 'y':
+                break
+        if response == 'y':
+            break
+
+    print('program continues...')
+
+.. code-block:: python
+
+    for i in range(10):
+        for k in range(10):
+            print(f'({i}, {k})')
+            response = input('break? (y/n):')
+            if response == 'y':
+                break
+        if response == 'y':
+            break
+
+    print('program continues...')
+
+continue Deyimi
+===============
+
+Döngüler içerisinde kullanılan diğer bir deyim de ``continue`` deyimidir. Deyimin genel biçimi şöyledir:
+
+.. code-block:: python
+
+    continue
+
+Programın akışı ``continue`` anahtar sözcüğünü gördüğünde döngü başa sararak yeni bir yinelemeye geçilir. ``break``
+deyimi döngünün kendisini sonlandırırken ``continue`` deyimi döngü içerisindeki suite'i sonlandırmaktadır. Yani akış
+``continue`` deyimini gördüğünde sanki suit bitmiş de yeni bir yineleme yapılıyormuş gibi bir etki oluşur. Ancak
+``continue`` deyimine ``break`` deyiminden çok daha seyrek gereksinim duyulmaktadır. Örneğin:
+
+.. code-block:: python
+
+    for i in range(10):
+        if i % 2 == 0:
+            continue
+        print(i)
+
+Burada çift sayılarda programın akışı ``continue`` deyimini göreceği için döngü başa saracaktır. Dolayısıyla ekrana
+yalnızca tek sayılar basılacaktır. Tabii biz bu örneği ``continue`` deyiminin çalışmasını açıklamak için verdik. Yoksa
+amacımız tek sayıları yazdırmak olsaydı onu şöyle de yapabilirdik:
+
+.. code-block:: python
+
+    for i in range(10):
+        if i % 2 == 1:
+            print(i)
+
+.. code-block:: python
+
+    for i in range(10):
+        if i % 2 == 0:
+            continue
+        print(i)
+
+Komut Yorumlayıcı Örnekleri
+---------------------------
+
+Aşağıdaki örnekte bir imleç çıkartılmakta ve bu imleç eşliğinde kullanıcının komut girmesi istenmektedir. Eğer
+kullanıcı hiçbir komut girmeden ENTER tuşuna basarsa ``continue`` deyimi ile döngü başa sarılmaktadır. *quit* komutu
+girildiğinde ise komut yorumlayıcı sonlandırılmaktadır.
+
+.. code-block:: python
+
+    while True:
+        cmd = input('CSD>').strip()
+        if cmd == 'quit':
+            break
+        if cmd == '':
+            continue
+        if cmd == 'dir':
+            print('dir command executes...')
+        elif cmd == 'del':
+            print('del command executes...')
+        elif cmd == 'cls':
+            print('cls command executes...')
+        else:
+            print(f'invalid command: {cmd}')
+
+Aşağıda bir imleç eşliğinde dört işlem yapan bir program örneği verilmiştir. Bu programda kullanıcı imleçte
+*"3 \* 2"* gibi dört işlemden birini yazıp ENTER tuşuna basmaktadır. Program da işlemin sonucunu ekrana yazdırmaktadır.
+*quit* ile programdan çıkılmaktadır. Ancak bu programda operatörler ile operand'lar arasında en az bir boşluk
+karakterinin bulunması gerekir. Örneğin *"3\*   2"* gibi bir komut geçerli değildir. Ayrıca programda operand'ların
+``float`` sayılara uygun olup olmadığı bizim henüz görmediğimiz exception mekanizmasıyla kontrol edilmiştir.
+
+.. code-block:: python
+
+    while True:
+        cmd = input('CSD>').strip()
+        if cmd == 'quit':
+            break
+        if cmd == '':
+            continue
+        terms = cmd.split()
+        if len(terms) != 3:
+            print('invalid command')
+            continue
+        try:
+            op1 = float(terms[0])
+            op2 = float(terms[2])
+        except:
+            print('invalid float number!')
+            continue
+
+        if terms[1] == '*':
+            result = op1 * op2
+        elif terms[1] == '/':
+            result = op1 / op2
+        elif terms[1] == '+':
+            result = op1 + op2
+        elif terms[1] == '-':
+            result = op1 - op2
+        else:
+            print('invalid operator!')
+            continue
+        print(result)
+
+================================================
+continue ve pass Deyimleri, match Deyimine Giriş
+================================================
+
+continue Deyiminin Kullanımı
+============================
+
+``continue`` deyimi genellikle döngü içerisindeki uzun ``if`` bloklarını elimine etmek için kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    while True:
+        a = int(input())
+        if a % 7 == 0:
+            ...
+            ...
+            ...
+            ...
+            ...
+
+Bu döngü ``continue`` ile daha anlaşılabilir bir hale getirilebilir:
+
+.. code-block:: python
+
+    while True:
+        a = int(input())
+        if a % 7 != 0:
+            continue
+        ...
+        ...
+        ...
+        ...
+        ...
+
+Bir Sayının Basamak Sayısının Bulunması
+=======================================
+
+Bir sayının basamak sayısını bulmak isteyelim. Bunu nasıl yapabiliriz? Klasik çözüm sayıyı 0 olmayana kadar sürekli
+tamsayılı biçimde (floordiv operatörüyle) 10'a bölmek ve bir sayaçla bu işlemin kaç kez yapıldığını hesaplamaktır.
+Örneğin:
+
+.. code-block:: python
+
+    a = int(input('Bir sayı giriniz:'))
+
+    count = 0
+    while a:
+        count += 1
+        a //= 10
+
+    print(count)
+
+.. code-block:: python
+
+    a = int(input('Bir sayı giriniz:'))
+
+    count = 0
+    while a:
+        count += 1
+        a //= 10
+
+    print(count)
+
+Tabii aslında sayının basamak sayısı hiç döngü kullanmadan 10 tabanına göre logaritmasının 1 fazlası olarak elde
+edilebilir. 10 tabanına göre logaritma hesabı yapan standart ``math`` modülünde ``log10`` isimli bir fonksiyon vardır.
+Bu fonksiyon sonucu bize ``float`` olarak verir. ``float`` sayıyı noktadan kurtarmak için ``int`` dönüştürmesi
+yapılabilir. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    a = int(input('Bir sayı giriniz:'))
+    result = int(math.log10(a)) + 1
+    print(result)
+
+.. code-block:: python
+
+    import math
+
+    a = int(input('Bir sayı giriniz:'))
+    result = int(math.log10(a)) + 1
+    print(result)
+
+Alternatif bir çözüm de ``int`` türden sayıyı önce yazıya yani ``str`` türüne dönüştürmek sonra karakter uzunluğuna
+bakmak olabilir. Örneğin:
+
+.. code-block:: python
+
+    val = int(input('Bir sayı giriniz:'))
+
+    result = len(str(val))
+    print(result)
+
+Tabii eğer sayı negatifse ``-`` sembolünden dolayı uzunluk 1 fazla çıkacaktır. Bu durumda önce mutlak değer alınabilir
+ya da aşağıdaki gibi bir çıkartım terimi eklenebilir:
+
+.. code-block:: python
+
+    result = len(str(val)) - (val < 0)
+
+.. code-block:: python
+
+    val = int(input('Bir sayı giriniz:'))
+
+    result = len(str(val)) - (val < 0)
+    print(result)
+
+pass Deyimi
+===========
+
+Python'da ``pass`` deyimi *boş deyim* anlamına gelmektedir. Normalde ``if`` gibi ``while`` gibi ``for`` gibi
+deyimlerde bir suite bulundurmak zorunludur. Ancak bazen biz içi boş bir suit oluşturmak isteyebiliriz. İşte o zaman
+``pass`` deyimi kullanılır. Örneğin:
+
+.. code-block:: python
+
+    for _ in range(10000000):
+        pass
+
+Burada programcı ``for`` döngüsünün içerisinde bir şey yapmak istememiştir. Programcının belki de amacı akışı bir süre
+meşgul bir döngüde bekletmektir. C, C++, Java ve C# gibi dillerde ``';'`` boş deyim anlamına gelir. Ancak Python'da
+böyle bir kullanım yoktur.
+
+.. code-block:: python
+
+    for i in range(10):
+        print(i)
+        for k in range(10000000):
+            pass
+
+Örneğin biz kullanıcıyı pozitif bir değer girme konusunda zorlamak isteyebiliriz. Bunu bir ``while`` döngüsü içerisinde
+Walrus operatörü kullanarak sağladığımızı düşünelim. Ancak bu durumda gerçekten de döngünün içerisinde yapacak bir şey
+kalmamaktadır. O halde biz de ``pass`` deyimini sentaksın gereksinim duyduğu suite yerine yerleştirebiliriz. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    while (val := float(input('Pozitif bir sayı giriniz:'))) < 0:
+        pass
+
+Burada ``while`` döngüsü klavyeden negatif değer girildiği sürece yinelenecektir.
+
+.. code-block:: python
+
+    import math
+
+    while (val := float(input('Pozitif bir sayı giriniz:'))) < 0:
+        pass
+
+    result = math.sqrt(val)
+    print(result)
+
+pass ve continue Deyimlerinin Karşılaştırılması
+-----------------------------------------------
+
+Yukarıdaki örneklerde kişiler sanki ``pass`` deyimi gereksizmiş gibi bir izlenime kapılabilmektedir. ``continue`` bir
+deyim olduğuna göre ve sonraki yinelemeye geçmeyi sağladığına göre yukarıdaki örneklerde ``pass`` yerine ``continue``
+yerleştirsek aynı durumu oluşturabiliriz. Örneğin:
+
+.. code-block:: python
+
+    for _ in range(10000000):
+        pass
+
+ile aşağıdaki deyim arasında işleyiş bakımından gerçekten bir fark yoktur:
+
+.. code-block:: python
+
+    for _ in range(10000000):
+        continue
+
+Ancak ``continue`` deyimi ``pass`` deyiminin yerini tutamamaktadır. Çünkü ``continue`` deyimi yalnızca döngülerde
+kullanılabilmektedir. Halbuki ``pass`` deyimi normal bir deyimdir. Her yerde kullanılabilir. Örneğin ilerleyen
+zamanlarda fonksiyonlar konusunu göreceğiz. Fonksiyonlar da suit içermektedir. Dolayısıyla örneğin içi boş bir
+fonksiyon yazmak için ``continue`` deyimini kullanamayız. Fakat ``pass`` deyimini kullanabiliriz:
+
+.. code-block:: python
+
+    def foo():
+        pass
+
+pass Deyiminin Diğer Kullanımları
+---------------------------------
+
+Tabii aslında ``pass`` deyimi suite içerisinde kullanılmak zorunda değildir. Herhangi bir yerde kullanılabilir.
+``pass`` deyimi hiçbir işleme yol açmaz. Şüphesiz herhangi bir yerde gereksiz ``pass`` kullanımı da kötü bir tekniktir.
+Örneğin:
+
+.. code-block:: python
+
+    x = 10
+    pass                # gerek yok, kötü teknik!
+    print(x)
+    pass                # gerek yok, kötü teknik!
+    print(x * x)
+
+``pass`` deyimi ileride görecek olduğumuz fonksiyonlar, sınıflar gibi deyimlerde de boş suit oluşturmak amacıyla da
+kullanılabilmektedir:
+
+.. code-block:: python
+
+    def foo():      # içi boş fonksiyon
+        pass
+
+    class Sample:   # içi boş sınıf
+        pass
+
+match Deyimine Giriş
+====================
+
+Python'da diğer bazı dillerdeki gibi bir ``switch`` deyimi yoktu. Ancak Python'un 3.10 versiyonuyla birlikte dile
+``match`` adı altında ``switch`` benzeri bir deyim eklenmiştir. Kursun yapıldığı sırada Python'un son versiyonu
+3.12.7'dir. Dolayısıyla aşağıda açıklanacak olan ``match`` deyiminin çalıştırılması için yorumlayıcınızın versiyonuna
+dikkat ediniz. Eğer Anaconda dağıtımında çalışıyorsanız, *Environment* sekmesinden yeni bir *Virtual Environment*
+yaratıp Python'un en güncel versiyonunu yükleyebilirsiniz. Spyder IDE'sinde *durum çubuğunda (status bar)* kullanılan
+Python'un versiyon numarası yazmaktadır. Komut satırında Python'un versiyon numarasını aşağıdaki gibi
+öğrenebilirsiniz:
+
+.. code-block:: text
+
+    python --version
+
+Python'daki ``match`` deyimi diğer bazı dillerdeki ``switch`` deyiminden daha ayrıntılı ve daha yeteneklidir.
+``match`` deyimi *Structural Pattern Matching* başlığı altında PEP-634 dokümanında açıklanmıştır. PEP-636 dokümanı da
+eğitici (tutorial) biçimde hazırlanmıştır.
+
+===============================
+match Deyimi ve Koşul Operatörü
+===============================
+
+match Deyimi
+============
+
+Genel Biçim ve Çalışma Şekli
+----------------------------
+
+``match`` deyiminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+    match <ifade>:
+        case <kalıp>:
+            <suit>
+        case <kalıp>:
+            <suit>
+        case <kalıp>:
+            <suit>
+        ....
+
+``match`` deyimi şöyle çalışmaktadır: Yorumlayıcı önce ``match`` anahtar sözcüğünün yanındaki ifadeyi inceler. Sonra
+``case`` bölümlerini sırasıyla gözden geçirir. ``match`` ifadesi ile bir ``case`` bölümündeki kalıp uyuşursa ilk
+uyuşumun ilk sağlandığı ``case`` bölümündeki suite'i çalıştırır.
+
+Diğer bazı dillerde olduğu gibi Python'da ``case`` bölümleri ``break`` gibi bir deyimle sonlandırılmamaktadır.
+``match`` deyiminde zaten bir ``case`` kalıbı ile uyuşum sağlandığında yalnızca o ``case`` bölümündeki deyimler
+çalıştırılmaktadır. ``match`` deyiminde diğer bazı dillerde olduğu gibi *aşağıya düşme (fall through)* mekanizması da
+yoktur. Bir ``case`` bölümü uyuşumu sağlarsa yalnızca o ``case`` bölümü çalıştırılır. Sonra ``match`` deyimi biter ve
+programın akışı sonraki deyim ile devam eder.
+
+Python'un ``match`` deyiminde ``case`` bölümlerinde birden fazla uyuşum söz konusu olabilir. Bu durumda yukarıdan
+aşağıya doğru ilk uyuşan ``case`` bölümü çalıştırılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+
+    match a:
+        case 1:
+            print('bir')
+        case 2:
+            print('iki')
+        case 3:
+            print('üç')
+        case 4:
+            print('dört')
+        case 5:
+            print('beş')
+
+Burada eğer ``a`` ifadesi hangi değere eşitse o değere ilişkin ``case`` bölümünün suit'i çalıştırılır.
+
+``match`` deyiminde ``case`` bölümleri aynı girinti düzeyine sahip olmak zorundadır. Ancak farklı ``case``
+bölümlerinin suit'lerinin aynı girinti düzeyine sahip olması gerekmez.
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+
+    match a:
+        case 1:
+            print('bir')
+        case 2:
+            print('iki')
+        case 3:
+            print('üç')
+        case 4:
+            print('dört')
+        case 5:
+            print('beş')
+
+_ Kalıbı (Default Bölüm)
+------------------------
+
+Diğer bazı dillerde ``switch`` deyiminin eğer hiçbir ``case`` bölümü uyuşum sağlamazsa çalıştırılan bir *default*
+bölümü vardır. Python'un ``match`` deyiminde *default* bölüm yoktur. Ancak onunla aynı anlama gelen ``_`` kalıbı
+vardır. Bu kalıp eğer yukarıdaki kalıpların hiçbiri uyum sağlamazsa uyum sağlar. ``_`` kalıbı ``case`` bölümlerinin
+sonuna yerleştirilmek zorundadır. (C, C++, Java ve C# gibi dillerde ``default`` bölümün sonda bulundurulmak zorunda
+olmadığını anımsayınız.)
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+
+    match a:
+        case 1:
+            print('bir')
+        case 2:
+            print('iki')
+        case 3:
+            print('üç')
+        case 4:
+            print('dört')
+        case 5:
+            print('beş')
+        case _:
+            print('hiçbiri')
+
+Kalıp Türleri
+-------------
+
+Yukarıda belirttiğimiz gibi Python'a eklenen ``match`` deyimi oldukça detaylı ve yetenekli bir deyimdir. ``case``
+bölümlerindeki kalıplar değişik biçimde oluşturulabilmektedir. ``case`` bölümlerinde kullanılan kalıplar şunlardır:
+
+* ``as`` Kalıbı (As Pattern)
+* Veya Kalıbı (Or Pattern)
+* Sabit Kalıbı (Literal Pattern)
+* Capture Kalıbı (Capture Pattern)
+* Joker Kalıbı (Wildcard Pattern)
+* Değer Kalıbı (Value Pattern)
+* Grup Kalıbı (Group Pattern)
+* Dizilim Kalıbı (Sequence Pattern)
+* Sözlük Kalıbı (Mapping Pattern)
+* Sınıf Kalıbı (Class Pattern)
+
+Biz kursumuzda bu kalıpları karışık sırada gözden geçireceğiz. Deyimin ayrıntılı açıklaması PEP 634'te öğretici
+örnekler (tutorial) PEP 635'te verilmiştir.
+
+``match`` deyiminde önce yorumlayıcı ``match`` anahtar sözcüğünün yanındaki ifadenin değerini elde eder. Sonra
+sırasıyla yukarıdan aşağıya doğru bu değerle uyuşan bir ``case`` bölümü var mı diye ``case`` bölümlerini gözden
+geçirir. Akış ilk uyuşan ``case`` bölümüne aktarılmaktadır. O ``case`` bölümündeki suite çalıştırıldıktan sonra
+``match`` deyiminin çalışması biter. Program sonraki deyimle çalışmaya devam eder. Python'da aynı ifadeye uyum sağlayan
+birden fazla ``case`` bölümünün bulunabileceğine dikkat ediniz. Statik tür sistemine sahip programlama dillerinde genel
+olarak böyle bir durum söz konusu değildir.
+
+Sabit Kalıbı
+------------
+
+Yukarıdaki örneklerde biz ``case`` anahtar sözcüğünün yanına birer sabit yazdık. (Buraya diğer dillerdeki gibi sabit
+ifadeleri yazamayız. Tek bir sabit yazmak zorundayız). Bu tür kalıplara *sabit kalıpları (literal patterns)*
+denilmektedir. Sabit kalıpları tek bir sabitten oluşur. Bu sabitler string de olabilir.
+
+Sabit kalıbında ``match`` anahtar sözcüğünün yanındaki ifadenin türü ``int`` ise ``case`` ifadelerinin de ``int``
+türden olması gerekmektedir. ``match`` anahtar sözcüğünün yanındaki ifadenin türü ``float`` ise ``case`` bölümündeki
+sabit ``int`` ya da ``float`` olabilir. Anımsanacağı gibi ``float`` değerlerin tam eşitliğinin karşılaştırılması sorunlu
+bir durumdur. Bu nedenle her ne kadar yasak değilse de ``case`` bölümlerinde ``float`` sabitlerin kullanılması iyi bir
+teknik değildir.
+
+``match`` anahtar sözcüğünün yanındaki ifade ``case`` bölümünde sabit kalıbı kullanılıyorsa ``==`` operatörüyle
+karşılaştırılmaktadır.
+
+.. code-block:: python
+
+    s = input('Bir şehir giriniz:')
+
+    match s:
+        case 'ankara':
+            print('06')
+        case 'eskişehir':
+            print('26')
+        case 'kocaeli':
+            print('41')
+        case 'adana':
+            print('01')
+        case 'izmir':
+            print('35')
+        case _:
+            print('hiçbiri')
+
+Veya Kalıbı
+-----------
+
+Bir ``case`` bölümünde *veya* biçiminde birden fazla kalıp ``|`` atomu ile oluşturulabilmektedir. Bu kalıba
+*veya kalıbı (or pattern)* denilmektedir. Örneğin:
+
+.. code-block:: text
+
+    case 1 | 2 | 3:
+        pass
+
+Burada bu kalıplardan herhangi biri uyuşum sağlarsa ilgili ``case`` bölümü çalıştırılır.
+
+.. code-block:: python
+
+    while True:
+        cmd = input('CSD>').strip()
+        if cmd == '':
+            continue
+        match cmd:
+            case 'copy':
+                print('copy executes')
+            case 'rename':
+                print('rename executes')
+            case 'del' | 'erase' | 'remove':
+                print('delete executes...')
+            case 'quit' | 'exit':
+                break
+            case _:
+                print(f'invalid command: {cmd}')
+
+as Cümleceği
+------------
+
+Veya kalıbında kalıbı parantez içerisine alarak ``case`` bölümüne bir ``as`` cümleceği de ekleyebiliriz. Eklediğimiz bu
+``as`` cümleceğini bir değişken izlemelidir. Bu değişken hangi veya kalıbı uyuşum sağladıysa onun değerini barındırır.
+Örneğin:
+
+.. code-block:: text
+
+    case ('del' | 'erase' | 'remove') as as_cmd:
+        print(f'{as_cmd} executes...')
+
+Burada *del*, *erase* ya da *remove* komutlarından hangisi yazılmışsa ``as_cmd`` onu belirtecektir. Eğer ilgili
+``case`` bölümü uyuşum sağlamazsa ``as`` anahtar sözcüğünün yanındaki değişken hiç yaratılmamış olacağına dikkat
+ediniz. Bu nedenle buradaki ``as`` değişkenini ``match`` deyimi dışında kullanırken dikkat ediniz.
+
+Aşağıdaki örnekte veya kalıbında ``as`` cümleceği kullanılmıştır. Bu örnekte zaten ``match`` ifadesi uyuşum sağlayan
+komutu içerdiğine göre ``as`` cümleceğinin gereksiz olduğunu düşünebilirsiniz. Ancak ``as`` cümleceği daha geneldir ve
+diğer kalıplarda da kullanılabilmektedir. Diğer kalıplarda ``as`` cümleciği faydalı durumlara yol açabilmektedir.
+
+.. code-block:: python
+
+    while True:
+        cmd = input('CSD>').strip()
+        if cmd == '':
+            continue
+        match cmd:
+            case 'copy':
+                print('copy executes')
+            case 'rename':
+                print('rename executes')
+            case ('del' | 'erase' | 'remove') as as_cmd:
+                print(f'{as_cmd} executes...')
+            case 'quit' | 'exit':
+                break
+            case _:
+                print(f'invalid command: {cmd}')
+
+Dizilim Kalıbı
+--------------
+
+``case`` bölümlerinde kullanılabilen diğer önemli bir kalıp da *dizilim (sequence)* kalıbıdır. Eğer ``match`` anahtar
+sözcüğünün yanındaki ifade bir *dizilim türünden (sequence type)* ise (burada string dizilim türünden kabul
+edilmemektedir) bu durumda ``case`` bölümleri dizilim kalıbına sahip olabilir. Standartlarda ve PEP 634'te dizilim
+türlerinin neler olduğu açıklanmıştır. Burada ``list`` ve ``tuple`` türlerini dizilim türü olarak kullanabiliriz. O
+halde özetle bizim bir dizilim kalıbını kullanabilmemiz için ``match`` yanındaki ifadenin bir liste ya da demet olması
+gerekir. Bu durumda ``case`` yanındaki ifade de bir liste ya da demet olabilir. ``match`` anahtar sözcüğünün yanındaki
+ifade ile ``case`` anahtar sözcüğünün yanındaki ifadenin aynı türden olması da gerekmemektedir. Bu durumda dizilim
+kalıbında ``case`` anahtar sözcüğünün yanındaki ifade aşağıdaki biçimlerden birine ilişkin olabilir:
+
+.. code-block:: text
+
+    case [val1, val2, val3, ..., valn]:
+    case (val1, val2, val3, ..., valn):
+    case val1, val2, val3, ..., valn:
+
+Bu biçimlerin hepsi birbirleriyle eşdeğerdir. Aralarında hiçbir farklılık yoktur. Burada uyuşum için dizilimdeki
+elemanların sırasıyla ``val1``, ``val2``, ``val3``, ..., ``valn`` ile aynı olması gerekmektedir.
+
+Aşağıdaki örnek yukarıdaki örneğin dizilim kalıplı biçimidir. Ancak aslında dizilim kalıbının kullanılma nedeni
+aşağıdaki örnekle örtüşmemektedir. Dizilim kalıplarında ``as`` cümleceği ``match`` anahtar sözcüğünün yanındaki ifade
+hangi türden dizilim olursa olsun her zaman bir listedir.
+
+.. code-block:: python
+
+    while True:
+        cmd = input('CSD>').split()
+        if len(cmd) == 0:
+            continue
+        match cmd:
+            case 'copy', :
+                print('copy executes')
+            case ['rename']:
+                print('rename executes')
+            case (['del'] | ['erase'] | ['remove']) as as_cmd:
+                print(f'{as_cmd[0]} executes...')
+            case ['quit'] | ['exit']:
+                break
+            case _:
+                print(f'invalid command: {cmd[0]}')
+
+Dizilim kalıbında dizilimin elemanları olarak sabit yerine değişken isimleri de bulundurulabilir. Bu durumda uyuşum her
+zaman sağlanır ve dizilimin ilgili elemanı o değişkene atanır. Örneğin:
+
+.. code-block:: text
+
+    case ['del', path]:
+        pass
+
+Buradaki dizilim kalıbı şu anlama gelmektedir: *Dizilimin birinci elemanı del yazısı, ikinci elemanı herhangi bir şey
+olabilir. Ancak bu herhangi bir şey her ne ise path değişkenine atanacaktır.* Dolayısıyla bu kalıp aşağıdaki gibi
+dizilimlerle eşleşebilir:
+
+.. code-block:: text
+
+    ['del', 'a.txt']
+    ('del', 'b.txt')
+    ['del', 123]
+    ...
+
+Burada biz hem *del* eşleşmesini sağlıyoruz hem de *del* komutunun yanındaki yazıyı elde etmiş oluyoruz. Tabii
+yukarıdaki kalıp aşağıdaki gibi bir dizilimle uyuşmaz:
+
+.. code-block:: text
+
+    ['del', 'a.txt', 'b.txt']
+
+Çünkü kalıptaki ``path`` tek bir eleman anlamına gelmektedir. Yukarıdaki kalıp aşağıdakiyle de eşleşmez:
+
+.. code-block:: text
+
+    ['del']
+
+.. code-block:: python
+
+    while True:
+        cmd = input('CSD>').split()
+        if len(cmd) == 0:
+            continue
+        match cmd:
+            case 'copy', source_path, dest_path:
+                print(f'copy {source_path} {dest_path} executes')
+            case 'rename', source_path, dest_path:
+                print(f'rename {source_path} {dest_path} executes')
+            case (['del', path] | ['erase', path] | ['remove', path]) as as_cmd:
+                print(f'{as_cmd[0]} {path} executes')
+            case ['quit'] | ['exit']:
+                break
+            case _:
+                print(f'invalid command: {cmd[0]}')
+
+Dizilim Kalıbında '*' Elemanı
+-------------------------------
+
+Dizilim kalıbında dizilimin yalnızca bir elemanı ``*``'lı bir isimden oluşabilir. ``*``'lı eleman sıfır ya da daha
+fazla elemanla uyuşum sağlar. ``*``'lı elemanda ``*``'ın yanındaki değişken her zaman ``list`` türünden olmaktadır. Bu
+değişken uyuşum sağlayan elemanları barındıran bir ``list`` nesnesi biçimindedir. Dizilimde yalnızca tek bir ``*``'lı
+eleman belirtilebilir. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    match a:
+        case 10, 20, *others:
+            print(others)         # [30, 40, 50]
+        #....
+
+Burada birinci ``case`` uyuşum sağlayacaktır. Dizilimin 30, 40, 50 elemanları bir liste olarak ``others`` değişkenine
+atanacaktır. Yukarıda da belirttiğimiz gibi burada dizilim ne olursa olsun ``*``'lı eleman her zaman liste olur.
+Yukarıda da belirttiğimiz gibi ``case`` anahtar sözcüğünün yanında birden fazla ``*``'lı eleman içeren dizilim
+kullanılamaz. Ancak ``*``'lı eleman tipik olarak sonda bulunuyor olsa da aslında sonda bulunmak zorunda değildir.
+Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    match a:
+        case 10, *others, 50:
+            print(others)               # [20, 30, 40]
+
+Dizilim kalıbında uyuşumun sağlanması için her zaman dizilimin tüm elemanlarının ``case`` içerisinde eşleştirilmiş
+olması gerekmektedir. Örneğin aşağıdaki ``case`` uyuşum sağlamaz:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    match a:
+        case 10, *others, 40:
+            print(others)
+
+Ancak aşağıdaki ``case`` uyuşum sağlar:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    match a:
+        case 10, *others, 40, 50:
+            print(others)           # [20, 30]
+
+Dizilim kalıbında ``case`` bölümünde birtakım değişken isimleri yazılabilir. Bu durumda bu değişken isimleri her zaman
+uyuşum sağlar ve uyuşum sağlandığında bu değişken isimlerine dizilimin ilgili elemanları atanmış olur. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    match a:
+        case 10, x, y, 40, 50:
+            print(x, y)         # 20 30
+
+Burada ``x`` ve ``y`` her zaman uyuşum sağlayacaktır ve ``x``'ya 20, ``y``'ye de 30 atanacaktır.
+
+Eğer buradaki değişkenin önemi yoksa bu durumda genellikle ``_`` tercih edilir. Normalde Python'da ``_`` aslında geçerli
+bir değişken ismidir. Ancak ``match`` deyiminde ``_`` bir değişken olarak değil *wildcard pattern* denilen, *her zaman
+uyuşum sağlama* anlamında kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    match a:
+        case 10, _, _, 40, 50:
+            print('matched')        # Artık _ değişkenini burada kullanamayız, özel anlamı var
+
+Capture Kalıbı
+--------------
+
+``case`` anahtar sözcüğünün yanındaki ifade bir değişken olursa buna *capture pattern* denilmektedir. Bu durumda bu
+değişkenin içerisindeki değere bakılmaz. Uyuşumun her zaman sağlandığı kabul edilir ve ``match`` ifadesi bu değişkene
+atanır. Tabii *capture pattern* her şeye uyum sağladığı için ``case`` bölümlerinin sonuna yerleştirilmek zorundadır.
+Eğer *capture pattern* ``case`` bölümlerinin sonuna yerleştirilmezse sentaks hatası oluşur. Ancak alt tireli ``case``
+özel bir anlamdadır. Buradaki alt tire bir değişken belirtmemektedir.
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+    match a:
+        case 10:
+            print('on')
+        case 20:
+            print('yirmi')
+        case x:     # capture pattern
+            print(f'x = {x}')            # a neyse o yazdırılır
+
+Burada bir noktaya dikkat çekmek istiyoruz. Örneğin biz ``match`` anahtar sözcüğünün yanına bir ``list`` nesnesi
+getirmiş olalım. Burada dizilim kalıbı oluşturabilmek için ``case`` anahtar sözcüğünün yanındaki liste ya da demet
+açıkça parantezlerle ya da virgülle ayrılmış değerlerle belirtilmiş olması gerekir. Buraya eğer bu türlere ilişkin bir
+değişken getirilirse bu ``case`` kalıbı artık dizilim kalıbı olmaz, capture kalıbı olur. Örneğin:
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+    b = [1, 2, 3, 4, 5, 6]
+    match a:
+        case [1, 2, 3, *args]:
+            print('sequence pattern')
+        case b:
+            print('capture pattern')
+
+Burada ``case b`` kalıbındaki ``b`` bir liste nesnesi olsa da bu kalıp bir dizilim kalıbı değildir, capture
+kalıbıdır. Dizilim kalıbındaki listelerin ve demetlerin doğrudan parantezlerle ya da virgüllerle ayrılmış değerlerle
+belirtilmesi gerekmektedir.
+
+Sözlük Kalıbı
+-------------
+
+Diğer bir ``case`` kalıbı da *sözlük kalıbı (mapping pattern)* denilen kalıptır. Bu kalıpta ``match`` yanındaki ifade
+bir sözlük türündendir. Bu durumda ``case`` anahtar sözcüğünün yanında da küme parantezleriyle sözlük belirten bir
+ifade bulunmalıdır. Bu durumda ``case`` bölümüne yazılan sözlük ifadesinde anahtar-değer çiftleri uyuşursa ``case``
+uyuşumu sağlanmış kabul edilir. Dizilim kalıbına benzemeyen biçimde sözlük kalıbında ``match`` ifadesindeki sözlüğün
+her elemanının ``case`` bölümündeki sözlükle uyuşması gerekmemektedir. Önemli olan ``case`` bölümündeki sözlükte
+belirtilen elemanların uyuşumudur. Uyuşum hem anahtar hem değer ile yapılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+    match d:
+        case {'ali': 10, 'fatma': 50}:
+            print('bir')
+        case {'sacit': 100, 'hüseyin': 200}:
+            print('iki')
+
+Burada birinci ``case`` kalıbı uyum sağlayacaktır. Çünkü bu ``case`` kalıbındaki sözlük ifadesinde bulunan
+anahtar-değer çiftlerinin hepsi ``match`` anahtar sözcüğünün yanındaki sözlükte bulunmaktadır. Sözlükteki sıraların bir
+önemi yoktur.
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    match d:
+        case {'ali': 10, 'veli': 60}:
+            print('match etmeyecek')
+        case {'selami': 30, 'ayşe': 40}:
+            print('match edecek')       # match edecek
+
+Sözlük kalıbında değerde alt tire kullanılırsa değerin her zaman uyuştuğu kabul edilir. Ancak buradaki alt tire bir
+değişken anlamına gelmemektedir. Örneğin:
+
+.. code-block:: text
+
+    case {'ali': 10, 'veli': _}:
+        pass
+
+Burada anahtar ``'veli'`` ancak değer ne olursa olsun uyuşum sağlanmaktadır. ``_`` karakteri yalnızca sözlüğün
+değerlerinde kullanılabilmektedir, anahtarlarında kullanılamamaktadır.
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    match d:
+        case {'ali': 10, 'veli': _}:
+            print('match edecek')           # match edecek
+
+Aslında kalıptaki sözlüğün değer kısmında bir değişken ismi de belirtilebilir. Bu durumda anahtar uygunsa değer her
+zaman uyuşma sağlar ve değer de aynı zamanda buradaki değişkene yerleştirilir. Örneğin:
+
+.. code-block:: text
+
+    case {'ali': 10, 'veli': x}:
+        print(x)
+
+Burada ``'veli'`` anahtarı uyuşursa bunun değeri de uyuşmuş kabul edilir. Dolayısıyla ``'veli'`` anahtarının değeri
+``x`` değişkenine yerleştirilecektir. Ancak anahtar yerine bir değişken ismi getirilememektedir.
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    match d:
+        case {'ali': 10, 'veli': x}:
+            print(x)           # 20
+
+Sözlük kalıbında sözlük elemanı olarak ``**``'lı bir değişken kullanılabilir. Bu ``**``'lı değişkene geri kalan tüm
+sözlük elemanlarına uyuşum sağlayan bir sözlük yerleştirilmektedir. Ancak ``**``'lı değişkenin bir tane olması ve
+sözlüğün sonunda bulunması zorunludur. Örneğin:
+
+.. code-block:: text
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    match d:
+        case {'selami': 30, 'fatma': 50, **others}:
+
+Burada ``d`` sözlüğünün diğer elemanları bir sözlük nesnesine yerleştirilip o sözlük nesnesi de ``others`` elemanına
+atanacaktır. Yani yukarıdaki ``case`` kalıbı uyuşum sağlayacak ve ``others`` değişkeninde
+``{'ali': 10, 'veli': 20, 'ayşe': 40}`` sözlüğü bulunacaktır.
+
+.. code-block:: python
+
+    d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+    match d:
+        case {'selami': 30, 'fatma': 50, **others}:
+            print(others)           # {'ali': 10, 'veli': 20, 'ayşe': 40}
+
+``case`` ifadelerinde ``*``'lı değişkeninin liste ve demetler için kullanıldığına, ``**``'lı değişkenin sözlükler için
+kullanıldığına dikkat ediniz. Aslında ``*``'lı ve ``**``'lı değişkenler zaten Python'un ileride göreceğimiz başka
+konularında da karşımıza çıkacaktır. ``match`` deyimi dile eklendiğinde zaten var olan ``*``'lı ve ``**``'lı
+sentakslar burada da kullanılmaya başlanmıştır.
+
+Sınıf Kalıbı
+------------
+
+Aslında ``match`` deyiminde *sınıf kalıbı (class pattern)* da kullanılabilmektedir. Ancak henüz sınıf konusunu ele
+almadığımızdan dolayı bu kalıp üzerinde burada durmayacağız. Aşağıda basit bir örnek verilmiştir.
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a, b):
+            self.a = a
+            self.b = b
+
+    s = Sample(10, 20)
+    match s:
+        case Sample(a = 10, b = 20):
+            print('match edecek')   # match edecek
+
+Koruma (Guard)
+--------------
+
+``match`` deyiminde ``case`` bölümlerinde *koruma (guard)* da oluşturulabilmektedir. ``case`` bölümlerinde ``if``
+anahtar sözcüğüyle ayrı bir koşul belirtilebilir. Bu durumda bu ``case`` bölümünün uyuşum sağlaması için o ``if``
+koşulunun da sağlanması gerekir. Guard oluşturmanın genel biçimi şöyledir:
+
+.. code-block:: text
+
+    case <kalıp> if <koşul>:
+        ...
+
+Örneğin:
+
+.. code-block:: python
+
+    match a:
+        case 10 if x > 0:
+            pass
+
+Burada ``case`` bölümünün uyuşum sağlaması için ``a``'nın 10 olmasının yanı sıra aynı zamanda ``x``'in de 0'dan büyük
+olması gerekmektedir. Tabii buradaki ``if`` cümleceği ``if`` deyimi anlamına gelmemektedir. Buradaki ``if``
+cümleceğinde yalnızca bir koşul belirtilebilir. Bu cümleceğin ``else`` kısmı olamaz.
+
+.. code-block:: python
+
+    a = int(input('Bir sayı giriniz:'))
+    x = -2
+
+    match a:
+        case 10 if x > 0:
+            print('Ok')
+        case _:
+            print('cannot match...')
+
+``case`` bölümündeki koruma kısmı bazı durumlarda pratik kullanımlara yol açabilmektedir. Örneğin uyuşum dışında ek
+başka koşulların kontrolü bu sayede yapılabilmektedir.
+
+.. code-block:: python
+
+    cmds = input('Komut giriniz:').split()
+
+    match cmds:
+        case ['delete', *args] if len(cmds) == 2:
+            print('delete command')
+        case _:
+            print('cannot match...')
+
+Koşul Operatörü
+===============
+
+Genel Biçim ve Çalışma Şekli
+----------------------------
+
+Koşul operatörü (conditional operator) üç operandlı (ternary) bir operatördür. Operatör ``if`` deyimine benzemekle
+birlikte değer üretmektedir. Bu bağlamda ifadelerin içerisinde kullanılabilir. C, C++, Java ve C# gibi dillerde bu
+operatörün benzeri ``?:`` biçiminde bulunmaktadır. Koşul operatörü -ismi üzerinde- bir deyim değildir. Bir operatördür.
+Yani bir değer üretmektedir. Genel biçimi şöyledir:
+
+.. code-block:: text
+
+    <ifade1> if <ifade2> else <ifade3>
+
+Koşul operatörü şöyle çalışmaktadır: ``if`` anahtar sözcüğünün sağındaki ifade (``ifade2``) ``bool`` türünden değilse
+``bool`` türüne dönüştürülür. Eğer bu ifade ``True`` ise yalnızca ``ifade1`` yapılır ve operatör bu değeri üretir. Eğer
+bu ifade ``False`` ise yalnızca ``ifade3`` yapılır ve operatör bu değeri üretir. Örneğin:
+
+.. code-block:: python
+
+    b = 100 if a % 2 == 0 else 200
+
+Burada koşul operatöründen eğer ``a`` çift ise 100 değeri, tek ise 200 değeri elde edilecektir. Elde edilen bu değer de
+``b``'ye atanmıştır. Burada ``if`` anahtar sözcüğünü ``if`` deyimiyle karıştırmayınız.
+
+.. code-block:: python
+
+    a = int(input('Bir sayı giriniz:'))
+
+    b = 100 if a % 2 == 0 else 200
+
+    print(b)
+
+Şüphesiz koşul operatörü ile yapılan şeyler aslında ``if`` deyimiyle de yapılabilir. Ancak koşul operatörü bazı
+durumlarda okunabilirliği artırmakta ve pratik bazı kullanımlara olanak sağlamaktadır. Örneğin:
+
+.. code-block:: python
+
+    b = 100 if a % 2 == 0 else 200
+
+Biz bu işlemi ``if`` deyimi ile aşağıdaki gibi de yapabilirdik:
+
+.. code-block:: python
+
+    if a % 2 == 0:
+        b = 100
+    else:
+        b = 200
+
+Ancak yukarıdaki ifade daha kısa ve daha özlü biçimde aynı işlemi yapmaktadır.
+
+Koşul Operatörünün Doğru ve Yanlış Kullanımı
+--------------------------------------------
+
+Koşul operatörünü ``if`` deyimi gibi kullanmak kötü bir tekniktir. Örneğin:
+
+.. code-block:: python
+
+    a = int(input('Bir sayı giriniz:'))
+
+    print('çift') if a % 2 == 0 else print('tek')       # kötü teknik!
+
+Koşul operatörü bir koşula bağlı olarak elde edilen değerin ifadenin devamında kullanılması gerekir. Yukarıdaki gibi bir
+işlem geçerli olsa da kötü bir tekniktir. Çünkü burada koşul operatörü ``if`` gibi kullanılmıştır. Buradan elde edilen
+değerden faydalanılmamıştır.
+
+Yukarıda da belirttiğimiz gibi koşul operatörünün ürettiği değerin bir biçimde aynı ifadede kullanılması gerekir.
+Örneğin bir karşılaştırma sonucunda bir değişkene değer atama işleminde koşul operatörünü kullanabiliriz:
+
+.. code-block:: python
+
+    days = 366 if isleap(year) else 365        # doğru kullanım
+
+Koşul operatörü özellikle üç durumda tercih edilmelidir:
+
+1) Bir karşılaştırma sonucunda elde edilen değerin bir değişkene atandığı durumlarda. Örneğin:
+
+.. code-block:: python
+
+    result = 100 if val % 2 == 0 else 200
+
+Aynı işlemi ``if`` deyimiyle şöyle de yapabilirdik:
+
+.. code-block:: python
+
+    if val % 2 == 0:
+        result = 100
+    else:
+        result = 200
+
+2) Fonksiyon ya da metot çağrımlarında argüman olarak koşul operatörü bazen yazımı kısaltmak için
+   kullanılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    val = int(input('Bir sayı giriniz:'))
+
+    print('çift' if val % 2 == 0 else 'tek')
+
+Bu örnekte ``val`` değişkeninin çift ya tek olmasına göre ``print`` fonksiyonuna ``'çift'`` ya da ``'tek'`` yazısı
+argüman olarak gönderilmiştir.
+
+Aslında burada yapılmak istenen aşağıdakiyle tamamen eşdeğerdir:
+
+.. code-block:: python
+
+    if val % 2 == 0:
+        print('çift')
+    else:
+        print('tek')
+
+3) ``return`` ifadelerinde de koşul operatörü bazı durumlarda tercih edilmektedir. Örneğin:
+
+.. code-block:: text
+
+    return 100 if a % 2 == 0 else 200
+
+Bu işlemin eşdeğeri şöyledir:
+
+.. code-block:: text
+
+    if a % 2 == 0:
+        return 100
+    else:
+        return 200
+
+``return`` işlemi fonksiyonların anlatıldığı izleyen bölümlerde ele alınmaktadır.
+
+Koşul operatörü olmasaydı biz ``if`` deyimini kullanarak yine yapmak istediğimiz şeyleri yapardık. Koşul operatörü bazı
+ifadelerin daha kompakt yazılabilmesine olanak sağlamaktadır. Örneğin 0'dan 100'e kadar sayıları aşağıdaki gibi beşer
+beşer yazdırmak isteyelim:
+
+.. code-block:: text
+
+    0 1 2 3 4
+    5 6 7 8 9
+    ...
+
+İlk aklımıza gelen şöyle bir döngü olacaktır:
+
+.. code-block:: python
+
+    for i in range(100):
+        if i % 5 == 4:
+            print(i, end='\n')
+        else:
+            print(i, end=' ')
+
+Oysa koşul operatörü kullanarak bu kod parçasını daha kompakt bir biçimde yazabiliriz:
+
+.. code-block:: python
+
+    for i in range(100):
+        print(i, end='\n' if i % 5 == 4 else ' ')
+
+Burada ``i``'nin durumuna göre ``print`` fonksiyonunun ``end`` parametresi ``'\n'`` olarak ya da ``' '`` olarak
+girilmiştir.
+
+.. code-block:: python
+
+    for i in range(100):
+        print(i, end='\n' if i % 5 == 4 else ' ')
+
+=================================================
+Koşul Operatörü (Devam) ve Listelerin Yinelenmesi
+=================================================
+
+Koşul Operatörünün Önceliği
+===========================
+
+Koşul operatörü öncelik tablosunda tablonun en aşağısında hemen atama işlemlerinin yukarısında bulunmaktadır. Yani
+koşul operatörü düşük öncelikli bir operatördür.
+
+.. code-block:: text
+
+    ()                          soldan sağa
+    **                          sağdan sola
+    +  -                        sağdan sola
+    *  /  //  %                 soldan sağa
+    +  -                        soldan sağa
+    <  >  <=  >= == !=          soldan sağa
+    not                         sağdan sola
+    and                         soldan sağa
+    or                          soldan sağa
+    if else                     sağdan sola
+    =  := , +=, -=, *=, ...     sağdan sola
+
+Aşağıdaki örnekte ``+`` operatörü koşul operatörünün dışında değildir. Onun bir parçasını oluşturmaktadır:
+
+.. code-block:: python
+
+    result = 100 if val % 2 == 0 else 200 + 300
+
+Burada ``val`` çift ise ``result`` değişkenine 100 değeri, ``val`` tek ise ``200 + 300`` değeri atanacaktır. Eğer
+buradaki ``+`` operatörü koşul operatöründen ayrıştırılmak isteniyorsa parantezler kullanılmalıdır. Örneğin:
+
+.. code-block:: python
+
+    result = (100 if val % 2 == 0 else 200) + 300
+
+Artık buradaki ``+`` operatörü ayrı bir operatördür. Yani ``val`` çiftse de tekse de elde edilen değere 300
+toplanmaktadır. Birtakım operatörleri koşul operatörünün operand'ları olmaktan çıkartmak için parantezlerin
+kullanılması gerektiğine dikkat ediniz.
+
+İki Değerden Büyüğünün Bulunması
+================================
+
+Örneğin iki değerden büyük olanını bir değişkene atamak istediğimizde koşul operatörünü tercih edebiliriz:
+
+.. code-block:: python
+
+    maxval = a if a > b else b
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+    b = int(input('Bir değer giriniz:'))
+
+    result = a if a > b else b
+    print(result)
+
+Tabii yukarıdaki örnekte aslında biz büyük olan değeri doğrudan da ``print`` ile yazdırabilirdik:
+
+.. code-block:: python
+
+    print(a if a > b else b)
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+    b = int(input('Bir değer giriniz:'))
+
+    print(a if a > b else b)
+
+max ve min Fonksiyonları
+------------------------
+
+Aslında bir grup değer içerisindeki en büyük ve en küçük değerler Python'un standart kütüphanesinde ``max`` ve ``min``
+isimli iki built-in fonksiyon ile de bulunabilir. Bu fonksiyonlar bir grup değeri argüman olarak alıp onların en büyük
+ya da en küçük değerini vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> max(32, 12, 5, 21)
+    32
+    >>> min(32, 12, 5, 21)
+    5
+
+Bu fonksiyonlara biz dolaşılabilir bir nesne verirsek bu fonksiyonlar bu dolaşılabilir nesnedeki en büyük ya da en
+küçük elemanları bulmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [3, 7, 21, 6, 14]
+    >>> max(a)
+    21
+    >>> min(a)
+    3
+
+Biz bu fonksiyonları birden fazla argümanla çağırırsak bu fonksiyonlar argümanları karşılaştırmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [3, 7, 21, 6, 14]
+    >>> b = [4, 9, 12, 6]
+    >>> c = [3, 2, 17]
+    >>> max(a, b, c)
+    [4, 9, 12, 6]
+    >>> min(a, b, c)
+    [3, 2, 17]
+
+Burada listelerin karşılaştırıldığına dikkat ediniz.
+
+İç İçe Koşul Operatörü
+======================
+
+Koşul operatörü de iç içe kullanılabilir. İç içe kullanımda parantez kullanmak zorunlu değildir. Ancak parantezsiz
+yazım kodu okuyanlar için kafa karıştırıcı olabilmektedir. Örneğin ``a``, ``b`` ve ``c`` değerlerinin en büyüğünü elde
+etmek isteyelim:
+
+.. code-block:: python
+
+    result = a if a > c else c if a > b else b if b > c else c
+
+Burada koşul operatörünün doğruysa kısmında da yanlışsa kısmında da başka bir koşul operatörü vardır. İfadenin yazımı
+geçerlidir. Ancak bu tür durumlarda gerekmediği halde parantezleri kullanarak kodumuzun daha anlaşılabilir olmasını
+sağlamalıyız:
+
+.. code-block:: python
+
+    result = (a if a > c else c) if a > b else (b if b > c else c)
+
+.. code-block:: python
+
+    a = int(input('Bir değer giriniz:'))
+    b = int(input('Bir değer giriniz:'))
+    c = int(input('Bir değer giriniz:'))
+
+    result = (a if a > c else c) if a > b else (b if b > c else c)
+    print(result)
+
+Listelerin Yinelenmesi ve Adres Kopyalaması
+===========================================
+
+Sınıfta şöyle bir soru soruldu: Aşağıdaki kodda neden ben matrisin tek bir elemanını değiştirdiğim halde matrisin tüm
+satırlarının elemanı değişmiş oluyor?
+
+.. code-block:: python
+
+    a = [[0] * 5]
+    b = a * 5
+    print(b)
+    b[0][0] = 100
+    print(b)
+
+Buradan öyle bir çıktı elde edilmiştir:
+
+.. code-block:: text
+
+    [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+    [[100, 0, 0, 0, 0], [100, 0, 0, 0, 0], [100, 0, 0, 0, 0], [100, 0, 0, 0, 0], [100, 0, 0, 0, 0]]
+
+Bunun nedeni *yineleme (repetition)* işleminde aslında adres kopyalaması yapılmasıdır. Burada yineleme yapıldığında
+artık ``b`` listesinin her elemanı aslında ``a`` listesini göstermektedir. Dolayısıyla ``a`` listesinde bir değişiklik
+yapıldığında ``b``'nin her elemanı ``a``'yı gösterdiği için bu değişiklik sanki ``b``'nin her elemanında yapılmış gibi
+bir durum oluşmaktadır. Burada eğer istenen şey ``b``'nin farklı listeleri göstermesi ise bu durum bir döngü ile
+sağlanmalıdır:
+
+.. code-block:: python
+
+    b = []
+
+    for _ in range(5):
+        a = [0] * 5
+        b.append(a)
+
+    print(b)
+
+    b[0][0] = 10
+    print(b)
+
+Tabii aslında yukarıdaki işlem *liste içlemiyle (list comprehension)* tek satırda da yapılabilmektedir. Liste içlemleri
+konusu ileride ele alınmaktadır:
+
+.. code-block:: python
+
+    b = [[0] * 5 for _ in range(5)]
+
+    print(b)
+
+    b[0][0] = 100
+    print(b)
+
+===========================================
+Fonksiyonların Tanımlanması ve Kullanılması
+===========================================
+
+Fonksiyonların Tanımlanması
+===========================
+
+Genel Biçim
+-----------
+
+Şimdiye kadar biz hep var olan fonksiyonları çağırdık. Şimdi kendimiz fonksiyonlar yazacağız. Bir fonksiyonun
+yazılmasına *fonksiyonun tanımlanması (function definition)* da denilmektedir. Python'da fonksiyon tanımlamanın genel
+biçimi şöyledir:
+
+.. code-block:: text
+
+    def <fonksiyon ismi> ([parametre listesi]): <suite>
+
+Buradaki ``def`` bir anahtar sözcüktür, mutlaka bulundurulması gerekir. Fonksiyon ismi isimlendirme kurallarına uygun
+herhangi bir isim olabilir. Fonksiyonlar parametre değişkenlerine sahip olabilirler ya da olmayabilirler. Her fonksiyon
+bir *suit* içermelidir. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+
+Burada fonksiyonun ismi ``foo`` biçimindedir. Fonksiyonun parametresi yoktur. Örneğin:
+
+.. code-block:: python
+
+    def bar(a, b):
+        print(a, b)
+
+Burada fonksiyonun ismi ``bar`` biçimindedir. ``a`` ve ``b`` bu fonksiyonun parametre değişkenleridir. Burada
+parametre değişkenleri için tür belirtilmediğine yalnızca onların isimlerinin yazıldığına dikkat ediniz. Dinamik tür
+sistemine sahip programlama dillerinde zaten bildirim yoktur.
+
+Biz örneklerimizde fonksiyon ismi uydurmak istediğimizde genellikle ``foo``, ``bar``, ``tar``, ``zar`` gibi isimleri
+kullanacağız. Bu isimlerin hiçbir özel anlamı yoktur. Bunlar öylesine uydurulmuş isimlerdir. Özellikle ``foo`` ve
+``bar`` isimleri son yirmi yıldır bu amaçla çokça kullanılır olmuştur.
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+
+    def bar(): print('bar'); print('yes bar')
+
+    foo()
+    bar()
+
+Fonksiyon Nesneleri ve Birinci Sınıf Vatandaşlık
+------------------------------------------------
+
+Aslında Python'da fonksiyon tanımlama işlemi bir deyim statüsündedir. Yorumlayıcı bir fonksiyonun tanımlandığını
+gördüğünde önce bir *fonksiyon nesnesi (function object)* oluşturur. Sonra o fonksiyon nesnesinin içerisine
+fonksiyonun kodlarını (yani suit deyimlerini) yerleştirir. Fonksiyon nesnesinin adresini de fonksiyon ismine atar.
+Böylece aslında fonksiyon isimleri sıradan birer değişkendir. Fonksiyon isimleri fonksiyon nesnelerini göstermektedir.
+Bir fonksiyonu ``(...)`` operatörü ile çağırdığımızda aslında biz bu operatörün operand'ı olan değişkenin içerisindeki
+adreste bulunan fonksiyon nesnesinin içerisindeki kodları çalıştırmış oluruz. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+
+Bu tanımlamayı yorumlayıcı gördüğünde önce bir fonksiyon nesnesi oluşturup ``foo``'nun kodlarını (yani suit
+deyimlerini) o nesnenin içerisine yerleştirir. O nesnenin adresini de ``foo`` değişkenine atar. Artık ``foo``
+değişkeni fonksiyon nesnesini göstermektedir. Biz fonksiyonu aşağıdaki gibi çağırmış olalım:
+
+.. code-block:: python
+
+    foo()
+
+Aslında burada yapılan şey ``foo`` değişkeninin içerisindeki adreste bulunan fonksiyon nesnesinin kodlarının
+çalıştırılmasıdır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> def foo():
+    ...     print('foo')
+    ...
+    >>> id(foo)
+    4312805088
+    >>> type(foo)
+    <class 'function'>
+    >>> foo()
+    foo
+
+Mademki fonksiyon isimleri aslında sıradan birer değişkendir ve her atama aslında birer adres atamasıdır. O halde biz
+bir fonksiyon ismini başka bir değişkene atayabiliriz. Bu durumda aynı fonksiyonu o değişkenle de çağırabiliriz.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> def foo(): print('foo')
+    ...
+    >>> bar = foo
+    >>> foo()
+    foo
+    >>> bar()
+    foo
+    >>> id(foo)
+    4312805232
+    >>> id(bar)
+    4312805232
+
+Fonksiyonların da aslında böyle normal değişkenler gibi davranmasına ve atanabilmesine yazılım dünyasında
+*fonksiyonların da birinci sınıf vatandaş (functions are first class citizens)* olması denilmektedir. Python'da
+fonksiyonlar da birinci sınıf vatandaştır.
+
+Aşağıdaki örnekte ``f`` değişkeninin içerisindeki fonksiyon nesnesinin adresi ``g`` değişkenine atanmıştır. Artık ``f``
+ve ``g`` aynı fonksiyon nesnesini gösterir duruma gelmiştir. Dolayısıyla artık ``f()`` ve ``g()`` aslında aynı
+fonksiyonun çağrılmasına yol açmaktadır.
+
+.. code-block:: python
+
+    def f():
+        print('test function')
+
+    g = f
+
+    f()
+    g()
+
+Geri Dönüş Değeri
+=================
+
+Bir fonksiyon çağrıldığında onu çağıran fonksiyona iletilen değere *geri dönüş değeri (return value)* denilmektedir.
+Fonksiyonların geri dönüş değerleri ``return`` deyimiyle oluşturulmaktadır. ``return`` deyiminin genel biçimi
+şöyledir:
+
+.. code-block:: text
+
+    return [ifade]
+
+Programın akışı ``return`` deyimini gördüğünde fonksiyon sonlanır ve geri dönüş değeri ``return`` anahtar sözcüğünün
+yanındaki ifade olacak biçimde oluşturulur. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+        return 100
+
+Bu fonksiyon çağrıldığında ekrana *foo* yazısı çıkacak ve çağrımdan 100 değeri elde edilecektir.
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+        return 100
+
+    a = foo()
+    print(a)
+
+Fonksiyon çağırma operatörü tek operand'lı sonek bir operatördür ve anımsanacağı gibi fonksiyon çağırma operatörü
+öncelik tablosunun en yüksek düzeyinde bulunmaktadır. Örneğin:
+
+.. code-block:: python
+
+    result = foo() * 2
+
+Burada önce fonksiyon çağrılır, geri dönüş değeri elde edilir. Bu değer 2 ile çarpılır ve ``result`` değişkenine
+atanır.
+
+Fonksiyonun geri dönüş değeri kullanılmak zorunda değildir. Yani isteğe bağlı (optional) bir bilgidir. Biz fonksiyonu
+çağırıp geri dönüş değerini hiç kullanmayabiliriz.
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+        return 100
+
+    foo()
+
+Geri Dönüş Değerinin Türü
+-------------------------
+
+C, C++, Java ve C# gibi statik tür sistemine sahip olan programlama dillerinde fonksiyonların geri dönüş değerlerinin
+türleri vardır. Fonksiyonlar aynı türden değerlerle geri dönebilirler. Ancak Python dinamik tür sistemine sahip bir
+programlama dili olduğu için Python'da bir fonksiyon duruma göre farklı türlerle geri dönebilir. Python'da fonksiyonun
+geri dönüş değerinin türü diye bir kavram yoktur. ``return`` deyiminde ``return`` anahtar sözcüğünün yanındaki ifade
+hangi türdense fonksiyon o türden bir değerle geri dönecektir. Fonksiyon içerisinde koşula bağlı olarak farklı
+``return`` deyimleri bulundurulabilir. Fonksiyon da farklı türden değerlerle geri dönebilir.
+
+Aşağıdaki örnekte klavyeden girilen değer pozitif bir değerse fonksiyon onun karesiyle geri dönmektedir. Eğer klavyeden
+girilen değer pozitif değilse fonksiyon *error* yazısıyla geri dönecektir.
+
+.. code-block:: python
+
+    def foo():
+        a = int(input('Bir değer giriniz:'))
+        if a > 0:
+            return a * a
+        return 'error'
+
+    result = foo()
+    print(result, type(result))
+
+return Deyiminin Görülmemesi ve None Değeri
+-------------------------------------------
+
+Akış ``return`` deyimini görmeden fonksiyonu bitirirse geri dönüş değeri olarak ``None`` değeri elde edilmektedir.
+Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+
+    val = foo()
+
+Burada geri dönüş değeri olarak ``None`` değeri elde edilecektir.
+
+Tabii fonksiyonun bazı akışları ``return`` deyimini görürken bazı akışları görmeyebilir.
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+
+    result = foo()
+    print(result)           # None
+
+``return`` anahtar sözcüğünün yanına bir ifade yazılmayabilir. Bu durumda fonksiyonun sonlandırılması istenmiştir
+ancak bir geri dönüş değeri belirtilmemiştir. Eğer ``return`` anahtar sözcüğünün yanına bir ifade yazılmazsa sanki
+``None`` yazılmış gibi etki oluşmaktadır. Yani başka bir deyişle:
+
+.. code-block:: python
+
+    return
+
+kullanımı ile aşağıdaki kullanım eşdeğerdir:
+
+.. code-block:: python
+
+    return None
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+        return
+
+    result = foo()
+    print(result)           # None
+
+Birden Fazla Değerle Geri Dönmek
+--------------------------------
+
+Bir fonksiyonun tek bir geri dönüş değeri vardır. Yani fonksiyon tek bir değerle geri dönebilir. Eğer fonksiyonun
+birden fazla değer iletmesi isteniyorsa geri dönüş değeri demet, liste gibi bileşik bir nesne yapılmalıdır. Demetler bu
+bağlamda listelere tercih edilmelidir. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+        return 10, 20
+
+Burada ``foo`` fonksiyonu bir demetle geri dönmektedir. Yani biz fonksiyonu çağırdığımızda bir demet elde ederiz:
+
+.. code-block:: python
+
+    t = foo()
+    print(t[0], t[1])
+
+Tabii geri döndürülen demet doğrudan açılabilir. Örneğin:
+
+.. code-block:: python
+
+    a, b = foo()
+    print(a, b)
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+        return 100, 200
+
+    a, b = foo()
+    print(a, b)
+
+Aşağıda ikinci derece denklemin kökleri ile geri dönen ``getroots`` isimli bir fonksiyon örneği verilmiştir. Fonksiyon
+eğer kök yoksa ``None`` değerine, eğer kök varsa ikili bir demete geri dönmektedir.
+
+.. code-block:: python
+
+    import math
+
+    def getroots():
+        a = float(input('a:'))
+        b = float(input('b:'))
+        c = float(input('c:'))
+
+        delta = b ** 2 - 4 * a * c
+        if delta < 0:
+            return None
+        x1 = (-b + math.sqrt(delta)) / (2 * a)
+        x2 = (-b - math.sqrt(delta)) / (2 * a)
+        return x1, x2
+
+    result = getroots()
+
+    if result:
+        x1, x2 = result
+        print(f'x1 = {x1}, x2 = {x2}')
+    else:
+        print('no real root!')
+
+Tabii fonksiyon bir listeyle, bir kümeyle ya da bir sözlükle de geri dönebilir. Aşağıdaki örnekte 0'dan klavyeden
+girilen değere kadar değerlerin kareleri bir listede toplanmış ve fonksiyon bu listeyle geri dönmüştür.
+
+.. code-block:: python
+
+    def foo():
+        val = int(input('Bir sayı giriniz:'))
+        a = []
+        for i in range(val):
+            a.append(i * i)
+        return a
+
+    a = foo()
+    print(a)
+
+Parametreler ve Argümanlar
+==========================
+
+Fonksiyonların dış dünyadan aldıkları değerlere *parametre (parameter)* denilmektedir. Fonksiyonlar parametrelere
+sahip olabilirler. Bu durumda parametrelerin isimleri parametre parantezinin içerisinde ``','`` atomu ile ayrılarak
+belirtilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b):
+        pass
+
+Burada ``a`` ve ``b`` ``foo`` fonksiyonunun parametreleridir. Parametre terimi yerine bazen *parametre değişkeni*
+terimi de kullanılabilmektedir.
+
+Diğer statik tür sistemine sahip programlama dillerinde olduğu gibi bir parametre bildirimi Python'da yoktur.
+Python'da parametre parantezinin içerisine yalnızca parametre değişkenlerinin isimlerinin yazıldığına dikkat ediniz.
+Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b, c):
+        print(a, b, c)
+
+Fonksiyonun parametre değişkenlerine *parametre (parameter)*, fonksiyon çağrılırken girilen ifadelere ise
+*argüman (argument)* denilmektedir. ``n`` tane parametreye sahip olan bir fonksiyon ``n`` tane argümanla
+çağrılmalıdır. Fonksiyon çağrılırken önce argümanların değerleri hesaplanır. Sonra argümanlardan parametre
+değişkenlerine karşılıklı bir atama yapılır. Sonra akış fonksiyona aktarılır. Yani parametreli bir fonksiyonun
+çağrılması parametre değişkenlerine gizli bir atama işleminin yapılması anlamına gelmektedir. Python'da her türlü
+atamanın bir adres ataması olduğuna dikkat ediniz. Dolayısıyla aslında buradaki atama sırasında aslında argüman olan
+nesnelerin adresleri atanmaktadır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b):
+        pass
+
+    foo(10 + 20, 30 + 40)
+
+Burada önce 10 ile 20 toplanıp değeri 30 olan bir ``int`` nesne oluşturulur. Sonra 30 ile 40 toplanıp değeri 70 olan
+bir ``int`` nesne oluşturulur. Sonra bu ``int`` nesnelerin adresleri sırasıyla ``a`` ve ``b`` değişkenlerine atanır.
+Örneğin:
+
+.. code-block:: python
+
+    def foo(a):
+        pass
+
+    x = 10
+    foo(x)
+
+Burada önce içerisinde 10 değeri olan ``int`` türden bir nesne yaratılır. Bu nesnenin adresi ``x``'e atanır. Sonra
+``foo`` fonksiyonu çağrılınca ``x``'in içerisindeki adres parametre değişkeni olan ``a``'ya atanacaktır. Yani
+aşağıdaki örnekte ``x``'in ``id`` değeri ile ``a``'nın ``id`` değeri (yani adresi) aynı olacaktır:
+
+.. code-block:: python
+
+    def foo(a):                     # a = x
+        print(a, id(a))
+
+    x = 10
+    print(x, id(x))
+
+    foo(x)
+
+.. code-block:: python
+
+    def foo(a, b, c):
+        print(a, b, c)
+
+    foo(10 + 20, 'ali', 12.3)
+
+Aşağıdaki örnekte argümanlara ilişkin nesnenin adresinin aslında parametre değişkenine yerleştirildiğini göreceksiniz.
+
+.. code-block:: python
+
+    def foo(a):
+        print(a, id(a))
+
+    x = 10
+    print(id(x))
+    foo(x)
+
+Tabii aynı durum ``return`` işlemi için de geçerlidir. Yani ``return`` işleminde de aslında çağıran fonksiyona iletilen
+değer ``return`` ifadesindeki nesnenin adresidir. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        a = 10
+        print(id(a))
+        return a
+
+Biz burada ``foo`` fonksiyonunun geri dönüş değerini aşağıdaki gibi bir değişkene atamış olalım:
+
+.. code-block:: python
+
+    result = foo()
+    print(id(result))
+
+Aslında burada ``result`` değişkenine ``return`` ifadesindeki nesnenin adresi atanmaktadır. Dolayısıyla program
+çalıştırıldığında ekrana aynı ``id`` değerleri basılacaktır.
+
+.. code-block:: python
+
+    def foo():
+        a = 10
+        print(id(a))
+        return a
+
+    result = foo()
+    print(id(result))
+
+Fonksiyonun parametre değişkenleri yalnızca o fonksiyonun içerisinde kullanılabilir. Dışarıdaki aynı isimli başka bir
+değişken ile karışmaz. Örneğin:
+
+.. code-block:: python
+
+    def foo(a):
+        pass
+
+    a = 10
+    foo(a)
+
+Buradaki ``a`` ile fonksiyonun parametre değişkeni olan ``a`` tamamen farklı iki değişkendir.
+
+İki fonksiyonun parametre değişkenlerinin aynı isimde olması da bir soruna yol açmamaktadır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a):
+        pass
+
+    def bar(a):
+        pass
+
+Burada hem ``foo`` fonksiyonunun hem de ``bar`` fonksiyonunun parametre değişkeninin ismi ``a``'dır. Bunlar
+birbirleriyle karışmaz. Çünkü ``foo``'nun parametre değişkeni olan ``a`` yalnızca ``foo`` içerisinde, ``bar``'ın
+parametre değişkeni olan ``a`` ise yalnızca ``bar``'ın içerisinde kullanılabilmektedir.
+
+Fonksiyonların parametre değişkenleri onlar hangi türden argümanla çağrılmışsa o türden olurlar. Yani onların belli bir
+türü yoktur. Daha önce de belirttiğimiz gibi statik tür sistemine sahip C, C++, Java, C# gibi dillerde parametre
+değişkenlerinin belli bir türü vardır. Bu tür hiç değişmez.
+
+.. code-block:: python
+
+    def foo(a):
+        print(a, type(a))
+
+    foo(10)
+    foo(1.2)
+    foo('ali')
+    foo(True)
+    foo([1, 2, 3])
+
+Fonksiyon Yazmanın Gerekçeleri
+==============================
+
+Peki biz neden fonksiyon yazmak isteriz? İşte fonksiyon oluşturmanın gerekçeleri şunlardır:
+
+1) Fonksiyonlar *yeniden kullanılabilirliği (reusability)* sağlarlar. Yani belli bir amacı gerçekleştiren fonksiyon
+   başka projelerde yeniden yazılmadan çağrılarak kullanılabilmektedir. Biz bir işi yapan bir fonksiyon yazdığımızda onu
+   değişik projelerde kullanabiliriz. Örneğin Python'un standart kütüphanesindeki fonksiyonlar çok değişik projelerde
+   çağrılarak kullanılabilmektedir.
+
+2) Fonksiyonlar kod tekrarını engellemektedir. Bir işlem programın çeşitli yerlerinde yineleniyor olabilir. Eğer
+   fonksiyonlar olmasaydı o işlemlerin tekrar tekrar yapılması gerekirdi. Bu da kodun büyümesine ve karmaşıklaşmasına
+   yol açardı. Halbuki fonksiyonlar kod tekrarını engellemektedir. Biz bir işi yapan kodu bir fonksiyon olarak yazarsak
+   onu programın çeşitli yerlerinde çağırarak kod tekrarını engellemiş oluruz.
+
+3) Karmaşık bir problem parçalarına ayrılarak daha kolay çözülebilir. Parçalarına ayırma işlemi genellikle fonksiyonlar
+   yoluyla yapılmaktadır. Yani işin belli kısımlarını yapan fonksiyonlar tanımlanır sonra karmaşık iş o fonksiyonların
+   belli sırada çağrılmasıyla gerçekleştirilir. İlk bakışta karmaşık gibi gelen pek çok olgu aslında parçalara
+   ayrıştırıldığında çok daha yönetilebilir bir hale gelmektedir.
+
+4) Fonksiyonların isimleri vardır. Dolayısıyla yapılmak istenen şey fonksiyon çağrılarıyla daha iyi ifade
+   edilebilmektedir.
+
+İşte programlamada bir işlemin fonksiyonlara ayrılarak fonksiyonların birbirlerini çağırması biçiminde
+gerçekleştirilmesine *prosedürel programlama modeli (procedural paradigm)* denilmektedir.
+
+Fonksiyonların Veri Yapılarında Kullanılması
+============================================
+
+Fonksiyonlar listelerin, demetlerin, sözlüklerin elemanları olabilir. Örneğin:
+
+.. code-block:: python
+
+    def add(a, b):
+        return a + b
+
+    def mul(a, b):
+        return a * b
+
+    def sub(a, b):
+        return a - b
+
+    def div(a, b):
+        return a / b
+
+    fs = [add, mul, sub, div]
+
+    for f in fs:
+        result = f(20, 10)
+        print(result)
+
+Burada listenin elemanları fonksiyon nesnelerini (yani onların adreslerini) tutmaktadır. ``[]`` operatörü ile ``()``
+operatörü soldan-sağa aynı öncelik grubunda bulunmaktadır:
+
+.. code-block:: python
+
+    fs = [add, mul, sub, div]
+
+    for i in range(len(fs)):
+        result = fs[i](20, 10)
+        print(result)
+
+``fs[i](20, 10)`` ifadesine dikkat ediniz. Burada önce ``fs`` listesinin i'inci indeksli elemanına erişilecek sonra
+onun belirttiği fonksiyon çağrılacaktır.
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+
+    def bar():
+        print('bar')
+
+    def tar():
+        print('tar')
+
+    a = [foo, bar, tar]
+
+    for i in range(len(a)):
+        a[i]()
+
+    for f in a:
+        f()
+
+Bir süre önceye kadar fonksiyon nesneleri hash'lenebilir değildi. Dolayısıyla sözlüklere anahtar yapılamıyordu. Sonra
+hashable hale getirildi. Artık fonksiyon nesneleri sözlüklere anahtar yapılabilmektedir. Tabii daha çok fonksiyonların
+sözlüklerde anahtar değil değer olarak kullanıldığını görürüz. Örneğin:
+
+.. code-block:: python
+
+    def dir_proc():
+        print('dir command')
+
+    def copy_proc():
+        print('copy command')
+
+    def del_proc():
+        print('del command')
+
+    cmd_dict = {'dir': dir_proc, 'copy': copy_proc, 'del': del_proc}
+
+Burada komut yazıları anahtar onların çağrılması düşünülen fonksiyonlar da değer olarak sözlükte bulundurulmuştur.
+
+.. code-block:: python
+
+    def dir_proc():
+        print('dir command')
+
+    def copy_proc():
+        print('copy command')
+
+    def del_proc():
+        print('del command')
+
+    cmd_dict = {'dir': dir_proc, 'copy': copy_proc, 'del': del_proc}
+
+    while True:
+        cmd = input('CSD>').strip()
+        if cmd == 'quit':
+            break
+        if cmd not in cmd_dict:
+            print('invalid command!')
+            continue
+        cmd_dict[cmd]()
+
+Tabii aşağıdaki iki listede yapılan şeyler tamamen farklıdır:
+
+.. code-block:: python
+
+    a = [foo, bar, tar]
+    b = [foo(), bar(), tar()]
+
+``a`` listesinde listenin her elemanı bir fonksiyon nesnesini tutmaktadır. Ancak ``b`` listesinde listenin elemanları
+bu fonksiyonların geri dönüş değerlerinden oluşmaktadır.
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+        return 10
+
+    def bar():
+        print('bar')
+        return 20
+
+    def tar():
+        print('tar')
+        return 30
+
+    a = [foo(), bar(), tar()]
+
+    for x in a:
+        print(x)
+
+Örnek Fonksiyonlar
+==================
+
+İkinci Derece Denklemin Kökleri
+-------------------------------
+
+Aşağıdaki örnekte ikinci derece bir denklemin köklerini bulan bir fonksiyon yazılmıştır. Fonksiyon eğer kök yoksa
+``None`` değerine geri döner, kök varsa ``x1`` ve ``x2`` köklerini bir demet olarak geri döndürmektedir.
+
+.. code-block:: python
+
+    import math
+
+    def get_roots(a, b, c):
+        delta = b ** 2 - 4 * a * c
+        if delta < 0:
+            return None
+        x1 = (-b + math.sqrt(delta)) / (2 * a)
+        x2 = (-b - math.sqrt(delta)) / (2 * a)
+        return x1, x2
+
+    a = float(input('a:'))
+    b = float(input('b:'))
+    c = float(input('c:'))
+
+    result = get_roots(a, b, c)
+    if result != None:
+        x1, x2 = result
+        print(f'x1 = {x1}, x2 = {x2}')
+    else:
+        print('Kök yok!')
+
+banner Fonksiyonu
+-----------------
+
+Aşağıdaki örnekte ``banner`` fonksiyonu tireler arasında parametresiyle aldığı yazıyı ekrana basmaktadır.
+
+.. code-block:: python
+
+    def banner(s):
+        print('-' * len(s))
+        print(s)
+        print('-' * len(s))
+
+    banner('ankara')
+    banner('izmir')
+
+Asal Sayı Testi
+---------------
+
+Bir algoritmanın düz mantık çözümüne İngilizce *brute force* çözüm de denilmektedir. Örneğin bir sayının asal olup
+olmadığını test eden bir fonksiyon yazacak olalım. Fonksiyon parametre olarak bir sayı alsın. Eğer sayı asalsa ``True``
+değerine, asal değilse ``False`` değerine geri dönsün. Burada akla ilk gelen düz mantık çözüm sayının 2'den itibaren
+herhangi bir sayıya tam bölünüp bölünmediğinin kontrol edilmesidir:
+
+.. code-block:: python
+
+    def isprime(val):
+        for i in range(2, val - 1):
+            if val % i == 0:
+                return False
+        return True
+
+Burada eğer sayı herhangi bir sayıya tam bölünüyorsa fonksiyon ``False`` ile geri döndürülmüştür.
+
+.. code-block:: python
+
+    def isprime(val):
+        for i in range(2, val - 1):
+            if val % i == 0:
+                return False
+        return True
+
+    val = int(input('Bir sayı giriniz:'))
+
+    print('Asal' if isprime(val) else 'Asal değil')
+
+Yukarıdaki fonksiyonu kullanarak 100'e kadar tüm asal sayıları aşağıdaki gibi yazdırabiliriz.
+
+.. code-block:: python
+
+    def isprime(a):
+        for i in range(2, a):
+            if a % i == 0:
+                return False
+        return True
+
+    for i in range(2, 100):
+        if isprime(i):
+            print(i, end=' ')
+
+Aslında asallık testi daha hızlı bir biçimde aşağıdaki gibi yapılabilir. Aşağıdaki programda iki önemli matematiksel
+özellikten faydalanılmıştır:
+
+1) Sayı çift ise ama 2'ye eşit değilse asal değildir. Başka çift sayıların kontrol edilmesine gerek yoktur.
+2) Asal olmayan her sayının kareköküne kadar bir asal çarpanı vardır. (Öklit teoremi). Dolayısıyla sayının kareköküne
+   kadar kontrol yapılması yeterlidir.
+
+.. code-block:: python
+
+    import math
+
+    def isprime(a):
+        if a % 2 == 0:
+            return a == 2
+        for i in range(3, int(math.sqrt(a)) + 1, 2):
+            if a % i == 0:
+                return False
+        return True
+
+    for i in range(2, 100):
+        if isprime(i):
+            print(i, end=' ')
+
+Faktöriyel Hesabı
+-----------------
+
+Aşağıda parametresiyle girilen değerin faktöriyeline geri dönen fonksiyon örneği verilmiştir.
+
+.. code-block:: python
+
+    def factorial(n):
+        total = 1
+        for i in range(2, n + 1):
+            total *= i
+        return total
+
+    result = factorial(5)
+    print(result)
+
+Aslında ``math`` modülü içerisinde ``factorial`` fonksiyonu hazır olarak bulunmaktadır.
+
+.. code-block:: pycon
+
+    >>> import math
+    >>> math.factorial(5)
+    120
+
+PEP Dokümanları
+===============
+
+Python dilinin tasarımı ve sürdürülmesi ve CPython gerçekleştiriminin yazımı Python Software Foundation (python.org)
+tarafından yapılmaktadır. PSF içerisinde çeşitli alt gruplar vardır. Dile ilişkin sentaks ve semantik yenilikler ve
+standart kütüphaneye yapılacak eklemeler *PEP (Python Enhancement Proposals)* denilen dokümanlarla yürütülmektedir. Bir
+kişi taslak biçiminde bir PEP dokümanı hazırlar. Önerisini oraya belli bir formatta yazar. Sonra bu öneri tartışılıp
+sonuca bağlanır. Eğer kabul edilirse resmi bir biçimde PEP dokümanı olarak yayınlanır. Dolayısıyla PEP dokümanları
+Python diline ilişkin pek çok *gerekçeyi (rationale)* de barındırmaktadır. PEP dokümanlarına numaralar verilmiştir.
+Dolayısıyla bir dil özelliğinin geniş bir açıklamasını elde etmek istiyorsanız bu PEP dokümanlarına başvurmalısınız.
+Python'un tüm PEP dokümanlarına aşağıdaki bağlantıdan erişebilirsiniz:
+
+https://peps.python.org/
+
+Yazım Biçimleri
+===============
+
+Python kodlarını yazarken peşi sıra gelen atomlar arasında nasıl boşluklar bulundurulacağı, kodun güzel gözükmesi için
+nasıl hizalamalar yapılacağı, değişken isimlendirmelerde hangi kuralların izleneceği gibi konuları kapsayan çeşitli
+yazım biçimleri oluşturulmuştur. Yazım biçimleri (style guides) proje grupları arasında ve kurumlar arasında
+farklılaşmaktadır. Örneğin Python Software Foundation tarafından PEP 8 dokümanı ile açıklanan yazım biçimine pek çok
+Python programcısı uymamaktadır. Google firmasının da Python için önerdiği kendine özgü bir yazım stili de
+bulunmaktadır. Biz kursumuzda CSD'ye özgü bir yazım stilini kullanmaktayız. Ancak dahil olduğunuz proje grubunun yazım
+biçimine kendinizi uydurmanız gerekebilir. Aşağıda iki yazım biçiminin bağlantısını veriyoruz:
+
+https://peps.python.org/pep-0008/
+
+https://google.github.io/styleguide/pyguide.html
+
+=====================================================
+Default Argümanlar, Tür Kontrolü ve İsimli Argümanlar
+=====================================================
+
+Default Argümanlar
+==================
+
+Genel Kullanım
+--------------
+
+Python'da diğer bazı dillerde olduğu gibi default argüman kullanımı vardır. Yani parametre değişkenleri Python'da
+default değer alabilmektedir. Bir parametre değişkeni default değer almışsa çağrı sırasında o parametre değişkeni için
+argüman girilmezse sanki o parametre için o default değer girilmiş gibi işlem yapılır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b, c=10):
+        print(a, b, c)
+
+Biz burada ``foo`` fonksiyonunu çağırırken ``c`` için default değer girmezsek sanki ``c`` için 10 değerini girmiş gibi
+oluruz. Örneğin:
+
+.. code-block:: python
+
+    foo(100, 200)
+
+Bu çağrı aşağıdakiyle tamamen eşdeğer etkiye yol açacaktır.
+
+.. code-block:: python
+
+    foo(100, 200, 10)
+
+Ancak default değer almış olan parametre için argüman girilirse artık o default değerin bir etkisi kalmaz. Örneğin:
+
+.. code-block:: python
+
+    foo(100, 200, 300)
+
+Burada artık ``c`` için 300 değeri girilmiştir. Dolayısıyla ``c`` parametre değişkenine verilen default değerin bir
+önemi kalmamıştır. Yani parametre değişkenine verilen default değer *eğer o parametre değişkeni için argüman
+girilmezse* devreye girmektedir. Default değer almamış olan parametre değişkenleri için argüman girilmek zorundadır.
+
+.. code-block:: python
+
+    def foo(a, b, c = 10):
+        print(f'a = {a}, b = {b}, c = {c}')
+
+    foo(100, 200)           # foo(100, 200, 10)
+    foo(100, 200, 300)      # foo(100, 200, 300)
+
+Tabii fonksiyonun birden fazla parametresi default değer alabilir.
+
+.. code-block:: python
+
+    def foo(a, b, c=10, d=20):
+        print(f'a = {a}, b = {b}, c = {c}')
+
+    foo(100, 200)               # foo(100, 200, 10, 20)
+    foo(100, 200, 300)          # foo(100, 200, 300, 20)
+    foo(100, 200, 300, 400)     # foo(100, 200, 300, 400)
+
+    def bar(a = 10, b = 20):
+        print(f'a = {a}, b = {b}')
+
+    bar()           # bar(10, 20)
+    bar(100)        # bar(100, 20)
+    bar(100, 200)   # bar(100, 200)
+
+Yazım Stili
+-----------
+
+Yazım stili olarak PEP8'e göre parametre ismi ile default değer arasında boşluk karakteri önermemektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b=10, c=20):
+        pass
+
+Siz PEP8'in tavsiyesine uyabilirsiniz ya da uymayıp ``'='`` atomunun iki yanına boşluk bırakabilirsiniz:
+
+.. code-block:: python
+
+    def foo(a, b = 10, c = 20):
+        pass
+
+Biz önceki kurslarda PEP8'e uymayıp yukarıdaki gibi ``'='`` atomunun iki yanına boşluk bırakıyorduk. Ancak bu kursta
+PEP8 önerisini de kullanacağız.
+
+Default Değerlerin Seçimi
+-------------------------
+
+Parametrelere verilen default değerlerin çok kullanılan değerler olması gerekir. Yoksa öylesine değerleri default değer
+olarak vermek kötü bir tekniktir. Fonksiyonu inceleyen kişiler default değerlerin yaygın değerler olduğunu
+varsaymaktadır. Örneğin farklı türden bir değeri ``int`` türüne dönüştürmek için kullandığımız ``int`` fonksiyonunun
+aslında ikinci bir parametresi vardır. Bu parametre birinci parametredeki yazının kaçlık sistemde yazılmış olduğunu
+belirten ``base`` isimli parametredir. Biz günlük yaşamımızda 10'luk sistemi kullandığımıza göre bu parametrenin
+default değerinin 10 olması oldukça makuldür. Böylece kişiler fonksiyonu çağırırken boşuna bu ikinci parametre için
+her defasında 10 değerini girmezler. (``int`` fonksiyonunun bu ikinci parametresi ancak birinci parametre bir yazı ise
+anlamlıdır. Eğer birinci parametre bir yazı değilse ikinci parametre için argüman girmek Exception'a (``TypeError``) yol
+açmaktadır.) Default argümanlar bu örnekte olduğu gibi fonksiyonu çağıracak kişilere kolaylık sağlamaktadır. Hatta
+bazen bir fonksiyonun çok parametresi olabilir. Ancak bunların önemli bir bölümü default değer almış olabilir. Meşgul
+bir programcı da yalnızca default değer almamış parametrelerin anlamlarını öğrenip onlar için argüman girebilir.
+
+.. code-block:: python
+
+    s = '123'
+
+    val = int(s)        # int(s, 10)
+    print(val)          # 123
+
+    val = int(s, 16)
+    print(val)          # 291
+
+Default Değer Alan Parametrelerin Sonda Toplanması
+--------------------------------------------------
+
+Fonksiyonda default değer alan parametre değişkenlerinin parametre listesinin sonunda toplanmış olması gerekir. Başka
+bir deyişle *eğer bir parametre değişkeni default değer almışsa onun sağındakilerin hepsinin default değer almış
+olması* gerekir. Örneğin:
+
+.. code-block:: text
+
+    def foo(a, b=10, c):            # geçerli değil!
+        pass
+
+Böyle bir fonksiyon tanımlaması geçerli değildir. Programcının fonksiyonu şöyle tanımlaması gerekirdi:
+
+.. code-block:: python
+
+    def foo(a, c, b=10):
+        pass
+
+.. code-block:: python
+
+    def banner(s, ch='-'):
+        print(ch * len(s))
+        print(s)
+        print(ch * len(s))
+
+    banner('ankara')
+    banner('ankara', '*')
+
+Default Değerlerin Yalnızca Bir Kez İşleme Sokulması
+----------------------------------------------------
+
+Python'da fonksiyon parametrelerine verilen default değerler fonksiyonun bir deyim olarak çalıştırılması sırasında
+yalnızca bir kez işleme sokulmaktadır. Bu davranış C++, Java ve C# gibi dillerdeki davranıştan farklıdır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a=[1, 2, 3]):
+        print(a, id(a))
+
+Burada ``[1, 2, 3]`` elemanlarına sahip olan liste nesnesi yorumlayıcı ``foo`` fonksiyonunu gördüğünde yalnızca bir
+kez yaratılacaktır. Yani fonksiyon her çağrıldığında yaratılmayacaktır. Bunu basit bir biçimde şöyle test
+edebilirsiniz:
+
+.. code-block:: python
+
+    foo()
+    foo()
+    foo()
+
+Buradan elde edilen örnek bir çıktı şöyledir:
+
+.. code-block:: text
+
+    [1, 2, 3] 1560817328576
+    [1, 2, 3] 1560817328576
+    [1, 2, 3] 1560817328576
+
+Aslında Python yorumlayıcıları parametre değişkenlerine verilen ilkdeğerleri (yani onların adreslerini) fonksiyon için
+oluşturdukları fonksiyonun nesnesinin içerisinde saklamaktadır.
+
+Benzer biçimde örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+        return 10
+
+    def bar(a=foo() + 2):
+        pass
+
+Burada da ``foo`` fonksiyonu ``bar`` deyimi çalıştırılırken yalnızca bir kez çağrılacaktır. ``bar`` fonksiyonu her
+çağrıldığında çağrılmayacaktır. Yani program yukarıdaki kadar olsa bile ``foo`` fonksiyonu çağrılacaktır. Çünkü
+yorumlayıcı ``bar`` fonksiyonunun tanımlamasını gördüğünde ``a`` parametre değişkenine verilecek ilkdeğeri daha
+``bar`` çağrılmadan belirleyip fonksiyon nesnesinin içerisinde saklamaktadır. Şimdi ``bar`` fonksiyonunu çağırmış
+olalım:
+
+.. code-block:: python
+
+    bar()
+    bar()
+    bar()
+
+Artık ``foo`` fonksiyonu çağrılmayacaktır. Zaten ``bar`` fonksiyonunun parametre değişkenine atanacak default değer
+``bar`` fonksiyonu görüldüğünde hesaplanıp saklanmıştır.
+
+Bu tür durumlarda default argüman olarak *değiştirilebilir (mutable)* nesne kullanırken dikkat etmek gerekir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a=[]):
+        a.append(10)
+        print(a)
+
+    foo()
+    foo()
+    foo()
+
+Burada yorumlayıcı ``foo`` fonksiyonunu gördüğünde henüz fonksiyon çağrılmadan parametre değişkeni için listeyi
+yaratmıştır. Dolayısıyla bu fonksiyon her çağrıldığında aslında aynı listeye eleman eklemektedir. Python programcıları
+bu mantıksal yanılgıları sıkça yapmaktadır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a=[]):
+        a.append(10)
+        return a
+
+Burada ``foo`` fonksiyonu aslında hep aynı listeyi geri döndürmektedir. Aşağıdaki örneğe dikkat ediniz:
+
+.. code-block:: python
+
+    x = []
+
+    def foo(a=x):
+        a.append(10)
+
+    foo()
+    foo()
+    foo()
+
+    print(x)        # [10 10 10]
+
+Burada ``a`` parametre değişkenine ``x`` listesinin adresi yorumlayıcı ``foo`` fonksiyonunu gördüğünde atanmaktadır.
+Dolayısıyla fonksiyon her çağrıldığında ``x`` listesine ekleme yapılmaktadır.
+
+Fonksiyon Aşırı Yükleme Özelliğinin Olmaması
+--------------------------------------------
+
+Python'da C++, Java ve C# gibi dillerdeki *function/method overloading* özelliği yoktur. Dolayısıyla bu tür bir etki
+default argüman alan parametre değişkenleriyle sağlanmaktadır. Örneğin biz ``range`` fonksiyonunu (aslında bu bir
+sınıftır) tek parametreyle, iki parametreyle ve üç parametreyle kullanabiliyorduk. Aslında üç ayrı ``range`` fonksiyonu
+yoktur. Tek bir ``range`` fonksiyonu vardır. ``range`` fonksiyonu aşağıdaki gibi bir mantıkla yazılmıştır.
+
+.. code-block:: python
+
+    def disp_range(start, stop=None, step = 1):
+        if stop == None:
+            stop = start
+            start = 0
+
+        i = start
+        while i < stop:
+            print(i, end=' ')
+            i += step
+        print()
+
+.. code-block:: python
+
+    def disp_range(start, stop=None, step = 1):
+        if stop == None:
+            stop = start
+            start = 0
+
+        i = start
+        while i < stop:
+            print(i, end=' ')
+            i += step
+        print()
+
+    disp_range(10)
+    disp_range(10, 20)
+    disp_range(10, 20, 2)
+
+Daha önceden de belirttiğimiz gibi Python'da bir fonksiyonu ikinci kez tanımlamak aslında aynı değişkene ikinci kez
+atama yapmak gibi bir etki oluşturmaktadır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a):
+        pass
+
+    def foo(a, b):
+        pass
+
+C++, Java ve C# gibi dillerde aynı isimli farklı parametrik yapılara sahip fonksiyonlar bir arada bulunabilmektedir.
+Oysa Python'da böyle bir durum yoktur. Yukarıdaki kod parçasında ``foo`` fonksiyonunu çağırırsak artık ikinci
+fonksiyonu çağırmış oluruz. Yani yukarıdaki işlem aslında aşağıdaki gibi bir işlemdir:
+
+.. code-block:: python
+
+    foo = 10
+    foo = 20
+
+Parametre Değişkeninin Default Argüman Olarak Kullanılamaması
+-------------------------------------------------------------
+
+Bazı programlama dillerinde parametre listesinde bulunan bir değişken daha sonra default argüman olarak
+kullanılabilmektedir. Python'da böyle bir kullanım geçerli değildir. Örneğin:
+
+.. code-block:: text
+
+    def foo(a, b=a):        # geçersiz!
+        pass
+
+Burada biz ``b`` parametre değişkenine ``a``'yı default argüman olarak veremeyiz. Bu durum bir sentaks hatası
+oluşturacaktır.
+
+Fonksiyon Parametreleri Üzerinde Tür Kontrolü
+=============================================
+
+Python gibi dinamik tür sistemine sahip programlama dillerinde fonksiyonların parametre değişkenlerinin belli bir türü
+olmadığı için fonksiyonlar yanlış türden argümanlarla çağrılırsa programın çalışma zamanı sırasında exception oluşarak
+program çökebilir ya da program çökmeden yanlış bir biçimde çalışabilir. Genel olarak programlamada bir kodun hiç
+çalışmaması yanlış çalışmasına tercih edilmektedir. (Yani kodun hatalı çalışmasındansa exception oluşarak hiç
+çalışmaması daha tercih edilir bir durumdur.) Örneğin daha önceden yazmış olduğumuz ``banner`` fonksiyonunun normal
+olarak bir string ile çağrılması gerekir. Ancak biz bu fonksiyonu bir string ile çağırmazsak programımız exception ile
+çökecektir. İşte Python'da fonksiyon çağrılarında argümanların uygun bir biçimde girilmesi programcının
+sorumluluğundadır. Benzer biçimde bu ``banner`` örneğinde fonksiyonun ikinci parametresinin bir karakter uzunluğunda
+bir string olarak girilmesi gerekmektedir. Aksi takdirde ya exception oluşacak ya da program yanlış çalışacaktır.
+Örneğin:
+
+.. code-block:: python
+
+    def banner(s, ch='-'):
+        print(ch * len(s))
+        print(s)
+        print(ch * len(s))
+
+    banner('ankara')            # program normal çalışacak
+    banner('ankara', 10)        # program çökmeyecek ama istenildiği gibi çalışmayacaktır
+    banner(10)                  # burada exception oluşacak, çünkü len fonksiyonu int türüne uygulanamaz!
+
+.. code-block:: python
+
+    def banner(s, ch='-'):
+        print(ch * len(s))
+        print(s)
+        print(ch * len(s))
+
+    banner('ankara')            # program normal çalışacak
+    banner('ankara', 10)        # program çökmeyecek ama istenildiği gibi çalışmayacaktır
+    banner(10)                  # burada exception oluşacak, çünkü len fonksiyonu int türüne uygulanamaz!
+
+isinstance Fonksiyonu
+---------------------
+
+Bir fonksiyon yazarken programcı yine de fonksiyon parametreleri üzerinde programın çalışma zamanı sırasında tür
+kontrolü uygulayabilir. Bunun için ``isinstance`` isimli built-in fonksiyon kullanılmaktadır. ``isinstance``
+fonksiyonunun birinci parametresi bir ifade, ikinci parametresi ise bir tür ismi olarak girilir. Fonksiyon birinci
+parametresiyle belirtilen ifadenin ikinci parametresiyle belirtilen türden (ya da o türden türemiş bir sınıf türünden)
+olup olmadığına ilişkin ``bool`` bir değer geri döndürmektedir. Örneğin:
+
+.. code-block:: python
+
+    if isinstance(s, str):
+        pass
+
+Burada ``s`` değişkeninin ``str`` türünden olup olmadığına bakılmaktadır. Fonksiyonun ikinci parametresi türlerden
+oluşan bir demet biçiminde de girilebilir. Bu durum *veya* anlamına gelmektedir. Örneğin:
+
+.. code-block:: python
+
+    if isinstance(a, (int, float, complex)):
+        pass
+
+Burada ``a`` değişkeni ``int``, ``float`` ya da ``complex`` türündense ``isinstance`` ``True`` değerine geri
+dönecektir. Python 3.10 ile birlikte birden fazla türün kontrolü artık ``'|'`` operatörü ile de yapılabilmektedir.
+Örneğin:
+
+.. code-block:: python
+
+    if isinstance(a, int|float|complex):
+        pass
+
+Python programcıları eğer fonksiyonun parametreleri üzerinde tür kontrolü yapıp onların uygun türlerden olmadığını
+görürlerse genellikle exception oluşturup fonksiyonun çalışmasını engellerler. Exception ``raise`` isimli bir deyimle
+oluşturulmaktadır. Bu konu ileride ayrıntılarıyla ele alınmaktadır. Örneğin:
+
+.. code-block:: python
+
+    def disp_square(a):
+        if not isinstance(a, (int, float)):
+            raise TypeError('argument must be either int or float')
+        print(a * a)
+
+Burada ``disp_square`` fonksiyonuna programcının ``int`` ya da ``float`` türden bir argüman geçmesi istenmektedir.
+Eğer programcı ``int`` ya da ``float`` türden argüman geçmezse exception oluşturulmuştur.
+
+Ancak Python programcıları fonksiyon yazarken çoğu kez fonksiyon içerisinde ``isinstance`` ile parametreler üzerinde
+tür kontrolü yapmazlar. Bu durumda eğer fonksiyon uygunsuz türlerle çağrılırsa muhtemelen bir biçimde bir exception
+oluşacaktır. Fonksiyonun doğru türlerle çağrılması onu çağıran kişinin sorumluluğundadır. Yani eğer fonksiyon doğru
+türlerle çağrılmazsa sonucuna onu çağıran programcı katlanacaktır.
+
+Aşağıdaki örnekte ``banner`` fonksiyonunda ``isinstance`` fonksiyonu ile tür kontrolü uygulanmıştır. Burada eğer
+programcı ``banner`` fonksiyonunu çağırırken birinci parametreye ``str`` türünden bir argüman geçmezse ya da ikinci
+parametreye tek karakterli bir ``str`` türünden argüman geçmezse exception oluşturulmuştur.
+
+.. code-block:: python
+
+    def banner(s, ch='-'):
+        if not isinstance(s, str):
+            raise TypeError('first argument must be string')
+        if not isinstance(ch, str) or len(ch) != 1:
+            raise TypeError('second argument must be one character string')
+        print(ch * len(s))
+        print(s)
+        print(ch * len(s))
+
+    banner('ankara', 'ali')
+
+Bazen programcılar fonksiyon içerisinde parametre türlerini kontrol edip o türlere uygun bir çalışma sunabilirler.
+Aşağıdaki örnekte ``banner`` fonksiyonunun birinci parametresi ``int`` ya da ``float`` ise önce o yazıya
+dönüştürülmüş sonra ``banner`` işlemi yapılmıştır.
+
+.. code-block:: python
+
+    def banner(s, ch='-'):
+        if isinstance(s, (int, float)):
+            s = str(s)
+        print(ch * len(s))
+        print(s)
+        print(ch * len(s))
+
+    banner('ankara')
+    banner(10)
+    banner(12.4)
+
+İsimli Argümanlar
+=================
+
+Genel Kullanım
+--------------
+
+Bir fonksiyon çağrılırken argümanlara isim verilerek o argümanların hangi parametreler için girildiği
+belirtilebilmektedir. Bu tür argümanlara Python referans kitabında *keyword arguments* denilmektedir. Ancak biz
+kursumuzda bunlara *isimli argümanlar* diyeceğiz. İsimli argümanlar ``parametre_ismi=ifade`` sentaksıyla
+kullanılmaktadır. PEP 8 stilinde ``'='`` atomunun iki yanında boşluk bırakılmamaktadır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b, c):
+        pass
+
+    foo(c=100, a=200, b=300)
+
+Normal argümanlara (yani isimli olmayan argümanlara) Python referans kitabında *positional arguments* denilmektedir.
+Biz kursumuzda bunları vurgulamak için *pozisyonel argümanlar* diyeceğiz.
+
+.. code-block:: python
+
+    def foo(a, b, c):
+        print(f'a = {a}, b = {b}, c = {c}')
+
+    foo(10, 20, 30)                 # a = 10, b = 20, c = 30
+    foo(c=100, a=200, b=300)        # a = 200, b = 300, c = 100
+
+Pozisyonel argümanlarla isimli argümanlar fonksiyon çağrısında bir arada kullanılabilir. Ancak çağrıda isimli
+argümanların sonda toplanmış olması gerekir. Başka bir deyişle bir argüman isimli olarak girilmişse onun
+sağındakilerin hepsinin isimli olarak girilmiş olması gerekmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b, c):
+        pass
+
+    foo(100, c=300, b=200)      # geçerli
+
+.. code-block:: text
+
+    foo(100, c=300, 200)        # error!
+
+.. code-block:: python
+
+    def foo(a, b, c):
+        print(f'a = {a}, b = {b}, c = {c}')
+
+    foo(100, c=200, b=300)        # a = 100, b = 300, c = 200
+
+Bir fonksiyon çağrısında default argümanlar da dikkate alınarak *tüm parametre değişkenlerine bir ve yalnızca bir kez
+değer verilmiş* olmalıdır. Eğer bir parametre değişkenine hiç değer verilmemişse ya da birden fazla kez değer
+verilmişse bu durum error ile sonuçlanır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b, c):
+        pass
+
+    foo(10, 20)                     # error! c değer almamış
+    foo(10, a=20, c=30)             # error! a iki kez değer almış, b değer almamış
+    foo(100, 200, b=300, c=400)     # error! b iki kez değer almış.
+
+Örneğin:
+
+.. code-block:: python
+
+    def bar(a, b, c = 10, d = 20):
+        pass
+
+    bar(10, 20)                         # geçerli, tüm parametreler bir ve yalnızca bir kez değer almış
+    bar(b=100, a=200, d=300)            # geçerli, tüm parametreler bir ve yalnızca bir kez değer almış
+    bar(100, 200, 300, c=400, d=500)    # error! c iki kez değer almış
+    bar(100, 200, 300)                  # geçerli, c iki kez değer almamış, c'nin değerini biz vermişiz
+
+İsimli argümana verilen değer aynı isimli bir değişken de olabilir. Fonksiyonun parametre değişkenleri yalnızca
+fonksiyon içerisinde kullanıldığı için bu durum bir sorun oluşturmamaktadır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a):
+        print(a)
+
+    a = 10              # bu a ile parametre değişkeni olan a farklı değişkenler
+    foo(a=a)            # geçerli
+
+Burada ``foo(a=a)`` ifadesi biraz tuhaf gözükmekle birlikte geçerlidir. Bu durumda yorumlayıcı ``'='`` atomunun
+solundaki değişkenin çağrılan fonksiyonun parametre değişkeninin ismi olduğunu ona atanan ``a``'nın ise normal
+değişken olduğunu düşünmektedir.
+
+İsimli Argümanlara Duyulan Gereksinim
+-------------------------------------
+
+İsimli argümanlara iki nedenden dolayı gereksinim duyulmaktadır:
+
+1) Çok sayıda default değer alan parametre değişkenlerinin bulunduğu bir fonksiyonda default değer almış bir parametre
+   değişkenine istenilen bir değeri pratik bir biçimde aktarabilmek için. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b, c=10, d=20, e=30, f=60, g=70):
+        pass
+
+Bu fonksiyonda biz en azından ``a`` ve ``b`` parametreleri için argüman girmek zorundayız. Ancak ``f`` parametresi
+için verilmiş default değerin dışında bir değer girmek istersek isimli argümanlar bize kolaylık sağlamaktadır:
+
+.. code-block:: python
+
+    foo(100, 200, f=300)
+
+Eğer isimli argümanlar olmasaydı biz ``f``'ye kadarki parametre değişkenleri için o default değerleri argüman olarak
+belirtmek zorunda kalırdık. Örneğin:
+
+.. code-block:: python
+
+    foo(100, 200, 10, 20, 30, 100)
+
+2) İsimli argümanlar okunabilirliği artırmak için de kullanılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    val = int(s, base=16)
+
+Burada aslında isimli argüman kullanmaya gerek yoktur. Ancak programcı buradaki 16'nın taban belirttiğini vurgulamak
+için isimli argüman kullanımını tercih etmiş olabilir.
+
+Yazım Biçimi
+------------
+
+Biz kursumuzda atama işleminde ``'='`` atomunun iki tarafında birer boşluk karakteri bırakıyoruz. Ancak Python
+programcıları (PEP 8 stili de böyledir) genel olarak isimli argüman belirtirken ``'='`` atomunun iki yanına boşluk
+karakteri girmemektedir. Biz de kursumuzda bu yazım biçimini tercih edeceğiz. Parametre değişkenlerine default değer
+verirken bazı programcılar boşluk bırakırken bazıları bırakmamaktadır. Python yazım stilini anlatan *PEP 8*
+dokümanlarında her iki durumda da ``'='`` atomunun iki yanında boşluk belirtilmemiştir. Bu durum
+*Google Python Style Guide* dokümanında da aynı biçimdedir. Örneğin:
+
+.. code-block:: python
+
+    def disp(a, base=10):
+        pass
+
+    disp(100, base=16)
+
+/ ve * Parametre Belirleyicileri
+================================
+
+'*' Belirleyicisi
+-----------------
+
+Fonksiyonun parametre listesinde parametre değişkeni yerine ``'*'`` atomu kullanılırsa ``'*'``'ın sağındaki tüm
+parametreler çağrım sırasında isimli argümanlarla çağrılmak zorundadır. Böylece fonksiyonu yazan kişi okunabilirliği
+artırmak amacıyla çağıran kişiyi isimli argüman kullanmaya zorlayabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b, *, c, d):
+        pass
+
+Parametredeki ``'*'`` gerçek bir parametre değildir. Yani yukarıdaki ``foo`` fonksiyonunun dört parametresi vardır.
+Buradaki ``'*'`` bunun sağındaki parametreler için çağrım sırasında isimli argüman girilmesinin zorunlu olduğunu
+belirtmektedir. Örneğin:
+
+.. code-block:: python
+
+    foo(100, 200, 300, 400)         # error! c ve d isimli kullanılmak zorunda
+    foo(100, 200, c=300, d=400)     # geçerli
+    foo(100, 200, d=400, c=300)     # geçerli
+
+/ Belirleyicisi
+---------------
+
+Fonksiyonun parametre listesinde bir parametre yalnızca ``'/'`` biçiminde girilmişse bu durum
+*onun solundaki tüm parametreler için argümanların pozisyonel olarak girilmesi gerektiği* anlamına gelmektedir.
+Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b, /, c=100, d=200):
+        pass
+
+Burada ``a`` ve ``b`` parametreleri isimli girilemez. Pozisyonel girilmek zorundadır. Yine parametre listesindeki
+``'/'`` karakteri gerçek bir parametre değildir. Dolayısıyla yukarıdaki fonksiyonun 4 parametresi vardır. Bu ``'/'``
+parametresi bunun solundaki parametreler için çağrım sırasında isimli argüman girilemeyeceği anlamına gelmektedir.
+Örneğin:
+
+.. code-block:: python
+
+    foo(10, 20, 30, 40)             # geçerli
+    foo(a=10, b=20)                 # error! a ve b pozisyonel girilmek zorundadır.
+
+Örneğin:
+
+.. code-block:: python
+
+    def disp_pixel(x, y, /):
+        pass
+
+    disp_pixel(10, 20)          # geçerli
+    disp_pixel(10, y=20)        # error!
+
+.. code-block:: python
+
+    def foo(a, b, /, c, d):
+        print(a, b, c, d)
+
+    foo(10, 20, c=30, d=40)     # 10 20 30 40
+
+/ ve * Belirleyicilerinin Birlikte Kullanılması
+-----------------------------------------------
+
+``*`` ile ``/`` parametre belirleyicileri aynı anda kullanılabilir. Ancak bu durumda önce ``/`` sonra ``*`` parametre
+belirleyicilerinin gelmesi gerekir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a, b, /, c, *, d, e):
+        print(a, b, c, d, e)
+
+Bu örnekte ``/`` parametresinin solu pozisyonel biçimde, ``*`` parametresinin sağı isimli biçimde kullanılmak
+zorundadır. Ancak ``/`` ile ``*`` arasındaki parametreler için isimli ya da pozisyonel argüman girilebilir. Yani bu
+örnekte ``a`` ve ``b`` parametrelerinin pozisyonel argümanlarla, ``d`` ve ``e`` parametrelerinin isimli argümanlarla
+kullanılması zorunludur. Ancak ``c`` parametresi pozisyonel ya da isimli kullanılabilir. Örneğin:
+
+.. code-block:: python
+
+    foo(10, 20, 30, d=40, e=50)     # geçerli
+    foo(10, 20, c=30, d=40, e=50)   # geçerli
+    foo(10, 20, 30, 40, e=50)       # error! d isimli kullanılmak zorunda
+
+Peki programcıyı pozisyonel argüman girmeye zorlamanın bir anlamı olabilir mi? Aslında her ne kadar isimli argüman
+girmek okunabilirliği artırıyorsa da bazen tam tersi de olabilmektedir. Örneğin sayının sinüsünü hesaplayan fonksiyonu
+düşünelim. Bu fonksiyonun parametresinin isminin bir önemi var mıdır? Burada isim belirtilirse kodu inceleyen kişide
+tam tersine bir tereddüt oluşur. Örneğin:
+
+.. code-block:: python
+
+    def sin(x, /):
+        pass
+
+Parametre listesinde ``/`` karakterinin kullanılması özelliği Python 3.8 ile dile eklenmiştir.
+
+.. code-block:: python
+
+    def foo(a, b, /, c, *, d, e):
+        print(a, b, c, d, e)
+
+    foo(10, 20, 30, d=40, e=50)     # geçerli
+    foo(10, 20, c=30, d=40, e=50)   # geçerli
