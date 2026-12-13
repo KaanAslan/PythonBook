@@ -17143,11 +17143,11 @@ dokümanlarında her iki durumda da ``'='`` atomunun iki yanında boşluk belirt
 
     disp(100, base=16)
 
-/ ve * Parametre Belirleyicileri
-================================
+/ ve \* Parametre Belirleyicileri
+=================================
 
-'*' Belirleyicisi
------------------
+\* Belirleyicisi
+----------------
 
 Fonksiyonun parametre listesinde parametre değişkeni yerine ``'*'`` atomu kullanılırsa ``'*'``'ın sağındaki tüm
 parametreler çağrım sırasında isimli argümanlarla çağrılmak zorundadır. Böylece fonksiyonu yazan kişi okunabilirliği
@@ -17207,8 +17207,8 @@ parametresi bunun solundaki parametreler için çağrım sırasında isimli arg�
 
     foo(10, 20, c=30, d=40)     # 10 20 30 40
 
-/ ve * Belirleyicilerinin Birlikte Kullanılması
------------------------------------------------
+/ ve \* Belirleyicilerinin Birlikte Kullanılması
+------------------------------------------------
 
 ``*`` ile ``/`` parametre belirleyicileri aynı anda kullanılabilir. Ancak bu durumda önce ``/`` sonra ``*`` parametre
 belirleyicilerinin gelmesi gerekir. Örneğin:
@@ -17248,3 +17248,6284 @@ Parametre listesinde ``/`` karakterinin kullanılması özelliği Python 3.8 ile
 
     foo(10, 20, 30, d=40, e=50)     # geçerli
     foo(10, 20, c=30, d=40, e=50)   # geçerli
+
+Fonksiyonların \*'lı ve \*\*'lı Parametreleri
+=============================================
+
+Fonksiyonların \*'lı Parametreleri
+----------------------------------
+
+Fonksiyonların ``*``'lı parametreleri olabilir. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, *c):
+       pass
+
+Buradaki ``*``'lı parametreyi önceki paragraflarda görmüş olduğumuz yalnızca ``*``'dan oluşan parametre belirteciyle
+karıştırmayınız:
+
+.. code-block:: python
+
+   def foo(a, b, *, c):
+       pass
+
+Burada ``*``'ın yanında bir değişken ismi yoktur. Dolayısıyla bu gerçek bir parametre değildir. Buradaki ``*`` bunun
+sağındaki parametrelerin isimli argümanlarla çağrılacağını belirtir.
+
+Bir fonksiyonun ``*``'lı parametresi olacaksa yalnızca bir tane olmak zorundadır. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, *c, *d):      # error! *'lı parametreden yalnızca bir tane olabilir
+       pass
+
+Fonksiyonların ``*``'lı parametreleri genellikle parametre listesinin sonunda bulundurulur. Ancak böyle bir zorunluluk
+yoktur.
+
+.. code-block:: python
+
+   def foo(a, *b, c):      # geçerli
+       pass
+
+``*``'lı parametreler sıfır tane ya da daha fazla argümanla eşleşmektedir. Yani biz bir ``*``'lı parametre için 0 tane
+ya da daha fazla argüman girebiliriz. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, *c):
+       pass
+
+   foo(10, 20)                 # geçerli
+   foo(10, 20, 30)             # geçerli
+   foo(10, 20, 30, 40, 50)     # geçerli
+
+``*``'lı parametrelerin isimlerine bu ``*`` dahil değildir. Buradaki ``*`` yalnızca bir belirteçtir. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, *c):
+       pass
+
+Burada parametre değişkeninin ismi ``c``'dir, ``*c`` değildir.
+
+Yorumlayıcı ``*``'lı parametre için girilen argümanların hepsini bir demete yerleştirip ``*``'lı parametreye o demeti
+geçirmektedir. Yani fonksiyonların ``*``'lı parametreleri her zaman demet türündendir. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, *c):
+       pass
+
+   foo(10, 20, 30, 40, 50)
+
+Burada 10 değeri ``a`` parametresine, 20 değeri ``b`` parametresine aktarılacaktır. 30, 40 ve 50 değerleri bir demet
+haline getirilerek bu demet ``c`` parametresine aktarılacaktır. Örneğin:
+
+.. code-block:: python
+
+   foo(10, 20)
+
+Burada yine 10 değeri ``a`` parametresine, 20 değeri ``b`` parametresine aktarılacak, ``c`` parametre değişkenine de içi
+boş bir demet geçirilecektir.
+
+.. code-block:: python
+
+   def foo(a, b, *c):
+       print(f'a = {a}, b = {b}, c = {c}')
+
+   foo(10, 20, 30, 40, 50, 60)     # a = 10, b = 20, c = (30, 40, 50, 60)
+   foo(10, 20, 30)                 # a = 10, b = 20, c = (30,)
+   foo(10, 20)                     # a = 10, b = 20, c = ()
+
+\*'lı Parametrenin Parametre Listesindeki Yeri
+----------------------------------------------
+
+``*``'lı parametre parametre listesinin sonunda olmak zorunda değildir. Ancak her parametre değişkeninin bir ve yalnızca
+bir kez değer almış olması gerekir. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, *b, c):
+       pass
+
+   foo(10, 20, 30)         # error! c değer almamış
+
+Burada 20 ve 30 ``c`` için girilmiş gibi olmaktadır. Dolayısıyla ``c`` parametre değişkeni değer almamış durumdadır. Bu
+tür durumlarda ``*``'lı parametrenin sağındaki parametre değişkenlerine mecburen isimli bir biçimde argüman
+girilmelidir. Örneğin:
+
+.. code-block:: python
+
+   foo(10, 20, 30, 40, c=50)       # geçerli
+
+Burada 10 argümanı ``a`` ile, (20, 30, 40) argümanları ``b`` ile eşleşmektedir. 50 argümanı ``*``'lı parametre ile
+eşleşmeyecektir. Çünkü açıkça isimli bir biçimde belirtilmiştir. Dolayısıyla 50 değeri ``c`` argümanı ile eşleşecektir.
+Burada her parametre değişkeni daha önce de belirttiğimiz gibi en az bir kez ve en fazla bir kez değer almış durumdadır.
+Örneğin:
+
+.. code-block:: python
+
+   def foo(a, *b, c = 100):
+       pass
+
+   foo(10, 20, 30)         # geçerli, c de değer almış
+
+Gördüğünüz gibi ``*``'lı parametre, parametre listesinin sonunda değilse ``*``'lı parametrenin sağındaki parametrelerin
+ya default değer almış olması gerekir ya da argüman listesinde isimli bir biçimde kullanılmış olması gerekir.
+
+.. code-block:: python
+
+   def foo(a, *b, c, d):
+        print(f'a = {a}, b = {b}, c = {c}, d = {d}')
+
+   foo(10, 20, 30, c=100, d=200)           # geçerli, a = 10, b = (20, 30), c = 100, d = 200
+
+\*'lı Parametrelerin Demet Olması ve Dolaşılması
+------------------------------------------------
+
+``*``'lı parametrenin her zaman demet belirttiğine dikkat ediniz. Demetler dolaşılabilir nesneler olduğuna göre biz
+``*``'lı parametreyi ``for`` döngüsü içerisinde dolaşabiliriz.
+
+.. code-block:: python
+
+   def add(*args):
+       total = 0
+       for x in args:
+           total += x
+       return total
+
+   result = add()
+   print(result)           # 0
+
+   result = add(10)
+   print(result)           # 10
+
+   result = add(10, 20, 30)
+   print(result)           # 60
+
+print Fonksiyonunun \*'lı Parametresi
+-------------------------------------
+
+Aslında ``print`` fonksiyonu da ``*``'lı parametre almaktadır. Biz de ``print`` fonksiyonunu ``myprint`` ismiyle
+yazabiliriz. Tabii burada ekrana yazdırma için yine orijinal ``print`` fonksiyonunu kullanacağız. Aşağıdaki örnek
+yalnızca ``print`` fonksiyonunun nasıl yazılmış olabileceğini göstermek amacıyla verilmektedir.
+
+.. code-block:: python
+
+   def myprint(*objects, sep=' ', end='\n'):
+       i = 0
+       while i < len(objects):
+           if i != 0:
+               print(end=sep)
+           print(objects[i], end='')
+           i += 1
+       print(end=end)
+
+   myprint(10, 20, 30)
+   myprint(10, 20, 30, sep='*')
+   myprint(10, 20, 30, sep='*', end='/')
+
+Yukarıdaki ``myprint`` fonksiyonunu ``for`` döngüsüyle de yapabilirdik. Ancak ``for`` döngüsü bu tür durumlarda daha
+zahmetli bir çözüm sunabilmektedir.
+
+.. code-block:: python
+
+   def myprint(*args, end='\n', sep=' '):
+       for i in range(len(args)):
+           if i != 0:
+               print(end=sep)
+           print(args[i], end='')
+       print(end=end)
+
+   myprint(10, 20, 30)
+   myprint(10, 20, 30, sep='*')
+   myprint(10, 20, 30, sep='*', end='/')
+
+``print`` fonksiyonuna hiç argüman girilmemişse fonksiyon nasıl çalışacaktır? Örneğin:
+
+.. code-block:: python
+
+   print()
+
+Burada fonksiyonun ``*``'lı parametresine boş bir demet aktarılacaktır. Dolayısıyla fonksiyon bir şey yazdırmayacaktır.
+Fonksiyon bir şey yazdırmayacağına göre ``sep`` parametresi de kullanılmayacaktır. Çünkü ``sep`` parametresi ``print``
+fonksiyonu birden fazla argümanı yazdırırsa onların arasına yerleştirilecek karakteri belirtmektedir. ``print``
+fonksiyonu işini bitirince ``end`` parametresiyle belirtilen yazıyı ekrana (``stdout`` dosyasına) bastıracağına göre boş
+``print`` yalnızca imlecin aşağı satırın başına geçmesine yol açacaktır.
+
+\*'lı Parametreye Dolaşılabilir Nesne Geçirilmesi
+-------------------------------------------------
+
+Tabii biz ``*``'lı parametreler için listeler, demetler, kümeler ve sözlükler de girebiliriz. Örneğin:
+
+.. code-block:: python
+
+   def foo(*a):
+       pass
+
+Burada biz fonksiyonu şöyle çağırmış olalım:
+
+.. code-block:: python
+
+   foo(10, 20, 30)
+
+10, 20 ve 30 değerleri bir demet haline getirilerek fonksiyonun ``a`` parametre değişkenine geçirilecektir. Şimdi
+fonksiyonu şöyle çağırmış olalım:
+
+.. code-block:: python
+
+   foo([10, 20, 30])
+
+Burada ``a`` parametre değişkenine tek elemanlı bir demet aktarılacaktır. Demetin tek elemanı da liste olacaktır.
+Örneğin:
+
+.. code-block:: python
+
+   foo((10, 20, 30))
+
+Burada ``a`` parametre değişkenine yine tek elemanlı bir demet aktarılacaktır. Demetin tek elemanı da (10, 20, 30)
+demeti olacaktır.
+
+.. code-block:: python
+
+   def foo(*a):
+       for x in a:
+           print(x, end=' ')
+       print()
+
+   foo(10)                 # 10
+   foo(10, 20, 30)         # 10 20 30
+   foo([10, 20, 30])       # [10, 20, 30]
+   foo((10, 20, 30))       # (10, 20, 30)
+
+min ve max Fonksiyonları
+------------------------
+
+Anımsanacağı gibi Python'un standart kütüphanesindeki ``min`` ve ``max`` isimli built-in fonksiyonlar bir dolaşılabilir
+nesneyi alıp onun en küçük ve en büyük elemanlarına geri dönüyordu. Örneğin:
+
+.. code-block:: python
+
+   a = [34, 56, 21, 76, 18]
+
+   result = max(a)
+   print(result)               # 76
+
+.. code-block:: python
+
+   a = [34, 56, 21, 76, 18]
+
+   result = max(a)
+   print(result)               # 76
+
+   result = min(a)
+   print(result)               # 21
+
+Fakat ``min`` ve ``max`` fonksiyonlarına birden fazla argüman da girebiliyorduk. Bu durumda bu fonksiyonlar argümanların
+en büyük ve en küçük değerlerini elde ediyordu. Örneğin:
+
+.. code-block:: python
+
+   result = max(89, 79, 34)
+   print(result)           # 89
+
+.. code-block:: python
+
+   result = max(89, 79, 34)
+   print(result)           # 89
+
+   result = min(4, 67, 1, 68)
+   print(result)           # 1
+
+Görüldüğü gibi eğer biz ``min`` ve ``max`` fonksiyonlarına tek eleman girersek o argümanın dolaşılabilir bir nesne
+olması gerekir. Ancak biz bu fonksiyonlara birden fazla argüman girersek bu fonksiyonlar o argümanların en küçük ve en
+büyük değerlerini elde ederler. Peki ``min`` ve ``max`` fonksiyonları nasıl yazılmış olabilir? Bu fonksiyonlar birden
+fazla argümanı kabul ettiğine göre ``*``'lı bir parametreye sahip olmalıdır. O zaman bu ``*``'lı parametreye aktarılan
+argüman bir tane ise biz onu dolaşılabilir bir nesne kabul edip onun en küçük ya da en büyük elemanını bulmaya
+çalışırız. Eğer bu ``*``'lı parametre için birden fazla argüman girilmişse bu durumda biz bu ``*``'lı parametreye
+aktarılan demetin en küçük ya da en büyük elemanını bulmaya çalışırız. Dolaşılabilir bir nesnenin en küçük ya da en
+büyük elemanını bulmak için ilk eleman en küçük ya da en büyük kabul edilip bir değişkende saklanır. Sonraki elemanlar
+bu değişkendekiyle karşılaştırılıp değişkenin değeri güncellenir. Biz ileride dolaşılabilir nesnelerin elemanlarını
+``for`` döngüsü olmadan da ilerletebileceğiz. Örneğin ``next`` isimli built-in fonksiyon bunun için kullanılmaktadır.
+Ancak biz henüz dolaşılabilir nesnelerin ayrıntılarını bilmiyoruz. Bu nedenle gerçekleştirimi aşağıdaki gibi yapıyoruz.
+
+.. code-block:: python
+
+   def mymax(*args):
+       iterable = args[0] if len(args) == 1 else args
+
+       maxval = None
+       for x in iterable:
+           if maxval == None or x > maxval:
+               maxval = x
+       return maxval
+
+   a = [1, 6, 3, 2, 5]
+
+   result = mymax(a)
+   print(result)               # 6
+
+   result = mymax(4, 16, 2, 3)
+   print(result)               # 16
+
+
+   def mymin(*args):
+       iterable = args[0] if len(args) == 1 else args
+
+       minval = None
+       for x in iterable:
+           if minval == None or x < minval:
+               minval = x
+       return minval
+
+   a = [1, 6, 3, 2, 5]
+
+   result = mymin(a)
+   print(result)               # 1
+
+   result = mymin(4, 16, 2, 3)
+   print(result)               # 2
+
+\*'lı Parametrelere İsimli Argüman Geçirilememesi ve Default Değer Verilememesi
+-------------------------------------------------------------------------------
+
+Fonksiyonların ``*``'lı parametreleri için fonksiyon çağrılırken isimli argüman girilememektedir. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, *c):
+       pass
+
+   foo(10, 20, c=30)                   # error!
+   foo(10, 20, c=(30, 40, 5))          # error!
+
+Fonksiyonun ``*``'lı parametreleri default değer de alamaz. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, *c = (10, 20, 30)):           # error! *'lı parametrelere default değer veremeyiz!
+       pass
+
+Fonksiyonların \*\*'lı Parametreleri
+------------------------------------
+
+Fonksiyonların ``*``'lı parametrelerinin yanı sıra bir de ``**``'lı parametreleri bulunabilmektedir. Bir fonksiyonun
+``**``'lı parametresi eğer bulundurulacaksa parametre listesinin sonunda bulundurulmak zorundadır. (Halbuki ``*``'lı
+parametre parametre listesinin herhangi bir yerinde bulundurulabilmektedir.) Fonksiyonun tek bir ``**``'lı parametresi
+olabilir. Geleneksel olarak pek çok programcı fonksiyonun ``*``'lı parametresine ``args`` ismini ``**``'lı parametresine
+ise ``kwargs`` ya da ``kargs`` ismini vermektedir. (Buradaki *kw* *key word* arguments sözcüklerinden kısaltılmıştır.)
+
+Bir fonksiyon aslında olmayan parametrelere ilişkin isimli argümanlarla çağrılırsa, yorumlayıcı bu isimli argümanları
+bir sözlükte toplayarak sözlüğü fonksiyonun ``**``'lı parametresine geçirmektedir. Olmayan parametrelere ilişkin isimli
+argümanların argüman isimleri sözlüğün anahtarları, onlara '=' ile verilen değerler de o anahtarlara karşı gelen
+değerleri oluşturmaktadır. Buradaki anahtarlar her zaman ``str`` türündendir. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, *args, **kwargs):
+       print('a = {}, args = {}, kwargs = {}'.format(a, args, kwargs))
+
+Biz bu fonksiyonu şöyle çağırmış olalım:
+
+.. code-block:: python
+
+   foo(10, 20, 30, 40, xx='ali', yy=100)
+
+Bu durumda fonksiyona geçirilen argümanlar şöyle olacaktır:
+
+.. code-block:: text
+
+   a = 10, args = (20, 30, 40), kwargs = {'xx': 'ali', 'yy': 100}
+
+Görüldüğü gibi aslında fonksiyonun ``xx`` ve ``yy`` isimli parametre değişkenleri yoktur. Yorumlayıcı önce ``{'xx':
+'ali', 'yy': 100}`` biçiminde bir sözlük nesnesi oluşturur sonra bu sözlük nesnesini ``**``'lı parametreye aktarır.
+Örneğin:
+
+.. code-block:: python
+
+   foo(10, 20, 30, 40)
+
+Burada fonksiyon olmayan bir parametre ismiyle çağrılmamıştır. Bu durumda ``**``'lı parametreye boş sözlük
+geçirilecektir. Tıpkı ``*``'lı parametrelerde olduğu gibi fonksiyonun ``**``'lı parametreleri de default değer alamaz ve
+bunlara isimli olarak argüman geçirilemez.
+
+Mademki ``*``'lı ve ``**``'lı parametreler için isimli argüman girilememektedir. Bu durumda eğer bu argümanlar isimli
+kullanılırsa ve fonksiyonun da ``**``'lı bir parametresi varsa bu argümanlar *olmayan parametre değişkenleri gibi*
+değerlendirilecek ve bir sözlük biçiminde ``**``'lı parametreye aktarılacaktır. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, *args, **kwargs):
+       print('a = {}, args = {}, kwargs = {}'.format(a, args, kwargs))
+
+   foo(10, args=20, kwargs=30)
+
+Buradan şöyle bir çıktı elde edilecektir:
+
+.. code-block:: text
+
+   a = 10, args = (), kwargs = {'args': 20, 'kwargs': 30}
+
+Yani biz ``*``'lı ve ``**``'lı parametre değişkenlerini isimli kullandığımızda yorumlayıcı bunları olmayan parametreler
+gibi ele almaktadır.
+
+.. code-block:: python
+
+   def foo(a, *args, **kwargs):
+       print('a = {}, args = {}, kwargs = {}'.format(a, args, kwargs))
+
+   foo(10, 20, 30, 40, xx='ali', yy=100)       # a = 10, args = (20, 30, 40), kwargs = {'xx': 'ali', 'yy': 100}
+   foo(10, 20, 30, 40)                         # a = 10, args = (20, 30, 40), kwargs = {}
+   foo(a=10)                                   # a = 10, args = (), kwargs = {}
+   foo(10, args=(100, 200))                    # a = 10, args = (), kwargs = {'args': (100, 200)}
+   foo(10, 20, 30, kwargs={})                  # a = 10, args = (20, 30), kwargs = {'kwargs': {}}
+
+\*\*'lı Parametrelerin Kullanım Nedenleri
+-----------------------------------------
+
+Peki fonksiyonların ``**``'lı parametreleri neden kullanılmaktadır? Bunun üç nedeni vardır: Birincisi bir fonksiyon çok
+fazla parametreye sahipse parametre sayısını azaltmak için ``**``'lı parametre kullanılabilmektedir. Örneğin bir
+fonksiyon için 50 tane parametre söz konusu olsun. Bu 50 parametrenin parametre listesinde belirtilmesi okunabilirliği
+bozar. Üstelik bu parametreler başka fonksiyonlarda da söz konusu ise hem programcının bunları yazması zorlaşır hem de
+okunabilirlik düşer. İşte bu durumda ``**``'lı parametreler kolaylık sağlamaktadır. Şimdi ``foo`` fonksiyonunun ``a, b,
+c, d, e, f, g, h, i, j, k, l, m`` parametrelerinin olduğunu düşünelim. Bu parametrelerin ilk ikisi dışındakiler default
+değer alıyor olsun. Fonksiyonu aşağıdaki gibi tanımlamış olalım:
+
+.. code-block:: python
+
+   def foo(a, b, **kwargs):
+       pass
+
+Burada fonksiyonu çağıran onu aşağıdaki gibi çağırabilir:
+
+.. code-block:: python
+
+   foo(10, 20, c=100, f=200, k=300, j=400)
+   foo(10, 20, m=200)
+
+Görüldüğü gibi ``**kwargs`` parametresi bu çağrımlara izin vermektedir. Tabii bu durumda aşağıdaki gibi bir çağrım da
+geçerli olacaktır:
+
+.. code-block:: python
+
+   foo(10, 20, r=20)
+
+Halbuki fonksiyonda ``r`` biçiminde bir parametre yoktur. O halde bu tür fonksiyonları yazan kişiler aslında her isimli
+argümanı kabul etmemektedir. Yalnızca daha önce belirlemiş oldukları isimli argümanları kabul etmektedir. Bu nedenle bu
+tür fonksiyonlarda genellikle işin başında bir parametre kontrolü yapılmaktadır. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, **kwargs):                # c, d, e, f, g, h, i, j, k, l, m
+       legal_args = ['c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm']
+
+       for key in kwargs:
+           if key not in legal_args:
+               print(f'invalid argument: {key}={kwargs[key]}')
+               return
+       print('Ok')
+
+   foo(10, 20, c=10, f=20, i=30, k=40)         # Ok
+   foo(10, 20, c=10, r=30)                     # invalid argument: r=30
+
+Burada programcı işin başında isimli argümanlar için geçerlilik kontrolü yapmıştır. Yani fonksiyonun ``**``'lı
+parametreye sahip olması onun istenildiği gibi olmayan bir isimli argümanla çağrılabileceği anlamına gelmemektedir.
+
+Tabii aslında isimli argümanlar için default değerler de söz konusu olabilmektedir. Örneğin ``c=100, d=200, e=300,
+f=400, g=500, h=600, i=700, j=800, k=900, l=1000, m=1100`` default değerleri söz konusu olsun. Yani fonksiyonu çağıran
+bu değerleri girmezse buradaki değerler kullanılacak olsun. Bu mekanizmayı basit bir biçimde şöyle sağlayabiliriz:
+
+.. code-block:: python
+
+   def foo(a, b, **kwargs):
+       legal_args = ['c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm']
+
+       for key in kwargs:
+           if key not in legal_args:
+               print(f'invalid argument: {key}={kwargs[key]}')
+               return
+
+       c = kwargs.get('c', 100)
+       d = kwargs.get('d', 200)
+       e = kwargs.get('e', 300)
+       f = kwargs.get('f', 400)
+       g = kwargs.get('g', 500)
+       h = kwargs.get('h', 600)
+       i = kwargs.get('i', 700)
+       j = kwargs.get('j', 800)
+       k = kwargs.get('k', 900)
+       l = kwargs.get('l', 1000)
+       m = kwargs.get('m', 1100)
+
+       print(f'c = {c}, d = {d}, e = {e}, f = {f}, g = {g}, h = {h}, i = {i}, j = {j}, k = {k}, l = {l}, m = {m}')
+
+   foo(10, 20, c=10, f=20, i=30, k=40)
+   # c = 10, d = 200, e = 300, f = 20, g = 500, h = 600, i = 30, j = 800, k = 40, l = 1000, m = 1100
+
+   foo(10, 20)
+   # c = 100, d = 200, e = 300, f = 400, g = 500, h = 600, i = 700, j = 800, k = 900, l = 1000, m = 1100
+
+Parametre sayısı çok fazlaysa yukarıdaki yöntem biraz zahmetli olmaya başlayabilir. Bu durumda isimli argümanlar default
+değerleriyle bir sözlükte toplanabilir. Sonra bu sözlükteki değerler bir döngüyle girilen isimli argümanlar için
+güncellenebilir:
+
+.. code-block:: python
+
+   def foo(a, b, **kwargs):
+       legal_args = {'c': 100, 'd': 200, 'e': 300, 'f': 400, 'g': 500, 'h': 600, 'i': 700,
+                     'j': 800, 'k': 900, 'l': 1000, 'm': 1100}
+
+       for key in kwargs:
+           if key not in legal_args:
+               print(f'invalid argument: {key}={kwargs[key]}')
+               return
+
+       for key, value in kwargs.items():
+           legal_args[key] = value
+
+       for key, value in legal_args.items():
+           print(f'parameter: {key}, value: {value}')
+
+   foo(10, 20, c=10, f=20, i=30, k=40)
+   print()
+   foo(10, 20)
+
+Tabii yukarıdaki örnekte ilk döngü ile ikinci döngü de duruma göre aşağıdaki gibi birleştirilebilir:
+
+.. code-block:: python
+
+   def foo(a, b, **kwargs):
+       legal_args = {'c': 100, 'd': 200, 'e': 300, 'f': 400, 'g': 500, 'h': 600, 'i': 700,
+                     'j': 800, 'k': 900, 'l': 1000, 'm': 1100}
+
+       for key, value in kwargs.items():
+           if key not in legal_args:
+               print(f'invalid argument: {key}={kwargs[key]}')
+               return
+           else:
+               legal_args[key] = value
+
+       for key, value in legal_args.items():
+           print(f'parameter: {key}, value: {value}')
+
+   foo(10, 20, c=10, f=20, i=30, k=40)
+   print()
+   foo(10, 20)
+
+.. code-block:: python
+
+   def foo(a, b, **kwargs):
+       legal_args = {'c': 100, 'd': 200, 'e': 300, 'f': 400, 'g': 500, 'h': 600, 'i': 700,
+                     'j': 800, 'k': 900, 'l': 1000, 'm': 1100}
+
+       for key, value in kwargs.items():
+           if key not in legal_args:
+              print(f'invalid argument: {key}={kwargs[key]}')
+              return
+           else:
+               legal_args[key] = value
+
+       for key, value in legal_args.items():
+           print(f'parameter: {key}, value: {value}')
+
+   foo(10, 20, c=10, f=20, i=30, k=40)
+   print()
+   foo(10, 20)
+
+``**``'lı parametrelerin diğer bir kullanım nedeni de parametrelerin dinamik bir biçimde oluşturulmasını sağlamaktır.
+Örneğin bir fonksiyona biz belli şehirlere ve ilçelere ilişkin değerler geçmek isteyelim:
+
+.. code-block:: python
+
+   foo(eskisehir=150, ankara=200, izmir=900)
+
+Burada aslında bu fonksiyona geçilecek değerler önceden belli değildir. Ancak ``**``'lı parametre sayesinde geçilen bu
+değerler elde edilip fonksiyon içerisinde kullanılabilir. Örneğin:
+
+.. code-block:: python
+
+   def foo(**kwargs):
+       for key in kwargs:
+           val = kwargs[key]
+       ....
+
+Tabii bu biçimdeki fonksiyonlara biz bu tür argümanları bir yazı ya da sözlük olarak da geçirebiliriz. Örneğin:
+
+.. code-block:: python
+
+   foo({'eskisehir': 150, 'ankara': 200, 'izmir': 900})
+
+Zaten ``**``'lı parametre için yorumlayıcı buradaki işlemin aynısını yapmaktadır. Örneğin ``dict`` fonksiyonunun da
+``**``'lı bir parametresi vardır. Bu sayede biz sanki isimli argüman giriyormuş gibi sözlük nesnelerini yaratabiliriz.
+Örneğin:
+
+.. code-block:: python
+
+   d = dict(eskiseşir=26, istanbul=34, izmir=35)
+   print(d)            # {'eskiseşir': 26, 'istanbul': 34, 'izmir': 35}
+
+\*\*'lı Parametre İçin Argüman İsimleri
+---------------------------------------
+
+``**``'lı parametre için girilen isimli argümanlardaki isimlerin değişken isimlendirme kurallarına uygun biçimde
+belirtilmiş olması gerekmektedir. Örneğin:
+
+.. code-block:: python
+
+   def foo(**kwargs):
+       pass
+
+Biz aşağıdaki gibi çağrıları yapamayız:
+
+.. code-block:: python
+
+   foo(100='ali', 200='veli')      # geçersiz! 100 ve 200 değişken ismi belirtmez
+   foo('ali': 100, 'veli': 200)    # geçersiz string'ler değişken ismi olarak kullanılmazlar
+
+\*\*'lı Parametre Gördüğümüzde Ne Düşünmeliyiz?
+-----------------------------------------------
+
+Peki biz bir fonksiyonda ``**``'lı parametre gördüğümüzde ne düşünmeliyiz? İşte böyle bir fonksiyon karşısında bizim şu
+çıkarımı yapmamız gerekir: *Bu fonksiyon pek çok parametreye sahip olabilir. Bu parametreleri fonksiyonu yazan tek tek
+belirtmek istememiş. Ben geçerli parametreleri fonksiyonu çağırırken isim=değer biçiminde isimli argüman olarak
+geçebilirim. Benim geçebileceğim isimli argümanların neler olduğunu anlamak için dokümantasyona bakmalıyım*.
+
+``**``'lı parametreye örnek olarak ``matplotlib`` kütüphanesindeki ``plot``, ``title`` ve ``text`` gibi fonksiyonlar
+verilebilir. ``plot`` fonksiyonu aynı uzunlukta ``x`` ve ``y`` dolaşılabilir nesnelerini alıp onların karşılıklı
+elemanlarının belirttiği noktaları çizgiyle birleştirmektedir. Ancak ``plot`` grafiğinin çok sayıda özelliği vardır. Bu
+özelliklerin tek tek parametrelerle ifade edilmesi çok zordur. Bu nedenle ``plot`` fonksiyonu ``**``'lı bir parametreyle
+geri kalan tüm parametreleri temsil etmektedir. Benzer biçimde grafiğe başlık atmakta kullanılan ``title`` fonksiyonunda
+ve yazı yazmakta kullanılan ``text`` fonksiyonunda da aynı durum geçerlidir.
+
+``plot`` fonksiyonunun parametrik yapısı şöyledir:
+
+.. code-block:: python
+
+   matplotlib.pyplot.plot(*args, scalex=True, scaley=True, data=None, **kwargs)
+
+Fonksiyonları yazanlar genellikle önemli parametreleri parametre listesinde belirtip diğerlerini ``**kwargs`` ile temsil
+etmektedir. Dokümanlara bakıldığında ``kwargs`` için onlarca parametrenin girilebileceği görülmektedir.
+
+.. code-block:: python
+
+   import math
+   import matplotlib.pyplot as plt
+
+   xpoints = []
+   ypoints = []
+
+   x = -6.
+   while x <= 6:
+       xpoints.append(x)
+       ypoints.append(math.sin(x))
+       x += 0.01
+
+   print(xpoints)
+
+   plt.title('Sinüs Grafiği', fontsize=18, color='blue', pad=20, fontweight='bold')
+   plt.plot(xpoints, ypoints, color='red', linewidth=6, linestyle='--', alpha=0.5)
+   plt.text(2, -0.50, 'Test', fontsize=16, color='green', fontweight='bold')
+
+   plt.show()
+
+\*\*'lı Parametre ve Forwarding
+-------------------------------
+
+``**``'lı parametre kullanımının üçüncü nedeni *forwarding (iletme)* yapmak içindir. İzleyen paragraflarda buna ilişkin
+örnekler verilecektir.
+
+Fonksiyon Çağrılarında \*'lı ve \*\*'lı Argümanlar
+==================================================
+
+\*'lı Parametreden Sonraki Parametreler ve Default Değerler
+-----------------------------------------------------------
+
+Fonksiyonun ``*``'lı parametresinden sonraki parametreler eğer default değer almamışsa zaten isimli argüman biçiminde
+kullanılabileceğine göre şöyle bir ince kural dile eklenmiştir: Bir parametre değişkeni default değer almışsa ``*``'lı
+parametreye kadar onun sağındakilerin hepsinin default değer alması gerekir. ``*``'lı parametreden sonraki parametreler
+karışık sırada default değer alan ve almayan biçiminde bulunabilir. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b = 10, c = 20, d):                      # error!
+       pass
+
+   def foo(a, b = 10, c = 20, *args, d):               # geçerli
+       pass
+
+   def foo(a, b = 10, c = 20, *args, d, e = 30, f):    # geçerli
+       pass
+
+\*'lı Argümanlar
+----------------
+
+Fonksiyonları çağırırken argümanların önüne ``'*'`` atomu getirilebilir. Bu tür argümanlara *\*'lı argümanlar*
+diyeceğiz. ``*``'lı argümanlar argüman listesinde birden fazla kez bulundurulabilir ve bunlar argüman listesinde
+herhangi bir yerde bulunabilirler. Örneğin:
+
+.. code-block:: python
+
+   foo(a, b, *c, d, *e, f)
+
+``*``'lı argümanların *dolaşılabilir (iterable)* nesne belirtmesi gerekir. Yani ``*``'ın yanındaki nesne bir liste
+olabilir, demet olabilir, sözlük olabilir, ``range`` nesnesi olabilir ya da başka dolaşılabilir nesneler olabilir. Ancak
+örneğin ``int`` ve ``float`` olamaz. Çünkü ``int`` ve ``float`` dolaşılabilir değildir.
+
+Bir argümanın önüne ``*`` getirildiği zaman derleyici bu dolaşılabilir nesneyi dolaşır ve dolaşımdan elde ettiği
+değerleri sanki programcı argüman olarak girmiş gibi fonksiyona yollar. Yani örneğin:
+
+.. code-block:: python
+
+   x = [10, 20, 30]
+   foo(*x)
+
+çağrısı tamamen aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+   foo(10, 20, 30)
+
+Örneğin:
+
+.. code-block:: python
+
+   foo(*'ali')
+
+çağrısı da aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+   foo('a', 'l', 'i')
+
+Tabii buradan da görüldüğü gibi ``*``'ın yanındaki dolaşılabilir nesnenin eleman sayısının fonksiyon ile uyumlu olması
+gerekmektedir. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, c):
+       pass
+
+   foo(*'ali')         # geçerli
+   foo(*'ankara')      # error! fonksiyondaki parametreler yetersiz!
+
+Ancak örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, *args):
+       pass
+
+   x = [10, 20, 30, 40, 50]
+   foo(100, *x)
+
+Bu çağrı geçerlidir. Çünkü eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   foo(100, 10, 20, 30, 40, 50)
+
+Burada 100 değeri ``a`` parametresine, 10 değeri ``b`` parametresine ve diğerleri de ``args`` parametresine demet olarak
+aktarılacaktır. Örneğin:
+
+.. code-block:: python
+
+   def foo(*args):
+       pass
+
+Aşağıdaki çağrı da geçerlidir:
+
+.. code-block:: python
+
+   foo(*'ankara')
+
+Örneğin:
+
+.. code-block:: python
+
+   print(*'ali', 100, 200, *range(3))
+
+Bu çağrının eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   print('a', 'l', 'i', 100, 200, 0, 1, 2)
+
+.. code-block:: python
+
+   def foo(a, b, c, d, e):
+       print(f'a = {a}, b = {b}, c = {c}, d = {d}, e = {e}')
+
+   t = 10, 20, 30
+
+   foo(1, 2, *t)                       #  a = 1, b = 2, c = 10, d = 20, e = 30
+
+   a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+   b = {100, 200, 300}
+   print(*a, 10, *b)                   # 1 2 3 4 5 6 7 8 9 10 10 200 100 300
+
+   print(*range(10, 20), sep=', ')     # 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
+
+   def bar(a, b, *c):
+       print(f'a = {a}, b = {b}, c = {c}')
+
+   x = [10, 20, 30, 40, 50, 60]
+
+   bar(1, *x)                          # a = 1, b = 10, c = (20, 30, 40, 50, 60)
+
+\*'lı Argümanlarla Liste Elemanlarını Yazdırma
+----------------------------------------------
+
+Örneğin bir liste içerisindeki değerleri aralarına ``', '`` koyarak yazdırmak isteyelim. Tabii böyle bir yazımın sonunda
+``','`` karakteri olmamalıdır. Muhtemel çözüm şöyle olabilir:
+
+.. code-block:: python
+
+   a = [10, 20, 30, 40, 50]
+
+   for i in range(len(a)):
+       if i != 0:
+           print(end=', ')
+       print(a[i], end='')
+   print()
+
+Aslında ``*``'lı argüman sayesinde bu işlem tek bir ``print`` ile yapılabilmektedir:
+
+.. code-block:: python
+
+   print(*a, sep=', ')
+
+\*'lı Argümanlarla İletme (Forwarding)
+--------------------------------------
+
+``*``'lı argüman sarma fonksiyon yazarken *iletme (forwarding)* amaçlı da kullanılabilmektedir. Örneğin biz ``myprint``
+isimli fonksiyon yazmak isteyelim. Ancak fonksiyonumuz aldığı parametreleri birtakım şeyler yaptıktan sonra ``print``
+fonksiyonuna hiç değiştirmeden yollayacak olsun (forward etsin). Bu işlem ancak argümanda ``*`` kullanılarak
+yapılabilir.
+
+.. code-block:: python
+
+   def myprint(*args):
+       # ....
+       print(*args)
+
+Burada biz ``myprint`` fonksiyonunu hangi argümanlarla çağırmışsak bu fonksiyon da ``print`` fonksiyonunu aynı
+argümanlarla çağırmış gibi olacaktır.
+
+.. code-block:: python
+
+   myprint(10, 20, 30, 40, 50)
+
+Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, *args):
+       print(a, b, args)
+
+   def bar(a, b, *args):
+       print('araya giriyoruz')
+       foo(*args)
+
+   bar(10, 20, 30, 40, 50, 60)
+
+.. code-block:: python
+
+   def myprint(*args):
+       print('araya giriyoruz')
+       print(*args)
+
+   myprint(10, 20, 30)
+
+İletimdeki Kusur
+----------------
+
+Yukarıdaki gibi iletimde bir kusur vardır. Bu biçimdeki isimli argümanlar iletilemeyecektir. ``myprint`` fonksiyonuna
+yeniden bakınız:
+
+.. code-block:: python
+
+   def myprint(*args):
+       # ....
+       print(*args)
+
+Ya biz ``myprint`` fonksiyonunu ``sep`` ve ``end`` parametrelerini kullanarak çağırmak istersek ne olur?
+
+.. code-block:: python
+
+   myprint(10, 20, 30, 40, 50, sep=', ', end='*')
+
+Bu durumda ``myprint`` fonksiyonunda ``sep`` ve ``end`` parametreleri olmadığı için error oluşacaktır. Aşağıdaki gibi
+çözüm bu örnekte çalışabilse de genel bir çözüm oluşturmaz:
+
+.. code-block:: python
+
+   def myprint(*args, sep=' ', end='\n'):
+       print(*args, sep=sep, end=end)
+
+   myprint(10, 20, 30, 40, 50, sep=', ')
+
+Genel çözüm için izleyen bölümde ele alacağımız ``**``'lı argümanlar kullanılmaktadır.
+
+Sözlüklerin ve Kümelerin \*'lı Argüman Olarak Kullanılması
+----------------------------------------------------------
+
+Sözlükler de dolaşılabilir nesneler belirttiğine göre ``*``'lı argüman olarak kullanılabilirler. Örneğin:
+
+.. code-block:: python
+
+   d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+   print(*d)                   # 10 20 30 40 50
+
+.. code-block:: python
+
+   d = {10: 'ali', 20: 'veli', 30: 'selami', 40: 'ayşe', 50: 'fatma'}
+
+   print(*d)                   # 10 20 30 40 50
+   print(*d.values())          # ali veli selami ayşe fatma
+
+Kümeler de dolaşılabilir nesneler belirttiği için ``*``'lı argüman olarak kullanılabilir. Ancak kümelerin dolaşımındaki
+sıranın belirli olmadığını anımsayınız. Bu nedenle kümeler ``*``'lı argüman kullanımına genellikle uygun değildir.
+Örneğin:
+
+.. code-block:: python
+
+   s = {'ali', 20, 'veli', 40, 5}
+
+   print(*s)
+
+Burada değerlerin hangi sırada yazdırılacağının bir garantisi yoktur.
+
+\*\*'lı Argümanlar
+------------------
+
+Fonksiyonların ``**``'lı argümanları da olabilmektedir. Bu argümanlar da argüman listesinin herhangi bir yerinde ve
+birden fazla kez bulundurulabilmektedir. ``**``'lı argümanlar bir sözlük nesnesi olmak zorundadır. Yani ``**`` atomunun
+yanında bir sözlük nesnesi olmalıdır. Bu argümanlara ilişkin sözlük nesnelerinin anahtarlarının ``str`` türünden olması
+gerekir. Ancak değerleri herhangi bir türden olabilir.
+
+Yorumlayıcı argümanda ``**`` gördüğünde argümana ilişkin sözlük nesnesini dolaşır. Anahtarları argümanların isimleri,
+değerleri de o isimli argümanlara ``'='`` ile verilmiş değerler kabul ederek fonksiyonu çağırır. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, c):
+       pass
+
+   d = {'a': 10, 'b': 'ankara', 'c': 12.3}
+
+Burada çağrı şöyle yapılmış olsun:
+
+.. code-block:: python
+
+   foo(**d)
+
+Bu çağrının tamamen eşdeğeri şudur:
+
+.. code-block:: python
+
+   foo(a=10, b='ankara', c=12.3)
+
+Aşağıdaki çağrıya dikkat ediniz:
+
+.. code-block:: python
+
+   d = {'a': 10, 'b': 20}
+
+   foo(**d, 100)       # error!
+
+Bu çağrı geçersizdir. Çünkü bunun eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   foo(a=10, b=20, 100)
+
+İsimli argümanlardan sonra isimsiz argümanlar gelemez. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, c):
+       pass
+
+   foo(100, **{'b': 10, 'c': 20})
+
+Bu çağrı geçerlidir. Çünkü eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   foo(100, b=10, c=20)
+
+``**``'lı argümanlar açıldıktan sonra (yani yerine yerleştirildikten sonra) yine toplamda tüm parametre değişkenlerine
+bir kez ve yalnızca bir kez değer atanmış olmalıdır. Örneğin:
+
+.. code-block:: python
+
+   def foo(a, b, c, d, e, f):
+       print(f'a = {a}, b = {b}, c = {c}, d = {d}, e = {e}, f = {f}')
+
+   d = {'d': 100, 'c': 200, 'f': 300}
+
+   foo(10, 20, **d, e=400)
+
+Buradaki ``foo`` çağrısı geçerlidir. Bu çağrının eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   foo(10, 20, d=100, c=200, f=300, e=400)
+
+Burada tüm kurallar sağlanmıştır. Toplamda parametre değişkenlerine yalnızca bir kez değer verilmiştir. Ayrıca isimli
+argümanların sağında da isimli argümanlar bulunmaktadır. Örneğin:
+
+.. code-block:: python
+
+   d = {'d': 100, 'f': 200}
+   k = {'c': 300, 'e': 400}
+
+   foo(10, 20, **d, **k)
+
+``**``'lı argümanlar argüman listesinde birden fazla kez kullanılabilir. Buradaki ``foo`` çağrısının eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   foo(10, 20, d=100, f=200, c=300, e=400)
+
+Burada yine tüm parametre değişkenleri bir kez ve yalnızca bir kez değer almış durumdadır.
+
+.. code-block:: python
+
+   def foo(a, b, c, d, e, f):
+       print(f'a = {a}, b = {b}, c = {c}, d = {d}, e = {e}, f = {f}')
+
+   d = {'c': 100, 'd': 200, 'e': 300}
+
+   foo(10, 20, **d, f=400)     # foo(10, 20, c=100, d=200, e=300, f=400)
+
+\*\*'lı Argümanlarla İletme
+---------------------------
+
+``**``'lı argümanlar sarma fonksiyonlarda *iletme (forwarding)* amacıyla da kullanılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+   def myprint(*args, **kwargs):
+       print(*args, **kwargs)      # perfect forwarding
+
+   myprint(10, 20, 30, sep=', ', end='*')
+
+Burada ``myprint`` fonksiyonuna geçirilen tüm argümanlar ``print`` fonksiyonuna mükemmel biçimde iletilmektedir. Çünkü
+yorumlayıcı örnek çağrıdaki ``sep`` ve ``end`` isimli argümanları ``myprint`` fonksiyonunun ``kwargs`` parametresine
+sözlük nesnesi olarak geçirecektir. ``myprint`` fonksiyonu da bunu ``print`` fonksiyonuna aynı biçimde iletmiştir.
+
+Aşağıdaki örnekte ``matplotlib`` kütüphanesindeki ``plot`` fonksiyonu ``myplot`` isimli bir fonksiyon tarafından
+sarmalanmış ve parametreler ``plot`` fonksiyonuna iletilmiştir.
+
+İsimli argümanların sağında pozisyonel argümanlar bulunabilseydi biz mükemmel bir iletim yapamazdık.
+
+.. code-block:: python
+
+   import math
+   import matplotlib.pyplot as plt
+
+   def myplot(*args, **kwargs):
+       plt.plot(*args, **kwargs)
+
+   xs = []
+   ys = []
+
+   x = -6.
+   while x <= 6:
+       xs.append(x)
+       ys.append(math.sin(x))
+       x += 0.01
+
+   myplot(xs, ys, color='red', linewidth=4, linestyle='--')
+   plt.show()
+
+   plt.title('Sinüs Grafiği', fontsize=18, color='blue', pad=20, fontweight='bold')
+   myplot(xpoints, ypoints, color='red', linewidth=6, linestyle='--', alpha=0.5)
+   plt.text(2, -0.50, 'Test', fontsize=16, color='green', fontweight='bold')
+   plt.show()
+
+Fonksiyon Çağrısında Argümanların Girilişine İlişkin Kurallar
+-------------------------------------------------------------
+
+Fonksiyon çağırırken argümanların girilişi konusunda bazı ayrıntılar vardır. Bu ayrıntılarla birlikte nihai kuralı
+aşağıda maddeler haline veriyoruz:
+
+1) İsimli argümanlar (keyword arguments) her zaman isimsiz (pozisyonel) argümanların sağında bulunmak zorundadır. İsimli
+   bir argümanın sağında isimsiz bir argüman bulunamaz. ``**``'lı argümanlar isimli argüman olarak kabul edilmektedir.
+
+2) Ancak isimli argümanın sağında bir ya da birden fazla karışık sırada ``*``'lı ve ``**``'lı argüman bulunabilir.
+   Örneğin:
+
+   .. code-block:: python
+
+      a = [10, 20, 30]
+      print(sep=', ', *a)     # geçerli
+
+3) Her zaman ``*``'lı argümanlar ``**``'lı argümanların solunda bulunmak zorundadır. Örneğin:
+
+   .. code-block:: python
+
+      a = [10, 20, 30]
+      b = {'end': '*'}
+
+      print(sep=', ', *a, **b)        # geçerli
+
+4) Argüman parametre eşleşmesinde önce yalnızca isimsiz argümanlar (pozisyonel argümanlar) ve ``*``'lı argümanlar
+   dikkate alınır. İsimli ve ``**``'lı argümanlar nerede bulunuyor olursa olsun bu aşamada dikkate alınmazlar. İsimsiz
+   argümanlar ve ``*``'lı argümanlar ilk n tane parametre değişkeni ile sırasıyla eşleştirilir. Sonra isimli argümanlar
+   eşleştirilir. Eğer toplamda bir parametre için birden fazla değer eşleştirilmişse ya da bir parametre için hiçbir
+   değer eşleştirilmemişse bu durum error oluşturmaktadır. Örneğin aşağıdaki gibi bir fonksiyon olsun:
+
+   .. code-block:: python
+
+      def foo(a, b, c, d, e, f):
+          print(f'a = {a}, b = {b}, c = {c}, d = {d}, e = {e}, f = {f}')
+
+   Aşağıdaki gibi bir çağrı geçerlidir:
+
+   .. code-block:: python
+
+      t = (10, 20)
+      foo(1, 2, f=10, *t, e=30)
+
+   Burada önce isimsiz (pozisyonel) ve ``*``'lı argümanlar eşleştirilir. 1 --> ``a`` ile, 2 --> ``b`` ile, 10 --> ``c``
+   ile ve 20 --> ``d`` ile eşleştirilecektir. Sonra isimli argümanlar da eşleştirilir. Burada toplamda her parametreye
+   yalnızca bir kez ve en fazla bir kez eşleştirme yapılmıştır. Örneğin:
+
+   .. code-block:: python
+
+      foo(1, 2, f=10, *t, *t)
+
+   Burada ``f``'ye iki kez eşleştirme yapıldığı için çağrı geçersizdir. Örneğin:
+
+   .. code-block:: python
+
+      d = {'d': 3000, 'e': 400}
+      foo(1, 2, f=100, **d, c=200)
+
+   Bu çağrı da yukarıda belirtilen kurallara tamamen uygundur. Bu nedenle geçerlidir. Örneğin:
+
+   .. code-block:: python
+
+      t = (10, 20)
+
+      foo(1, 2, f=100, *t)
+
+   Burada argüman parametre eşleştirmesinde önce isimli ve ``*``'lı argümanlar dikkate alınacaktır. Bu durumda 1 -->
+   ``a`` ile, 2 --> ``b`` ile, 10 --> ``c`` ile, 20 --> ``d`` ile ve ``f`` --> 100 ile eşleştirilecektir. Ancak ``e``
+   parametre değişkeni değer almadığı için bu çağrı error ile sonuçlanacaktır. Örneğin:
+
+   .. code-block:: python
+
+      t = (10, 20)
+      d = {'f': 100, 'e': 200}
+
+      foo(1, 2, *t, **d)
+
+   Burada da yukarıda belirttiğimiz tüm kurallara uyulmuştur. Argüman parametre eşleştirmeleri de uygundur. O halde
+   çağrı geçerlidir. Örneğin:
+
+   .. code-block:: python
+
+      t = (10, 20)
+      d = {'f': 100, 'e': 200}
+
+      foo(1, 2, **d, *t)
+
+   Burada ``**``'lı argümanın ``*``'lı argümanın sağında olması gerekirdi. Bu nedenle bu durum error oluşturacaktır.
+
+Liste, Demet ve Kümelerde \*'lı Elemanlar
+-----------------------------------------
+
+Bir listenin, demetin ya da kümenin elemanları da ``*``'lı bir dolaşılabilir nesne olabilir. Bu durumda bu dolaşılabilir
+nesne dolaşılır. Sanki onların değerleri liste ya da demete eleman yapılmış gibi olur. Örneğin:
+
+.. code-block:: python
+
+   a = 1, 2, 3, 4, 5
+   b = [10, 20, *a, 30, 40]
+
+Burada ``a`` nesnesi dolaşılacak elde edilen elemanlar ``b`` listesinin elemanları yapılacaktır. Dolayısıyla yukarıdaki
+işlem aşağıdakiyle tamamen eşdeğerdir:
+
+.. code-block:: python
+
+   b = [10, 20, 1, 2, 3, 4, 5, 30, 40]
+
+Tabii listeleri demetleri ve kümeleri oluştururken istediğimiz kadar çok ``*``'lı eleman kullanabiliriz. Örneğin:
+
+.. code-block:: python
+
+   a = [10, *'ali', 20, *'veli']
+
+Bu işlem aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+   [10, 'a', 'l', 'i', 20, 'v', 'e', 'l', 'i']
+
+.. code-block:: python
+
+   a = [10, 20, *range(5), 30, 40]
+   print(a)                            # [10, 20, 0, 1, 2, 3, 4, 30, 40]
+
+   t = 10, 20, *'ali', 30, 40
+   print(t)                            # (10, 20, 'a', 'l', 'i', 30, 40)
+
+Sözlüklerde \*\*'lı Elemanlar
+-----------------------------
+
+Benzer biçimde bir sözlük oluşturulurken sözlüğün elemanları da ``**``'lı nesnelerden oluşturulabilir. Bu durumda
+``**``'ın sağındaki sözlüğün elemanları o sözlüğün elemanlarına eklenmiş olur. Örneğin:
+
+.. code-block:: python
+
+   d = {'süleyman': 100, 'sacit': 200}
+   k = {'ali': 10, 'veli': 20, 'selami': 30, **d, 'ayşe': 40, 'fatma': 50}
+
+Burada ``k`` sözlüğünü oluşturmanın eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   k = {'ali': 10, 'veli': 20, 'selami': 30, 'süleyman': 100, 'sacit': 200, 'ayşe': 40, 'fatma': 50}
+
+Tabii burada artık ``**``'ın sağındaki sözlüğün anahtarlarının birer string olması gerekmez. Biz bu biçimde sözlük
+oluştururken istediğimiz kadar çok ``**``'lı eleman kullanabiliriz.
+
+.. code-block:: python
+
+   d = {'süleyman': 100, 'sacit': 200}
+   k = {'ali': 10, 'veli': 20, 'selami': 30, **d, 'ayşe': 40, 'fatma': 50}
+
+   print(k)      # {'ali': 10, 'veli': 20, 'selami': 30, 'süleyman': 100, 'sacit': 200, 'ayşe': 40, 'fatma': 50}
+
+add Fonksiyonu Örneği
+---------------------
+
+Aşağıdaki örnekte ``add`` isimli fonksiyon ``*``'lı parametresiyle aldığı değerlerin toplamına geri dönmektedir. Ancak
+bu değerler eğer bir demet ya da liste ise onlar da bu toplama katılmışlardır.
+
+.. code-block:: python
+
+   def add(*args):
+       total = 0
+       for x in args:
+           if isinstance(x, list|tuple):
+               total += sum(x)
+           else:
+               total += x
+       return total
+
+   result = add(1, 2, [3, 4, 5], 6, [7, 8], 9, 10)     # 55
+   print(result)
+
+Yukarıdaki örnekte koşul operatörünü de kullanabilirdik.
+
+.. code-block:: python
+
+   def add(*args):
+       total = 0
+       for x in args:
+           total += sum(x) if isinstance(x, list|tuple) else x
+       return total
+
+   result = add(1, 2, [3, 4, 5], 6, [7, 8], 9, 10)     # 55
+   print(result)
+
+Özyineleme
+----------
+
+Yukarıdaki örnekte biz ``add`` fonksiyonunu aşağıdaki gibi çağıramayız:
+
+.. code-block:: python
+
+   result = add(1, (2, (3, 4)), (4, 5))
+   print(result)
+
+Bu tür durumlarda *özyineleme (recursion)* uygulamak gerekir. Özyineleme *bir olgunun kendisine benzer bir olguyu
+barındırması* anlamına gelmektedir. Özyineleme programlamada tipik olarak kendi kendini çağıran fonksiyonlar yoluyla
+sağlanır. Biz burada özyineleme üzerinde durmayacağız. Biz kursumuzda özyineleme konusuna girmeyeceğiz. Ancak yukarıdaki
+fonksiyonu çok basit bir biçimde aşağıdaki gibi özyinelemeli hale getirebiliriz.
+
+.. code-block:: python
+
+   def add(*args):
+       total = 0
+       for x in args:
+           if isinstance(x, list|tuple):
+               total += add(*x)
+           else:
+               total += x
+       return total
+
+   result = add(1, 2, [3, [4,  [5]]], 6, [7, [8]], 9, 10)     # 55
+   print(result)
+
+sum Fonksiyonu ve \*'lı Argümanlar
+----------------------------------
+
+Built-in ``sum`` fonksiyonunun dolaşılabilir bir nesnenin elemanlarının toplamına geri döndüğünü anımsayınız. Aşağıdaki
+gibi bir çağrı geçerlidir:
+
+.. code-block:: python
+
+   result = sum([*(1, 2, 3, 4, 5), *(7, *(8, 9)), *[9, 2, *(3, 5, 6)]])
+   print(result)
+
+Buradaki ``sum`` çağrısının eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   result = sum([1, 2, 3, 4, 5, 7, 8, 9, 9, 2, 3, 5, 6])
+   print(result)
+
+Modüller ve import İşlemi
+=========================
+
+Büyük Projelerin Birden Fazla Kaynak Dosyada Organize Edilmesi
+--------------------------------------------------------------
+
+Büyük bir projenin tek bir kaynak dosya biçiminde organize edilmesi iyi bir teknik değildir. Bunun tipik nedenlerini
+şöyle açıklayabiliriz:
+
+- Program tek bir kaynak dosyada yazılırsa dosya çok büyük olabilir. Bu da dosyanın edit edilmesini zorlaştırır.
+- Programda bir değişiklik yapıldığında yeniden yorumlama işlemi gerekir.
+- Programın bir proje ekibi tarafından geliştirileceği durumda tek kaynak dosya bunun için uygun değildir. Kişilerin
+  farklı kaynak dosyalar üzerinde aynı zaman diliminde paralel biçimde çalışabiliyor olması gerekir.
+
+İşte Python'da daha önce yazılmış olan ve başka dosyalarda bulunan fonksiyonların ve sınıfların kullanılabilmesi için o
+dosyaların import edilmesi gerekmektedir. Bu bölümde Python'da import işlemlerini ele alacağız.
+
+Modül Kavramı ve import Deyimi
+------------------------------
+
+Python'da ``.py`` uzantılı kaynak dosyalara *modül (module)* de denilmektedir. Örneğin biz içerisinde birtakım faydalı
+fonksiyonlar olan ``utility.py`` isminde bir dosya oluşturmuş olalım. Bu dosyaya aynı zamanda modül de denilmektedir.
+Eğer biz Python programcısı olarak bir modül içerisindeki fonksiyonları ve global değişkenleri kendi programımızdan
+kullanmak istersek önce o modülü ``import`` etmemiz gerekir. import işlemi *bir modülün (yani Python kaynak dosyasının)*
+kullanıma hazır getirilmesi işlemidir. import işlemi ``import`` deyimi ile yapılmaktadır. ``import`` deyiminin genel
+biçimi şöyledir:
+
+.. code-block:: text
+
+   import <dosya_ismi> [as <isim>] [, <dosya ismi> [as <isim>], ...]
+
+Burada dosya ismi uzantı içermemelidir. Örneğin biz ``utility.py`` dosyasının içerisindekileri kullanmak isteyelim.
+import işlemini şöyle yapabiliriz:
+
+.. code-block:: python
+
+   import utility
+
+import işlemi yapılırken ``as`` anahtar sözcüğü ile modüle bir takma isim de verilebilir. Örneğin:
+
+.. code-block:: python
+
+   import utility as util
+
+Artık burada modül içerisindeki öğeleri kullanırken modülün ismini değil ``as`` ile belirttiğimiz ismi kullanırız.
+``as`` cümleciği ile modül ismini başka bir isim biçiminde kullanmanın ana gerekçesi kısa bir yazım oluşturmaktadır.
+Örneğin:
+
+.. code-block:: python
+
+   import numpy as np
+
+Burada her defasında ``numpy`` demek yerine ``np`` demek yazımı kısaltacaktır.
+
+Aslında Python'un standart kütüphanesindeki öğeler de ``.py`` dosyalarının içerisindedir. Onları kullanmak için bizim o
+modülleri import etmemiz gerekir. Örneğin:
+
+.. code-block:: python
+
+   import math
+   import statistics
+
+Birden fazla modülün import edilmesi tek bir ``import`` deyimi ile de modül isimlerinin arasına ``','`` atomu
+getirilerek de yapılabilir. Örneğin:
+
+.. code-block:: python
+
+   import math, statistics
+
+Tabii birden fazla modülü tek bir ``import`` deyimi ile import ederken modüle ``as`` cümleciği ile takma isimler de
+verebiliriz. Örneğin:
+
+.. code-block:: python
+
+   import math, statistics as st
+
+Modül İçerisindeki Değişkenlerin Niteliklendirilmesi
+----------------------------------------------------
+
+Bir modül import edildikten sonra o modülün içerisindeki değişkenler modül ismiyle ya da ``as`` ile belirttiğimiz isimle
+``.`` operatörü ile niteliklendirilerek kullanılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+   import math
+
+   result = math.sqrt(10)
+
+Yukarıda da belirttiğimiz gibi ``import`` deyimindeki ``as`` anahtar sözcüğü niteliklendirmede belirtilecek modül ismini
+değiştirmek amacıyla kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+   import math as mt
+
+   result = mt.sqrt(10)
+
+Yukarıda da belirttiğimiz gibi ``as`` ile takma isim verme genellikle uzun isimleri kısaltmak için ``as``
+kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+   import numpy as np
+
+   result = np.sqrt(10)
+
+Tabii ``as`` ile isim değiştirildiğinde modül ismi artık kullanılamaz. Örneğin:
+
+.. code-block:: python
+
+   import math as mt
+
+   result = mt.sqrt(10)            # geçerli
+   result = math.sqrt(10)          # error! math ismi yerine mt isminin kullanılması gerekir.
+
+Daha önceden belirttiğimiz gibi Python'da yorumlayıcının içine gömülmüş olan yani herhangi bir modül içerisinde olmayan
+dolayısıyla da kullanmak için import işlemi gerekmeyen bir grup fonksiyona ve sınıfa *built-in* fonksiyonlar ve sınıflar
+denilmektedir. ``print``, ``input``, ``max``, ``min``, ``type``, ``id`` gibi fonksiyonlar built-in fonksiyonlardır.
+``list``, ``tuple``, ``dict`` sınıflar ise built-in sınıflardır.
+
+Örneğin biz ``sample.py`` dosyası içerisinde ``utility.py`` dosyasındaki ``foo`` fonksiyonunu çağırmak isteyelim. Bunun
+için önce dosyayı import etmemiz gerekir:
+
+.. code-block:: python
+
+   import utility
+
+   utility.foo()
+
+.. code-block:: python
+
+   # utility.py
+
+   def add(*args):
+       total = 0
+       for x in args:
+           total += x
+       return total
+
+   def multiply(*args):
+       total = 1
+       for x in args:
+           total *= x
+       return total
+
+   pi = 3.14156265
+
+.. code-block:: python
+
+   # sample.py
+
+   import utility as util
+
+   result = util.add(1, 2, 3, 4, 5)
+   print(result)
+
+   result = util.multiply(1, 2, 3, 4, 5)
+   print(result)
+
+   print(util.pi)
+
+import Deyiminin Bulunabileceği Yerler
+--------------------------------------
+
+``import`` deyimi kaynak dosyanın herhangi bir yerinde bulunabilir. Bazı programcılar bütün import dosyalarını programın
+tepesinde import ederler. Bazıları gerektiği zaman gerektiği yerde import ederler.
+
+import İşleminde Modülün Çalıştırılması
+---------------------------------------
+
+Bir modül import edildiğinde o modülün içerisindeki tüm kodlar (yani deyimler) çalıştırılmaktadır. Yani import etme
+aslında import edilen dosyanın aynı zamanda çalıştırılması anlamına da gelmektedir. Bu nedenle import edilen dosyada
+örneğin ``print`` gibi komutlar varsa bunlar da işletilecektir.
+
+Aşağıdaki programda ``sample.py`` çalıştırıldığında import işlemi neticesinde ekranda ``print`` fonksiyonunun yazdırdığı
+yazılar da görüntülenecektir. ``sample.py`` programının çalıştırılması sonucunda ekranda şu yazıları görmelisiniz:
+
+.. code-block:: text
+
+   sample.py
+   one
+   two
+   three
+   15
+   120
+   3.14156265
+
+.. code-block:: python
+
+   # sample.py
+
+   print('sample.py')
+
+   import utility as util
+
+   result = util.add(1, 2, 3, 4, 5)
+   print(result)
+
+   result = util.multiply(1, 2, 3, 4, 5)
+   print(result)
+
+   print(util.pi)
+
+.. code-block:: python
+
+   # utility.py
+
+   print('one')
+
+   def add(*args):
+       total = 0
+       for x in args:
+           total += x
+       return total
+
+   print('two')
+
+   def multiply(*args):
+       total = 1
+       for x in args:
+           total *= x
+       return total
+
+   pi = 3.14156265
+
+   print('three')
+
+Modül Nesneleri
+---------------
+
+Bir modül import edildiğinde yorumlayıcı modülün içindeki kodları çalıştırır. Sonra ``module`` isimli sınıf türünden bir
+nesne yaratır. Modülün içerisindeki değişkenleri bu nesneye, nesnenin adresini de ``import`` deyiminde belirtilen
+değişkenin içerisine yerleştirir. Yani modül isimleri aslında ``module`` isimli sınıf türünden nesnelerin adreslerini
+tutmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+   >>> import math
+   >>> type(math)
+   <class 'module'>
+   >>> math.sqrt(10)
+   3.1622776601683795
+   >>> x = math
+   >>> x.sqrt(10)
+   3.1622776601683795
+   >>> type(x)
+   <class 'module'>
+
+Burada biz ``module`` türünden bir değişkeni başka bir değişkene atadık. Artık iki değişken de aynı ``module`` nesnesini
+gösterdiğine göre fonksiyon çağrılırken hangi ismin kullanılacağının bir önemi kalmamıştır.
+
+Tabii ``import`` komutunda ``as`` cümleciği ile ``module`` nesnesinin adresinin atanacağı değişkenin ismini
+değiştirebiliriz. Örneğin:
+
+.. code-block:: python
+
+   import math as m
+
+Burada ``module`` nesnesinin adresi ``m`` değişkenine atanmaktadır. Bu import işleminde ``math`` isimli bir değişken
+yaratılmamaktadır.
+
+Modülün Birden Fazla Kez import Edilmesi
+----------------------------------------
+
+Bir modül birden fazla kez import edilebilir. (Bu durum geçerli olsa da genellikle anlamlı değildir.) Bu durumda modülün
+kodları yalnızca modül ilk kez import edildiğinde çalıştırılır. Daha sonraki import işlemlerinde modülün içerisindeki
+kodlar çalıştırılmaz. Örneğin:
+
+.. code-block:: python
+
+   import utility as x
+   import utility as y
+
+Burada modül iki kez import edilmiştir. Ancak modülün içerisindeki kodlar modül ilk kez import edildiğinde yalnızca bir
+kez çalıştırılacaktır.
+
+Modülün Kendisini import Etmesi
+-------------------------------
+
+Peki bir modül yanlışlıkla kendisini import ederse ne olur? Örneğin:
+
+.. code-block:: python
+
+   # sample.py
+
+   import sample
+
+   print('sample')
+
+Biz bu ``sample.py`` dosyasını çalıştırırsak ne olur? Burada dosya çalıştırıldığında ``import`` deyiminden dolayı yine
+``sample.py`` dosyası çalıştırılacaktır. Ancak o dosya çalıştırılırken yeniden import görülse bile bu ikinci kez import
+etme işlemi olarak değerlendirileceği için dosyanın içi yeniden çalıştırılmayacaktır. import işleminden dolayı ekrana
+*sample* yazısı basılacaktır. ``import`` deyiminin çalışması bittikten sonra yine ``print`` deyimi çalıştırılacağına
+göre yine ekrana *sample* yazısı çıkacaktır. Yani şöyle bir çıktı elde edilecektir:
+
+.. code-block:: text
+
+   sample
+   sample
+
+Programcıların yanlışlıkla kaynak dosyalarına standart bir modülün ismini vermeleri sık karşılaşılan bir hatadır.
+Örneğin:
+
+.. code-block:: python
+
+   # math.py
+
+   import math
+
+   result = math.sqrt(10)
+   print(result)
+
+Burada programcı standart modül olan ``math`` modülü yerine yanlışlıkla kendi dosyasını import etmiş olabilir. Bu
+durumda ``math.sqrt`` çağrımı error oluşturacaktır. Tabii bu durum aslında standart modüllerin ``sys.path`` listesinde
+aranması sırasına da bağlıdır (bunu izleyen paragraflarda ele alacağız). Dolayısıyla burada bir sorun da ortaya
+çıkmayabilir. Ancak siz kaynak dosyalarınıza Python'un standart modüllerinin ismini vermemelisiniz.
+
+Yerel Düzeyde import
+--------------------
+
+Modül dosyası yerel düzeyde de (yani bir fonksiyonun ya da metodun içerisinde de) import edilebilir. Bu durumda bu
+import ismine yalnızca o fonksiyonda erişebiliriz. (Yerel değişkenler konusu izleyen bölümlerde ele alınmaktadır.)
+Aslında aynı dosya nasıl import edilmiş olursa olsun her zaman tek bir modül nesnesi yaratılmaktadır. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       import util
+       print(id(util))     # 1581194445344
+
+   foo()
+
+   import util
+   print(id(util))     # 1581194445344
+
+   del util
+   import util
+
+   print(id(util))     # 1581194445344
+
+Modüllerin Aranması: sys.path ve PYTHONPATH
+-------------------------------------------
+
+Peki bir modül import edildiğinde ilgili modül dosyası (yani ``.py`` dosyası) yorumlayıcı tarafından hangi dizinlerde
+aranmaktadır? İşte Python yorumlayıcısı modülleri ``sys.path`` isimli bir listede belirtilen dizinlerde sırasıyla
+aramaktadır. ``sys`` modülü Python standart kütüphanesinin içerisinde bulunan standart bir modüldür. ``path`` değişkeni
+de bu modülün içerisindeki global bir değişkendir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> sys.path
+   ['', 'f:\\', 'C:\\Users\\CSD\\anaconda3\\python39.zip', 'C:\\Users\\CSD\\anaconda3\\DLLs',
+   'C:\\Users\\CSD\\anaconda3\\lib', 'C:\\Users\\CSD\\anaconda3',
+   'C:\\Users\\CSD\\anaconda3\\lib\\site-packages', 'C:\\Users\\CSD\\anaconda3\\lib\\site-packages\\win32',
+   'C:\\Users\\CSD\\anaconda3\\lib\\site-packages\\win32\\lib',
+   'C:\\Users\\CSD\\anaconda3\\lib\\site-packages\\Pythonwin']
+
+Burada boş string yani ``''`` ifadesi *çalışma dizini (current working directory)* anlamına gelmektedir. Genellikle
+çalışma dizini bizim Python programını çalıştırdığımız dizindir. Ancak çalışma dizini program çalışırken de istenildiği
+gibi değiştirilebilir. PyCharm IDE'si her zaman çalışma dizinini proje dizini olarak ayarlamaktadır. Spyder IDE'si ise
+çalışma dizinini o anda çalıştırılan Python programının içinde bulunduğu dizin olarak ayarlamaktadır.
+
+``sys.path`` listesi program her çalıştırıldığında yeniden oluşturulmaktadır. Programcı kendi programı çalışırken bu
+listeye ekleme yapabilir ya da bu listeden bazı elemanları (yani dizinleri) silebilir. Ancak bu işlem kalıcı olmaz.
+Program yeniden çalıştırıldığında bu listede yine önceki çalıştırmadaki dizinler bulunacaktır.
+
+Aslında Python standart kütüphane dokümanlarına göre ``sys.path`` listesinin ilk elemanı boş string ya da python
+yorumlayıcısını çalıştıran script dosyasının bulunduğu dizin olmak zorundadır. Ancak Python yorumlayıcıları ve birtakım
+IDE'ler burada belirtilen bu kurala uymayabilmektedir.
+
+Peki biz ``sys.path`` listesine kalıcı bir biçimde nasıl dizin ekleyebiliriz? İşte bunu yapabilmek için ``PYTHONPATH``
+isimli bir *çevre değişkeni (environment variable)* eklemek gerekir. Çevre değişkenleri konusu kursumuzun kapsamı
+dışındadır ve Derneğimizde *Sistem Programlama ve İleri C Uygulamaları* kursunda ele alınmaktadır. Biz burada yalnızca
+bu çevre değişkeninin nasıl oluşturulacağını göreceğiz.
+
+Windows'ta çevre değişkeni oluşturmak için *Denetim Masası/Sistem/Gelişmiş Sistem Ayarları/Ortam Değişkenleri* diyalog
+penceresi kullanılmaktadır. Eğer birden fazla dizin girilecekse dizinler arasında ``';'`` bulundurulmalıdır. UNIX/Linux
+ya da macOS sistemlerinde aynı bash kabuğu ile login olunduğunda bash programı *interaktive login shell* için
+``~/.bash_profile`` dosyasını, *interaktif non-login shell* için ``~/.bashrc`` dosyasını çalıştırmaktadır. Bu dosyaların
+içerisine şu satır eklenmelidir:
+
+.. code-block:: bash
+
+   export PYTHONPATH=/istenilen/dizinin/yol/ifadesi
+
+UNIX/Linux ve macOS sistemlerinde ``PYTHONPATH`` çevre değişkenine birden fazla dizin eklemek için dizinler arasında
+``':'`` karakteri bulunmalıdır.
+
+Tabii ``sys.path`` listesi yalnızca ``PYTHONPATH`` çevre değişkenindeki öğeleri içermemektedir. Yorumlayıcının kendisi
+de default olarak bu listeye bazı dizinler eklemektedir. Yorumlayıcı tipik olarak standart Python kütüphanesinin install
+edildiği dizinleri de bu listeye eklemektedir. Genel olarak ``PYTHONPATH`` ile belirtilen dizinler yorumlayıcının kendi
+dizinlerinden önce eklenmektedir.
+
+Arakod Dosyaları
+----------------
+
+Bir modül import edildiğinde CPython gerçekleştirimi import edilen modülü *arakoda* dönüştürerek ``__pycache__`` isimli
+bir dizinde ``.pyc`` uzantılı bir dosya içerisinde saklamaktadır. Arakodlar bir sonraki import işleminde yorumlayıcı
+tarafından çok daha hızlı bir biçimde işleme sokulmaktadır. Genel olarak CPython gerçekleştirimi arakod dosyasını modül
+dosyası nerede ise o modül dosyasının bulunduğu dizin içerisindeki ``__pycache__`` dizinine yerleştirmektedir. Bu
+durumda örneğin biz ``math`` modülünü import ettiğimizde ``math.py`` dosyası hangi dizindeyse arakod dosyası da o
+dizinin içerisindeki ``__pycache__`` dizininde oluşturulacaktır. Tabii biz bu ``__pycache__`` dizinini silersek ilk
+import işleminde bu dizin yeniden yaratılacaktır.
+
+Peki ya biz import işleminden sonra modül dosyasının kaynak kodu üzerinde değişiklik yaparsak ne olacaktır? İşte CPython
+yorumlayıcısı modül dosyasında değişiklik yapıldığında artık ``__pycache__`` dizinindeki arakodu kullanmadan önce modül
+dosyasını yeniden arakoda dönüştürmektedir. Böylece ``__pycache__`` dizini içerisinde her zaman modülün en güncel
+halinin arakodu bulunmaktadır. (CPython yorumlayıcısı ``.py`` dosyasının tarih zaman bilgisiyle ``__pycache__`` dizini
+içerisindeki arakod dosyasının tarih zaman bilgisini karşılaştırarak arakod dosya oluşturulduktan sonra ``.py``
+dosyasında bir değişiklik yapılıp yapılmadığını anlayabilmektedir.)
+
+``__pycache__`` dizini içerisindeki arakod dosyalarının uzantılarının ``.pyc`` biçiminde olduğuna dikkat ediniz. Bu
+dosyalar text dosyalar değildir. Dolayısıyla bunların içini görmeye çalışırsanız rastgele karakterler görürsünüz.
+
+Python dünyasında standart bir arakod sistemi yoktur. Yani belli bir Python yorumlayıcısı import işleminde modülü hiç
+arakoda dönüştürmeyebilir. Başka Python yorumlayıcısı tamamen farklı bir arakod sistemi kullanabilir.
+
+from import Deyimi
+------------------
+
+Bir modüldeki belli değişkenleri modül ismiyle niteliklendirmeden doğrudan kullanabilmek için ``from import`` deyiminden
+faydalanılmaktadır. ``from import`` deyiminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+   from <modül_ismi> import <değişken_ismi> [as <değişken_ismi][, <değişken ismi...]
+
+Örneğin:
+
+.. code-block:: python
+
+   from utility import add, multiply
+
+Biz burada artık ``add`` ve ``multiply`` değişkenlerini ``utility.add`` ve ``utility.multiply`` biçiminde değil doğrudan
+``add`` ve ``multiply`` biçiminde kullanabiliriz. import edilen değişkenlere ``as`` ile başka isimler de
+verilebilmektedir. Örneğin:
+
+.. code-block:: python
+
+   from utility import add as a, multiply
+
+Burada biz artık ``utility`` içerisindeki ``add`` değişkenini ``a`` ismiyle kullanabiliriz. Örneğimizdeki ``multiply``
+isminde ``as`` kullanılmadığına göre bu isim yine ``multiply`` biçiminde kullanılacaktır. Tabii ``multiply`` ismi için
+de ``as`` cümleciğini bulundurabilirdik:
+
+.. code-block:: python
+
+   from utility import add as a, multiply as m
+
+``from import`` ile bir değişken import edildiğinde yine modüldeki kodların tamamı çalıştırılmaktadır. Tabii bu işlem
+toplamda yine bir kez yapılır. ``from import`` deyiminden sonra biz modülün ismini kullanamayız. Çünkü burada modülün
+kendisi değil modülün içerisindeki bazı değişkenler import edilmiş olmaktadır.
+
+.. code-block:: python
+
+   from utility import add
+
+Burada biz ``utility`` ismini kullanamayız. Eğer ``utility`` ismini kullanacaksak ayrıca import uygulamalıyız:
+
+.. code-block:: python
+
+   import utility
+
+Aşağıdaki ``from import`` işlemine bakınız:
+
+.. code-block:: python
+
+   from utility import add
+
+Aslında bu işlemin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   import utility
+   add = utility.add
+   del utility
+
+Bu eşdeğerlilikten şunu anlamalıyız: Biz sanki modülü önce import etmiş sonra da modül değişken ismini silmiş
+olmaktayız. Eşdeğerlilikte modül import edilmiş gibi olduğuna göre modülün içerisindeki kodlar da yine
+çalıştırılacaktır.
+
+.. code-block:: python
+
+   from statistics import mean
+   from math import sqrt
+
+   result = mean([1, 2, 3, 4, 5, 6])
+   print(result)
+
+   result = sqrt(10)
+   print(result)
+
+from import Deyiminde Global ve Yerel Düzey
+-------------------------------------------
+
+``from import`` deyiminde verilen isim zaten varsa artık o değişkene yeni bir atama yapılacağına dikkat ediniz. Örneğin:
+
+.. code-block:: python
+
+   s = 10
+
+   from math import sqrt as s
+
+   print(s)            # <built-in function sqrt>
+
+``import`` ya da ``from import`` deyimi global düzeyde kullanılırsa global bir değişkenin yerel düzeyde kullanılırsa
+yerel bir değişkenin yaratılmasına yol açmaktadır. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       import math
+
+       result = math.sqrt(10)
+       print(result)
+
+   def bar():
+       result = math.sqrt(10)      # error! çünkü math ismi foo'da yerel
+       print(result)
+
+   foo()
+   bar()
+
+Tabii farklı fonksiyonlarda aynı modül yerel olarak import edilmiş olsa bile toplamda modülün içerisindeki kodlar yine
+yalnızca bir kez çalıştırılmaktadır. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       import utility
+
+       utility.foo()
+
+   def bar():
+       import utility
+
+       result = utility.add(1, 2, 3, 4, 5)
+       print(result)
+
+   foo()
+   bar()
+
+Burada ``utility`` içerisindeki kodlar toplamda bir kez çalıştırılacaktır.
+
+Biz global değişkenleri henüz görmedik. İzleyen paragraflarda bu konu üzerinde duracağız.
+
+from import Deyiminin Yıldızlı Biçimi
+-------------------------------------
+
+``from import`` deyiminin özel bir biçimi de yıldızlı biçimdir. Örneğin:
+
+.. code-block:: python
+
+   from math import *
+
+Bu biçimde modüldeki tüm isimler import edilir. Yani o isimlerin hepsini biz doğrudan kullanabiliriz.
+
+.. code-block:: python
+
+   from math import *
+
+   result = sqrt(10)
+   print(result)
+
+   result = pow(10, 2)
+   print(result)
+
+   result = sin(0.5)
+   print(result)
+
+Dunder İsimler ve random Modülü
+===============================
+
+Dunder İsimler
+--------------
+
+Python'da başında ve sonunda iki alt tire olan bazı özel isimler çeşitli nedenlerle kullanılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+   __init__
+   __new__
+   __main__
+   __add__
+
+Bu isimlerin kolay okunması için *dunder* ya da *dunderscore* sözcükleri uydurulmuştur. Yani örneğin *dunder foo*
+demekle biz ``__foo__`` demiş olmaktayız. Ya da örneğin *dunder init* demekle biz ``__init__`` demiş olmaktayız.
+
+Modülün import Edilmesiyle Çalıştırılması ve Bağımsız Çalıştırılması
+--------------------------------------------------------------------
+
+``import`` ya da ``from import`` deyiminde modülün tüm kodlarının çalıştırılması bazen istenmeyebilir. Örneğin birisi
+``utility.py`` isimli bir program yazmış olsun. Bu program asal sayılar üzerinde işlemler yapan fonksiyonları
+barındırsın. Ancak bu dosyanın içerisinde aynı zamanda 1'den 100'e kadar asal sayıları yazdıran bir kod da bulunuyor
+olsun:
+
+.. code-block:: python
+
+   # utility.py
+
+   import math
+
+   def isprime(val):
+       if val % 2 == 0:
+           return val == 2
+       for i in range(3, int(math.sqrt(val)) + 1, 2):
+           if val % i == 0:
+               return False
+       return True
+
+   for i in range(2, 100):
+       if isprime(i):
+           print(i, end=' ')
+   print()
+
+Başka birisi ``utility.py`` içerisindeki asal sayı fonksiyonlarını kullanan bir program yazmış olsun:
+
+.. code-block:: python
+
+   import utility
+
+   if utility.isprime(109):
+       print('asal')
+   else:
+       print('asal değil')
+
+Buradaki sorun ``utility`` modülü import edildiğinde o dosyadaki tüm deyimler çalıştırılacağı için oradaki asal sayıları
+yazdıran programın da çalıştırılmasıdır. Oysa import işlemini yapan kişinin amacı o programı çalıştırmak değildir.
+Yalnızca oradaki fonksiyonları kullanmaktır. İşte bunu sağlayabilmek için bir Python dosyasının normal mi
+çalıştırıldığının import deyiminden dolayı mı çalıştırıldığının tespit edilebilmesi gerekir.
+
+Python'da ``__name__`` isimli özel bir değişken vardır. Bu değişken ``str`` türündendir. Eğer modül bağımsız bir program
+gibi çalıştırılırsa ``__name__`` değişkeni ``__main__`` yazısını içerir. Eğer modül import edilerek çalıştırılırsa
+``__name__`` değişkeni modül ismini içerir. Böylece biz yazdığımız programdaki fonksiyonların ve değişkenlerin import
+edilerek kullanılmasını istiyorsak ve aynı zamanda da onun bağımsız bir program gibi de çalıştırılmasını istiyorsak
+programı aşağıdaki gibi bir kontrol uygulayarak yazmalıyız:
+
+.. code-block:: python
+
+   if __name__ == '__main__':
+       pass
+
+Burada eğer dosya bağımsız bir program gibi çalıştırılıyorsa ``__name__`` değişkeninde ``__main__`` yazısı olacaktır.
+Dolayısıyla ``if`` içerisindeki deyimler çalıştırılacaktır. Ancak dosya import işleminden dolayı çalıştırılıyorsa
+``__name__`` içerisinde ``__main__`` yazısı değil modül ismine ilişkin yazı bulunacağı için ``if`` içerisindeki deyimler
+çalıştırılmayacaktır. Python dosyalarında bu biçimdeki kontrollerle sıkça karşılaşılmaktadır. Yukarıdaki örnekte
+``utility.py`` dosyası aşağıdaki yazılırsa sözünü ettiğimiz sorun artık ortaya çıkmayacaktır:
+
+.. code-block:: python
+
+   import math
+
+   def isprime(val):
+       if val % 2 == 0:
+           return val == 2
+       for i in range(3, int(math.sqrt(val)) + 1, 2):
+           if val % i == 0:
+               return False
+       return True
+
+   if __name__ == '__main__':
+       for i in range(2, 100):
+           if isprime(i):
+               print(i, end=' ')
+       print()
+
+Burada asal sayıları yazdıran kod ancak dosya bağımsız bir Python programı gibi çalıştırılırsa çalıştırılacaktır.
+
+.. code-block:: python
+
+   # utility.py
+
+   import math
+
+   def isprime(val):
+       if val % 2 == 0:
+           return val == 2
+       for i in range(3, int(math.sqrt(val)) + 1, 2):
+           if val % i == 0:
+               return False
+       return True
+
+   if __name__ == '__main__':
+       for i in range(2, 100):
+           if isprime(i):
+               print(i, end=' ')
+       print()
+
+.. code-block:: python
+
+   # sample.py
+
+   import math
+
+   def isprime(val):
+       if val % 2 == 0:
+           return val == 2
+       for i in range(3, int(math.sqrt(val)) + 1, 2):
+           if val % i == 0:
+               return False
+       return True
+
+   if __name__ == '__main__':
+       for i in range(2, 100):
+           if isprime(i):
+               print(i, end=' ')
+       print()
+
+Rastgele Sayı Üretimi
+---------------------
+
+Rastgele sayı üretimi (random number generation) yazılımda çeşitli amaçlarla kullanılabilmektedir. Örneğin bir oyun
+programı rastgele sayılar üreterek birtakım nesnelerin rastgele hareket etmesini sağlayabilir. Benzer biçimde bir
+simülasyon programı rastgele sayılarla gerçek bir ortamı simüle etmeye çalışabilir. Rastgele sayı üretimi kriptolojide
+de kullanılmaktadır.
+
+Rastgelelik (rassallık) felsefi açılımları da olan bir konudur. Doğada rastgele sayılar elde edebilmek için rastgele
+olaylardan faydalanılmaktadır. Ancak bilgisayarlar tamamen deterministik biçimde çalışırlar. Yani bilgisayar
+devrelerinde doğadaki gibi rassal deney oluşturmak mümkün olmamaktadır. Bilgisayarlarda rastgele sayılar tamamen sayısal
+işlemlerle elde edilmektedir. Böyle elde edilmiş rastgele sayılara *sahte rastgele sayılar (pseudo random numbers)*
+denilmektedir. Sahte rassal sayı üretiminde bir *tohum değerden (seed)* başlanır. Bu tohum değer bir işleme sokulur. O
+işlem sonucunda bir sayı elde edilir. O sayı da aynı işlemlere sokulur oradan da bir sayı elde edilir. Böylece bir dizi
+rastgele sayı elde edilmiş olur. Bu tohum değişmedikten sonra programın her çalıştırılmasında aynı rastgele sayılar elde
+edilir.
+
+Aşağıda belli bir aralıkta rastgele sayı üreten ``randint`` isimli bir fonksiyon yazılmıştır. Bu fonksiyon bir değişkene
+bazı işlemler uygulayıp ondan rastgele bir değer elde etmektedir. Tohum değer ``seed`` isimli fonksiyonla
+değiştirilebilmektedir.
+
+.. code-block:: python
+
+   next_val = 1;
+
+   def randint(a, b):
+       global next_val
+
+       next_val = next_val * 1103515245 + 12345;
+       return next_val // 65536 % (b - a + 1) + a;
+
+   def seed(seed_val):
+       global next_val
+
+       next_val = seed_val
+
+   if __name__ == '__main__':
+       for _ in range(10):
+           val = randint(0, 1)
+           print(val, end=' ')
+
+random Modülü ve Düzgün Dağılmış Rastgele Sayılar
+-------------------------------------------------
+
+Python'da rastgele (rassal) sayılar ``random`` isimli standart modülündeki fonksiyonlarla elde edilmektedir. ``random``
+modülündeki ``random`` isimli fonksiyon parametresizdir. Her çağrıldığında ``[0,1)`` aralığında rastgele ``float`` bir
+sayı üretir. Eğer bir aralıkta rastgele sayı üretilirken her sayının elde edilme olasılığı diğerleri ile aynıysa böyle
+rassal sayılara *düzgün dağılmış rassal sayılar* denilmektedir. ``random`` modülündeki ``random`` fonksiyonu
+istatistiksel terminolojide *düzgün dağılmış rastgele sayı* üretmektedir. Halk arasında *rastgele sayı* denildiğinde
+genellikle *düzgün dağılmış rastgele* sayılar anlaşılmaktadır.
+
+.. code-block:: python
+
+   import random
+
+   for _ in range(10):
+       result = random.random()
+       print(result)
+
+Normal Dağılım ve gauss Fonksiyonu
+----------------------------------
+
+Doğadaki pek çok olgu ismine *normal dağılım* ya da *Gauss dağılımı* denilen dağılıma uymaktadır. Bu dağılımda değerler
+ortalama etrafında toplanma eğilimindedir. Ortalamadan uzaklaştıkça o değerlerin görülme sıklığı yani olasılıkları
+azalır.
+
+``random`` modülündeki ``gauss`` fonksiyonu normal dağılıma uygun rastgele sayılar üretmek için kullanılmaktadır.
+Fonksiyonun ilk parametresi ortalamayı, ikinci parametresi standart sapmayı belirtir:
+
+.. code-block:: python
+
+   random.gauss(mu=0.0, sigma=1.0)
+
+Fonksiyonda ortalamanın default değerinin 0, standart sapmanın default değerinin 1 olduğunu görüyorsunuz. Bu biçimdeki
+normal dağılıma istatistikte *standart normal dağılım* da denilmektedir. Örneğin IQ testleri ortalaması 100, standart
+sapması 15 olan normal dağılıma uyacak biçimde oluşturulmuştur. Yani rastgele bir kişinin zekası bu testlerle
+ölçüldüğünde 100'e yakın değerlerin elde edilme olasılığı uç değerlerin elde edilme olasılığından çok daha yüksektir.
+Aşağıda böyle bir ortamda rastgele seçilen 10 kişinin IQ puanlarına ilişkin bir örnek verilmiştir:
+
+.. code-block:: python
+
+   import random
+
+   for _ in range(10):
+       val = random.gauss(100, 15)
+       print(val, end=' ')
+
+Aşağıda normal dağılmış rastgele sayılar bir listede toplanıp daha sonra ``matplotlib`` kütüphanesi ile bunların
+histogramı çizilmiştir. Çizilen histogramın çan eğrisine benzediğine dikkat ediniz.
+
+.. code-block:: python
+
+   import random
+
+   vals = []
+
+   for _ in range(1000000):
+       val = random.gauss(100, 15)
+       vals.append(val)
+
+   import matplotlib.pyplot as plt
+
+   plt.hist(vals, bins=200)
+   plt.show()
+
+randint Fonksiyonu
+------------------
+
+``random`` modülündeki ``randint`` isimli fonksiyon ``[a, b]`` aralığında rastgele bir tamsayı (``int`` türden sayı)
+üretir. Yani ``randint`` fonksiyonu yalnızca tamsayı değerlerinden oluşan *kesikli düzgün (discrete uniform) dağılıma*
+uygun rastgele sayılar üretmektedir. Fonksiyonda aralığın her iki değerinin de üretime dahil olduğuna dikkat ediniz.
+
+.. code-block:: python
+
+   import random
+
+   for i in range(10):
+       result = random.randint(10, 20)
+       print(result)
+
+Yazı-Tura Denemesi ve Büyük Sayılar Yasası
+------------------------------------------
+
+Biz ``randint`` fonksiyonu ile yazı-tura denemesi yapabiliriz. Yazı tura işlemini belli miktarda yapıp oranlara bakarsak
+gitgide sonucun 0.5'e yakınsadığını görürüz. Buna istatistikte *büyük sayılar yasası (law of large numbers)*
+denilmektedir.
+
+.. code-block:: python
+
+   import random
+
+   def head_tail(n):
+       head = 0
+       tail = 0
+
+       for _ in range(n):
+           result = random.randint(0, 1)
+           if result == 0:
+               head += 1
+           else:
+               tail += 1
+       return head / n, tail / n
+
+   head, tail = head_tail(10)
+   print(head, tail)
+
+   head, tail = head_tail(1000)
+   print(head, tail)
+
+   head, tail = head_tail(1000000)
+   print(head, tail)
+
+   head, tail = head_tail(100000000)
+   print(head, tail)
+
+choice Fonksiyonu
+-----------------
+
+``random`` modülündeki ``choice`` isimli fonksiyon bir *sequence container'ı* yani ``[...]`` ile indekslenebilen bir
+nesneyi parametre olarak alır. O nesnedeki rastgele bir elemanı geri dönüş değeri olarak verir.
+
+.. code-block:: python
+
+   import random
+
+   a = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   result = random.choice(a)
+   print(result)
+
+sample Fonksiyonu
+-----------------
+
+``random`` modülündeki ``sample`` isimli fonksiyon indekslenebilir (yani ``[]`` ile kullanılabilen) bir nesneyi ve bir
+de eleman sayısını parametre olarak alır. O nesneden o miktarda elemanı rastgele seçer. (Buna istatistikte *rassal
+örnekleme (random sampling)* denilmektedir.) Fonksiyon bize rastgele değerlerden oluşan bir liste vermektedir.
+Fonksiyonun geri döndürdüğü listede aynı elemanlardan bulunmayacağına dikkat ediniz. ``sample`` fonksiyonunun geri
+döndürdüğü listedeki eleman sıralaması rastgeledir. ``sample`` fonksiyonunun parametrik yapısı şöyledir:
+
+.. code-block:: python
+
+   random.sample(population, k, *, counts=None)
+
+.. code-block:: python
+
+   import random
+
+   a = ['ali', 'veli', 'selami', 'ayşe', 'fatma', 'sacit', 'süleyman']
+
+   result = random.sample(a, 3)
+   print(result)
+
+Sayısal Lotoda Kolon Üretimi
+----------------------------
+
+Sayısal lotoda rastgele bir kolon oynamak için bu fonksiyondan faydalanabiliriz. Örneğin:
+
+.. code-block:: python
+
+   column = random.sample(range(1, 50), 6)
+
+Burada fonksiyon bize 1 ile 50 arasında (50 dahil değil) 6 değerden oluşan bir liste verecektir. Bu 6 değerden hiçbiri
+diğeri ile aynı olmayacaktır.
+
+.. code-block:: python
+
+   import random
+
+   column = random.sample(range(1, 50), 6)
+   print(column)
+
+Peki sayısal lotoda bir kolon oynayan kodu ``randint`` fonksiyonunu kullanarak yazabilir miydik? İlk akla gelecek yöntem
+genellikle aşağıdaki gibi olmaktadır:
+
+.. code-block:: python
+
+   import random
+
+   column = []
+   for i in range(6):
+       while True:
+           val = random.randint(1, 49)
+           if val not in column:
+               column.append(val)
+               break
+
+   print(column)
+
+Buradaki yöntem iyi bir yöntem değildir. Burada rastgele üretilen değer daha önceden listede varsa yeniden değer
+üretilmiştir. Böylece listede aynı değerden birden fazla kez olması engellenmiştir. Tabii aynı işlemi küme kullanarak da
+yapabilirdik:
+
+.. code-block:: python
+
+   import random
+
+   s = set()
+
+   while len(s) != 6:
+       val = random.randint(1, 49)
+       s.add(val)
+
+   column = list(s)
+   print(column)
+
+Aklınıza şöyle bir çözüm de gelebilir: Biz sayıları ``numbers`` isminde listede toplayalım. Sonra listeden ``choice``
+fonksiyonuyla rastgele bir sayı seçelim. Sonra o sayıyı ``column`` listesine ekleyip, ``numbers`` listesinden silelim:
+
+.. code-block:: python
+
+   import random
+
+   column = []
+   numbers = list(range(1, 50))
+   for i in range(6):
+       val = random.choice(numbers)
+       column.append(val)
+       numbers.remove(val)
+
+   print(column)
+
+Bu yöntem de aslında etkin değildir. Çünkü ``numbers`` listesinden ``remove`` metoduyla silme yapılırken aslında listede
+içsel olarak bir kaydırma yapılmaktadır. Bu da her ne kadar biz görmüyor olsak da bir zaman kaybı oluşturacaktır. Bu tür
+durumlarda bir kaydırmayı engellemek için mantıksal olarak liste küçültme yöntemi uygulanmaktadır. Aşağıdaki kodda
+``numbers`` listesinden çekilen rastgele eleman ``column`` listesine eklenmiştir. Ancak o eleman son eleman ile yer
+değiştirilerek liste küçültülmüştür. Bu daha iyi bir çözümdür.
+
+.. code-block:: python
+
+   import random
+
+   numbers = list(range(1, 50))
+   column = []
+
+   for i in range(6):
+       val = random.randint(1, 50 - i)
+       column.append(numbers[val])
+       numbers[val] = numbers[49 - i - 1]
+
+   print(column)
+
+random Modülü, enumerate Fonksiyonu ve Faaliyet Alanları
+========================================================
+
+sample Fonksiyonunda counts Parametresi
+---------------------------------------
+
+``sample`` fonksiyonundaki ``counts`` parametresi birinci parametredeki nesnenin eleman sayısı kadar olmalıdır. Bu
+parametre aslında ağırlıklandırmak için kullanılmaktadır. Yani örneğin:
+
+.. code-block:: python
+
+   result = random.sample(['ali', 'veli', 'selami'], 5, counts=[3, 2, 1])
+
+çağrısı aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+   result = random.sample(['ali', 'ali', 'ali', 'veli', 'veli', 'selami'], 5)
+
+``counts`` parametresine belli bir değer girildiğinde artık ``sample`` fonksiyonunun geri döndürdüğü liste aynı
+elemanlardan oluşabilmektedir.
+
+``counts`` parametresinin isimli kullanılmak zorunda olduğuna dikkat ediniz.
+
+.. code-block:: python
+
+   import random
+
+   a = ['ali', 'veli', 'selami']
+
+   result = random.sample(a, 4, counts=[10, 5, 2])
+   print(result)
+
+choices Fonksiyonu
+------------------
+
+``random`` modülündeki ``choices`` fonksiyonu ``sample`` fonksiyonuna benzemektedir. ``sample`` fonksiyonu iadesiz
+(without replacement) çekim yaparken ``choices`` fonksiyonu iadeli (with replacement) çekim yapmaktadır. Fonksiyonun
+parametrik yapısı şöyledir:
+
+.. code-block:: python
+
+   random.choices(population, weights=None, *, cum_weights=None, k=1)
+
+İsimli kullanılmak zorunda olan ``k`` parametresi kaç elemanlık çekim yapılacağını belirtmektedir. Buradaki ``weights``
+parametresi ``sample`` fonksiyonundaki ``counts`` parametresi gibidir.
+
+.. code-block:: python
+
+   import random
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   result = random.choices(names, k=3)
+   print(result)
+
+   result = random.sample(names, k=7)
+   print(result)
+
+randrange Fonksiyonu
+--------------------
+
+``random`` modülündeki ``randrange`` fonksiyonu parametrik kullanım bakımından ``range`` fonksiyonuna benzemektedir.
+Fonksiyon parametreleriyle belirtilen ``range`` arasında rastgele bir sayı verir. Tamsayı üretmektedir. Örneğin:
+
+.. code-block:: python
+
+   result = random.randrange(0, 10, 2)
+
+Burada aslında biz 0, 2, 4, 6, 8 sayıları arasında rastgele bir sayı üretmiş oluruz. Fonksiyon aşağıdaki gibi
+yazılabilir:
+
+.. code-block:: python
+
+   def myrandrange(start, stop, step):
+       return random.choice(range(start, stop, step))
+
+.. code-block:: python
+
+   import random
+
+   for i in range(10):
+       result = random.randrange(0, 10, 2)
+       print(result)
+
+shuffle Fonksiyonu
+------------------
+
+``random`` modülündeki ``shuffle`` isimli fonksiyon karıştırma işlemini yapar. Fonksiyonun parametresinin bir liste
+olması gerekir. Karıştırma *in-place* biçimde yapılmaktadır. (Örneğin demetler değiştirilebilir olmadıkları için
+``shuffle`` fonksiyonu ile karıştırılamazlar.)
+
+.. code-block:: python
+
+   import random
+
+   a = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   print(a)
+   random.shuffle(a)
+   print(a)
+
+Karıştırma Algoritması
+----------------------
+
+Aslında karıştırma algoritması çok kolaydır. Genellikle izlenen yol dizinin tüm elemanlarını sırasıyla rastgele elemanla
+yer değiştirme yöntemidir. Aşağıda bu yöntem uygulanmıştır.
+
+.. code-block:: python
+
+   import random
+
+   def myshuffle(a):
+       for i in range(len(a)):
+           k = random.randrange(len(a))
+           a[k], a[i] = a[i], a[k]
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+   myshuffle(names)
+   print(names)
+
+Demetin Karıştırılması
+----------------------
+
+Bir demeti karıştırmak istersek bunu nasıl yapabiliriz? Tabii yöntemlerden biri *önce demet elemanlarından bir liste
+elde etmek, sonra listeyi karıştırmak, sonra da yeniden demet oluşturmak* olabilir:
+
+.. code-block:: python
+
+   import random
+
+   names = ('ali', 'veli', 'selami', 'ayşe', 'fatma')
+
+   result = list(names)
+   random.shuffle(result)
+   result = tuple(result)
+
+   print(result)
+
+Aslında ``sample`` fonksiyonu da kendi içerisinde rastgele bir dizilim vermektedir. ``sample`` fonksiyonunun in-place
+işlem yapmadığını anımsayınız. Bu durumda ``sample`` fonksiyonunda uzunluk parametresini nesnenin uzunluğu kadar
+girersek bir karıştırma işlemi yapmış oluruz:
+
+.. code-block:: python
+
+   import random
+
+   names = ('ali', 'veli', 'selami', 'ayşe', 'fatma')
+
+   result = tuple(random.sample(names, len(names)))
+
+   print(result)
+
+Kart Destesi Örneği
+-------------------
+
+Aşağıdaki örnekte bir oyun kartı destesi oluşturulmuş sonra da bu deste dört oyuncuya dağıtılmıştır. Ancak oyunculara
+dağıtılan kartlar sıraya da dizilmiştir. Bu örnekte önce kartları bir demet listesi biçiminde oluşturuyorduk:
+
+.. code-block:: python
+
+   colors = {'Sinek': 0, 'Maça': 1, 'Karo': 2 , 'Kupa': 3}
+   ctypes = {'2': 0, '3': 1, '4': 2, '5': 3, '6': 4, '7': 5, '8': 6, '9': 7,
+           '10': 8, 'Vale': 9, 'Kız': 10, 'Papaz': 11, 'As': 12}
+
+   def build_deck():
+       deck = []
+       for ctype in ctypes:
+           for color in colors:
+               deck.append((color, ctype))
+       return deck
+
+Sonra kartları belli bir pozisyondan kesen fonksiyon yazdık:
+
+.. code-block:: python
+
+   def cut_deck(deck, pos):
+       deck[:pos], deck[pos:] = deck[pos:], deck[:pos]
+
+Kartların dağıtılması için aşağıdaki gibi bir fonksiyon yazdık:
+
+.. code-block:: python
+
+   def deal_deck(deck):
+       return deck[0:NCARDS:4], deck[1:NCARDS:4], deck[2:NCARDS:4], deck[3:NCARDS:4]
+
+Burada dağıtım tıpkı kart oyunlarındaki gibi yapılmıştır. Burada kağıtların soldan (yani saat yönünde) dağıtıldığını
+varsayıyoruz. ``player1`` dağıtan kişinin solundaki kişiyi temsil etmektedir. Kağıtlar dağıtıldıktan sonra genellikle
+oyuncular onları sıraya dizer. Burada oyuncuların elindeki kartlar bir demet listesi biçimindedir. Bu listenin doğrudan
+sort edilmesi işimizi görmez. ``sort`` fonksiyonunun ``key`` parametresi bir fonksiyon almaktadır. Listenin iki
+elemanını bu fonksiyona sokup fonksiyon sonucundaki değeri referans alarak sıraya dizme yapmaktadır. O halde bizim bir
+kartı sayıya dönüştüren bir fonksiyona ihtiyacımız olacaktır. Bu fonksiyonu aşağıdaki gibi yazdık:
+
+.. code-block:: python
+
+   def comparer(card):
+       return ctypes[card[1]] * 4 + colors[card[0]]
+
+Programın ana kısmı da şöyledir:
+
+.. code-block:: python
+
+   def main():
+       deck = build_deck()
+       random.shuffle(deck)
+       cut_deck(deck, 25)
+
+       player1, player2, player3, player4 = deal_deck(deck)
+       sort_deck(player1)
+       sort_deck(player2)
+       sort_deck(player3)
+       sort_deck(player4)
+
+       print(player1)
+       print('-' * 20)
+       print(player2)
+       print('-' * 20)
+       print(player3)
+       print('-' * 20)
+       print(player4)
+
+   main()
+
+.. code-block:: python
+
+   import random
+
+   NCARDS = 52
+
+   colors = {'Sinek': 0, 'Maça': 1, 'Karo': 2 , 'Kupa': 3}
+   ctypes = {'2': 0, '3': 1, '4': 2, '5': 3, '6': 4, '7': 5, '8': 6, '9': 7,
+             '10': 8, 'Vale': 9, 'Kız': 10, 'Papaz': 11, 'As': 12}
+
+   def build_deck():
+       deck = []
+       for ctype in ctypes:
+           for color in colors:
+               deck.append((color, ctype))
+       return deck
+
+   def cut_deck(deck, pos):
+       deck[:pos], deck[pos:] = deck[pos:], deck[:pos]
+
+   def deal_deck(deck):
+       return deck[0:NCARDS:4], deck[1:NCARDS:4], deck[2:NCARDS:4], deck[3:NCARDS:4]
+
+   def comparer(card):
+       return ctypes[card[1]] * 4 + colors[card[0]]
+
+   def sort_deck(deck):
+       deck.sort(key=comparer, reverse=True)
+
+   deck = build_deck()
+   random.shuffle(deck)
+   cut_deck(deck, 25)
+
+   player1, player2, player3, player4 = deal_deck(deck)
+   sort_deck(player1)
+   sort_deck(player2)
+   sort_deck(player3)
+   sort_deck(player4)
+
+   print(player1)
+   print('-' * 20)
+   print(player2)
+   print('-' * 20)
+   print(player3)
+   print('-' * 20)
+   print(player4)
+
+Rastgele Sayılarla pi Sayısının Elde Edilmesi
+---------------------------------------------
+
+Şimdi rastgele sayılar üreterek komik bir biçimde pi sayısını elde edelim. Bunun için bir birim çemberdeki dörtte birlik
+daire dilimini dikkate alırız. Bu dörtte birlik daire dilimi aslında 1x1'lik bir karenin içerisindedir. ``[0, 1]``
+aralığında ``x`` ve ``y`` için iki rastgele sayı üreterek bu kare içerisinde rastgele noktalar elde ederiz. Kare
+içerisinde elde ettiğimiz noktaların bazıları aynı zamanda bu daire diliminin de içerisinde olacaktır. Toplam nokta
+sayısı ``n`` tane olsun. Bu ``n`` tane noktanın ``k`` tanesi aynı zamanda daire diliminin de içerisinde olsun. Buradaki
+1x1'lik karenin daire dilimine oranı ``n`` değerinin ``k`` değerine oranına eşit olmalıdır:
+
+.. code-block:: text
+
+   n / k = 1 / (pi / 4)
+
+Burada içler dışlar çarpımı ile pi değeri çekilirse şu sonuç bulunur:
+
+.. code-block:: text
+
+   pi = 4 * k / n
+
+Tabii buradaki ``n`` değerini ne kadar artırırsak pi'ye o kadar daha çok yaklaşırız.
+
+Aşağıda bu örnek verilmiştir.
+
+.. code-block:: python
+
+   import random
+   import math
+
+   def getpi(n):
+       k = 0
+       for _ in range(n):
+           x = random.random()
+           y = random.random()
+           distance = math.sqrt(x ** 2 + y ** 2)
+           if distance < 1:
+               k += 1
+       return 4 * k / n
+
+   pi = getpi(1000)
+   print(pi)
+
+   pi = getpi(10000)
+   print(pi)
+
+   pi = getpi(100000)
+   print(pi)
+
+   pi = getpi(1000000)
+   print(pi)
+
+   pi = getpi(10000000)
+   print(pi)
+
+enumerate Fonksiyonu
+--------------------
+
+``enumerate`` isimli built-in fonksiyon bizden dolaşılabilir bir nesne alır, bize dolaşılabilir bir nesne verir.
+``enumerate`` fonksiyonunun verdiği dolaşılabilir nesne dolaşıldığında iki elemanlı demetler elde edilecektir. Öyle ki
+bu demetlerin ilk elemanları 0'dan başlayan indeks numarasından ikinci elemanları da bizim verdiğimiz dolaşılabilir
+nesnedeki elemanlardan oluşur. Örneğin:
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   for t in enumerate(names):
+       print(t)
+
+Buradan sırasıyla ``(0, 'ali'), (1, 'veli'), (2, 'selami'), (3, 'ayşe'), (4, 'fatma')`` biçiminde demetler elde
+edilecektir. Tabii biz genellikle unpack yaparak demet elemanlarını elde ederiz:
+
+.. code-block:: python
+
+   for index, x in enumerate(names):
+       print(index, x)
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   iterator = enumerate(names)
+   for t in iterator:
+       print(t)
+
+   iterator = enumerate(names)
+   for index, x in iterator:
+       print(index, x)
+
+   for index, x in enumerate(names):
+       print(index, x)
+
+``enumerate`` fonksiyonu dolaşılabilir bir nesneyi ``for`` döngüsü ile dolaşırken hem elemanların index numaralarını hem
+de elemanların değerlerini elde etmek için kullanılmaktadır. ``enumerate`` fonksiyonunun bir parametresi daha vardır. Bu
+ikinci parametreye default olarak 0 değeri verilmiştir. Bu parametre indeksin nereden başlatılacağını belirtir. Örneğin:
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   for t in enumerate(names, 10):
+       print(t)
+
+Burada artık şu demetler elde edilecektir: ``(10, 'ali'), (11, 'veli'), (12, 'selami'), (13, 'ayşe'), (14, 'fatma')``
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   for t in enumerate(names, 10):
+       print(t)
+
+Değişkenlerin Faaliyet Alanları
+-------------------------------
+
+Python'da biz bir değişkene ilk kez değer atadığımızda o değişkeni yaratmış oluruz. Ancak her değişken programın her
+yerinde kullanılamaz. Bir değişkenin kullanılabildiği program aralığına *faaliyet alanı (scope)* denilmektedir.
+Python'da değişkenler faaliyet alanları bakımından üç gruba ayrılmaktadır:
+
+1) Yerel Değişkenler (Local Variables)
+2) Global Değişkenler (Global Variables)
+3) Sınıf Değişkenleri (Class Variables)
+
+Biz sınıf değişkenlerini *sınıflar* konusunda ele alacağız.
+
+Python'da *değişken (variable)* ile *nesne (object)* kavramları farklı anlamlara gelmektedir. Değişkenler isimli olan
+varlıklardır. Değişkenler adres tutarlar. Değişkenlerin içerisindeki adresteki varlıklara *nesne (object)*
+denilmektedir. Örneğin:
+
+.. code-block:: python
+
+   a = 10
+   b = a
+
+Burada ``a`` ve ``b`` iki ayrı değişkendir. Ancak aynı nesnenin adresini tutmaktadır. Yani bu kod parçasında iki
+değişken fakat tek bir nesne vardır.
+
+Yukarıda da belirttiğimiz gibi değişkenler onlara ilk kez değer atandığında yaratılmaktadır. Fonksiyon içerisinde
+yaratılan değişkenlere *yerel değişkenler (local variables)* denilmektedir. Yerel değişkenler yaratıldıkları noktadan
+yaratıldıkları fonksiyonun sonuna kadarki bölgede faaliyet gösterirler. Başka yerden kullanılamazlar. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       x = 10;     # x bir yerel değişken
+       print(x)    # geçerli, x burada faaliyet gösteriyor
+
+   print(x)        # error! x burada kullanılamaz, burada faaliyet göstermiyor.
+
+Farklı fonksiyonlarda aynı isimli yerel değişkenler farklı değişkenlerdir. Bunlar birbirlerine karışmazlar. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       x = 10
+       print(x)
+
+   def bar():
+       x = 20
+       print(x)
+
+Burada ``foo`` fonksiyonundaki ``x`` ile ``bar`` fonksiyonundaki ``x`` farklı değişkenlerdir.
+
+Fonksiyonların parametre değişkenleri de yerel değişkenler gibi yalnızca ilişkin oldukları fonksiyona kullanılabilirler.
+Farklı fonksiyonların aynı isimli parametre değişkenleri farklı değişkenlerdir, birbirine karışmazlar. Örneğin:
+
+.. code-block:: python
+
+   def foo(x):         # bu x foo'ya özgü bir x
+       print(x)
+
+   def bar(x):         # bu x bar'a özgü bir x
+       print(x)
+
+Bir değişken fonksiyonların dışında yaratılmışsa böyle değişkenlere global değişkenler denilmektedir. Global değişkenler
+yaratıldıkları yerden dosyanın sonuna kadar her yerde (fonksiyonların içerisinde de) kullanılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+   a = 10
+
+   def foo():
+       print(a)            # global olan a
+
+   def bar():
+       print(a)            # global olan a
+
+   foo()
+   bar()
+
+Tabii global fonksiyonların isimleri de birer global değişkendir.
+
+Bir fonksiyon içerisinde global değişkenle aynı isimli bir değişkene atama yapılırsa bu durum global değişkene atama
+yapıldığı anlamına gelmez. Aynı isimli yeni bir yerel değişken yaratılır. Atama ona yapılmış olur. Örneğin:
+
+.. code-block:: python
+
+   x = 10
+
+   def foo():
+       x = 20              # x yeni bir yerel değişken, global olan değil
+       print(x)            # buradaki x yerel olan x
+
+   foo()
+   print(x)                # buradaki x global x, zaten yerel x burada faaliyet göstermiyor, 10 çıkacak
+
+Fonksiyonların parametre değişkenleri de o fonksiyonda yaratılmış yerel değişkenler gibi ele alınmaktadır. Yani bir
+fonksiyonun global bir değişkenle aynı isimli bir parametre değişkeni olabilir. Fonksiyon içerisinde bu değişken
+kullanıldığında global olan değil parametre değişkeni olan kullanılmış olur. Örneğin:
+
+.. code-block:: python
+
+   x = 10
+   def foo(x):
+       print(x)            # burada global değişken değil parametre değişkeni yazdırılıyor
+       x = 20              # burada global değişkene değil parametre değişkenine değer atanıyor
+
+   foo(100)
+
+global Bildirimi
+----------------
+
+Bazen bir fonksiyonun global bir değişkeni değiştirmesi istenebilir. Bu durumda yorumlayıcıya bunun açıkça belirtilmesi
+gerekir. Bu işlem ``global`` bildirimi ile yapılmaktadır. ``global`` bildiriminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+   global <değişken listesi>
+
+Örneğin:
+
+.. code-block:: python
+
+   global x
+   global y, z, k
+
+``global`` bildirimi Python'da aslında bir deyim statüsündedir. Bir fonksiyonun herhangi bir yerine yerleştirilebilir.
+Program akışının o noktaya gelmesiyle etki gösterir. Örneğin:
+
+.. code-block:: python
+
+   a = 10
+
+   def foo():
+       global a
+       a = 20      # global olan a
+       print(a)    # global olan a
+
+   foo()
+   print(a)        # 20
+
+Burada artık ``foo``'nun içerisindeki ``a`` global olan ``a``'dır. Dolayısıyla ``foo``'nun içerisinde global olan
+``a``'ya 20 atanmıştır. ``global`` bildirimi fonksiyon içerisinde bir global değişkenin değerini değiştirmek için
+kullanılır. Yoksa global değişkenin değeri değiştirilmeyecekse zaten global değişkenler doğrudan fonksiyonlar içerisinde
+kullanılabildiği için bu bildirimi yapmanın bir anlamı kalmamaktadır. Örneğin:
+
+.. code-block:: python
+
+   a = 10
+
+   def foo():
+       global a    # geçerli, ancak burada global bildirimine gerek yok
+
+       print(a)    # global olan a
+
+   foo()
+
+Bir fonksiyon içerisinde önce bir global değişken kullanılmışsa artık aynı isimli bir yerel değişken yaratılamaz. Eğer
+yaratılmak istenirse bu durum error oluşturur. Örneğin:
+
+.. code-block:: python
+
+   a = 10
+
+   def foo():
+       print(a)
+       a = 20          # geçersiz! çünkü daha önce aynı isimli global değişken fonksiyonda kullanılmış
+       print(a)
+
+   foo()
+
+Fonksiyon içerisinde önce bir global değişken kullanılıp sonra aynı değişkene ilişkin ``global`` bildirimi de yapamayız.
+Örneğin:
+
+.. code-block:: python
+
+   a = 10
+
+   def foo():
+       print(a)        # global olan a
+       global a        # error önce bir global değişken kullanılıp sonra o değişkene ilişkin global bildirimi yapılamaz!
+       a = 20
+       print(a)
+
+   foo()
+
+C/C++, Java, C# gibi dillerde fonksiyonlar ve metotlar içerisinde ayrıca bloklarla yeni faaliyet alanları
+oluşturulabilmektedir. Python'da böyle bir durum söz konusu değildir. Python'da biz ``for`` döngüsü, ``if`` deyimi vs.
+içinde bir değişken yarattığımızda o değişkeni bu deyimlerin dışında da kullanabiliriz. Yani Python'da fonksiyonun
+içerisindeki bloklar ayrı bir faaliyet alanı belirtmemektedir. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       for i in range(10):
+           print(i)
+           x = 10
+
+       print(x)        # geçerli
+       print(i)        # geçerli
+
+global Bildiriminde Henüz Yaratılmamış Değişken
+-----------------------------------------------
+
+``global`` bildiriminde henüz ilgili global değişken yaratılmamış olabilir. Bu durum geçerlidir. Eğer ``global``
+bildirimi görüldüğünde global değişken yaratılmadıysa yine de bu bildirim global bir değişkeni belirtir. Ancak bu
+bildirim bu değişkenin yaratılmasına yol açmamaktadır.
+
+.. code-block:: python
+
+   def foo():
+       global a
+
+       print(a)            # error! henüz global değişken yaratılmadı
+
+   foo()
+   print(a)                # error! henüz global değişken yaratılmadı
+
+Eğer ``global`` bildiriminden sonra ilgili değişkene fonksiyonda değer atanırsa gerçekten global değişken de yaratılmış
+olmaktadır. Yani ``global`` bildirimi global değişkenin yaratılmasına yol açmaz, ancak ``global`` bildiriminden sonra
+fonksiyon içerisinde bu değişkene değer atanırsa global değişken yaratılmış olur. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       global a
+
+       a = 10          # geçerli, global değişken daha önce yaratılmamış olsa bile şimdi yaratılıyor
+
+   foo()
+   print(a)            # geçerli 10 değeri ekrana yazdırılacak
+
+Değişken Ömrü, map ve zip Fonksiyonları, İç İçe Fonksiyonlar
+============================================================
+
+Değişkenlerin Ömrü
+------------------
+
+Bir değişken (nesneyi kastetmiyoruz) programın belli bir aşamasında yaratılır, bir süre faaliyet gösterdikten sonra yok
+edilir. Değişkenin bellekte kaldığı zaman aralığına *ömür (duration)* denilmektedir.
+
+- Python'da bir yerel değişken fonksiyon çağrıldıktan sonra akış o değişkene ilk kez değer atandığı noktaya geldiğinde
+  yaratılır, akış o fonksiyon bittiğinde değişken otomatik olarak yok edilir. Yani yerel değişkenler fonksiyon
+  çağrılmadan bellekte yer kaplamazlar. Fonksiyon bittiğinde de yok edilmiş olurlar. Zaten bir yerel değişkenin
+  fonksiyon dışında kullanılamamasının temel nedeni de budur. Örneğin:
+
+  .. code-block:: python
+
+     def foo():
+         x = 10
+         # ...
+
+     print(x)        # error!
+
+  Burada ``x`` henüz fonksiyon çağrılmadığına göre ya da çağrılıp sonlandığına göre aslında yaşamamaktadır. Bu nedenle
+  biz ``x``'i fonksiyonun dışında kullanamayız.
+
+- Fonksiyonların parametre değişkenleri de fonksiyon çağrıldığında yaratılır, fonksiyon sonlandığında otomatik olarak
+  yok edilir. Bir fonksiyon çağrıldığında önce parametre değişkenleri yaratılır, sonra argümanlardan parametre
+  değişkenlerine atama yapılır, ondan sonra akış fonksiyona aktarılır. Örneğin:
+
+  .. code-block:: python
+
+     def foo(a, b):
+         pass
+
+     foo(10, 20)
+
+  Burada fonksiyon çağrıldığında önce ``a`` ve ``b`` yaratılır. Sonra ``a = 10``, ``b = 20`` atamaları yapılır. Sonra da
+  programın akışı fonksiyona aktarılır. Fonksiyon sonlandığında da ``a`` ve ``b`` yok edilir.
+
+- Bir global değişken o değişkene ilk kez değer atandığında yaratılır, program sonuna kadar yaşamaya devam eder. Bu
+  nedenle global değişkenler her yerden yani fonksiyonlardan da kullanılabilmektedir. Örneğin:
+
+  .. code-block:: python
+
+     x = 10
+
+     def foo():
+         print(x)
+
+     print(x)
+     foo()
+
+Nesnelerin Ömrü ve Çöp Toplayıcı
+--------------------------------
+
+Bir değişkenin ne zaman yaratılıp ne zaman yok edildiğini yukarıda açıkladık. Peki değişkenlerin gösterdikleri nesneler
+ne zaman yaratılıp yok edilmektedir? Örneğin:
+
+.. code-block:: python
+
+   x = 10
+   x = 20
+
+Burada ``x`` değişkeni yaratılırken aynı zamanda ``int`` bir nesne de yaratılır. Daha sonra ``int`` türü *değiştirilemez
+(immutable)* olduğu için yeni bir ``int`` nesnesi yaratılıp ``x`` değişkeni artık o yeni yaratılan ``int`` nesnesini
+gösterecektir. Peki eski nesneye ne olacaktır? İşte Python'da *çöp toplayıcı (garbage collector)* denilen mekanizma bir
+nesneyi hiçbir değişken göstermiyorsa artık o nesneyi arka planda bellekten silmektedir. Çöp toplama tamamen yorumlayıcı
+sistem tarafından yönetilir. Dolayısıyla programcı bu konuda bir şey yapmaz. Örneğin:
+
+.. code-block:: python
+
+   def foo(a):             # bu noktada int nesneyi x ve a gösteriyor
+       pass                # fonksiyon bittiğinde a yok edilecek, böylece int nesneyi yalnızca x gösterir
+                           # durumda olacaktır.
+
+   def bar():
+       x = 10              # bu noktada int nesneyi yalnızca x gösteriyor
+       foo(x)
+       print(x)            # bu noktada yine int nesnesi yalnızca x gösteriyor
+
+   bar()
+
+Buradaki kod parçasında önce ``bar`` fonksiyonu çağrılmıştır. ``bar`` fonksiyonunun içerisinde yerel ``x`` değişkeni
+yaratılmıştır. Bu yerel ``x`` değişkeni içerisinde 10 değeri olan bir ``int`` nesneyi göstermektedir. Sonra ``foo``
+fonksiyonu çağrılmış ve bu ``x`` değişkeninin içerisindeki adres ``foo`` fonksiyonunun ``a`` parametre değişkenine
+atanmıştır. Artık içerisinde 10 olan ``int`` nesnesini iki değişken gösteriyor durumdadır. ``foo`` bitince ``a``
+parametre değişkeni yok edilecektir. Akış ``bar`` fonksiyonuna geri döndüğünde artık yine nesneyi yalnızca ``x``
+değişkeni gösteriyor durumdadır. Nihayet ``bar`` da bitince artık ``x`` de yok edilecek ve nesneyi hiçbir değişken
+göstermiyor durumda olacaktır. İşte bu durumda yorumlayıcının çöp toplayıcı mekanizması devreye girecek ve çöp haline
+gelmiş içerisinde 10 olan nesneyi silecektir.
+
+Aşağıdaki örnekte döngünün her yinelenmesinde yeni bir ``int`` nesne yaratılır, ancak öncekiler çöp toplayıcı tarafından
+yok edilir.
+
+.. code-block:: python
+
+   i = 0
+   for _ in range(100):
+       print(id(i))            # her defasında değişik bir adres yazdırılacaktır
+       i += 1
+
+Python standart dokümanlarında çöp toplayıcının kullandığı yöntem ve algoritma açıklanmamıştır. Bu nedenle çöp
+toplayıcılar arasında işleyiş bakımından farklılıklar olabilmektedir. CPython gerçekleştirimi *referans sayacı
+(reference counting)* temelinde bir çöp toplama mekanizması kullanmaktadır.
+
+map Fonksiyonu
+--------------
+
+Python'da çokça kullanılan *built-in* bir fonksiyon da ``map`` isimli fonksiyondur. Bu fonksiyon bizden bir fonksiyonu
+ve dolaşılabilir bir nesneyi parametre olarak alır. Bize bir dolaşım (iterator) nesnesi verir. ``map`` fonksiyonunun
+verdiği dolaşım nesnesi dolaşıldığında bizim verdiğimiz dolaşılabilir nesnenin elemanları verdiğimiz fonksiyona argüman
+yapılıp fonksiyonun geri dönüş değerleri elde edilecektir. Bizim ``map`` fonksiyonuna verdiğimiz fonksiyonun bir
+parametresi olmak zorundadır. Örneğin:
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+   def foo(x):
+       return x * x
+
+   m = map(foo, a)
+
+   for val in m:
+       print(val, end=' ')
+
+Burada biz ``map`` fonksiyonunun verdiği dolaşım nesnesini dolaştığımızda aslında liste içerisindeki sayıların
+karelerini elde ederiz. Dolaşım nesnelerinin bir kere dolaşıldığında bittiğini anımsayınız. Programcılar genellikle ara
+bir değişken kullanmadan ``map`` fonksiyonunun verdiği nesneyi doğrudan dolaşırlar. Örneğin:
+
+.. code-block:: python
+
+   for val in map(foo, a):
+       print(val, end=' ')
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+
+   def square(x):
+       return x * x
+
+   iterable = map(square, a)
+
+   x = list(iterable)
+   print(x)
+
+   for x in map(square, a):
+       print(x, end=' ')
+
+Aşağıdaki örnekte isimlerin karakter uzunlukları elde edilmektedir.
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   for x in map(len, names):
+       print(x, end=' ')
+
+Aşağıdaki örnekte yazı içerisindeki sayılar toplanmaktadır.
+
+.. code-block:: python
+
+   s = '1 2 3 4 5'
+
+   total = 0
+   for x in map(int, s.split()):
+       total += x
+
+   print(total)
+
+Built-in ``sum`` fonksiyonu dolaşılabilir bir nesne alıp onun tüm elemanlarının toplamına geri dönmektedir. O halde
+yukarıdaki örneği daha kompakt bir biçimde aşağıdaki gibi oluşturabiliriz.
+
+.. code-block:: python
+
+   s = '1 2 3 4 5'
+
+   total = sum(map(int, s.split()))
+   print(total)
+
+Built-in ``max`` ve ``min`` fonksiyonları bizden dolaşılabilir bir nesne alıp onların en büyük ve en küçük elemanlarını
+verir. Aşağıdaki örnekte en uzun ismin karakter uzunluğu elde edilmiştir.
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   result = max(map(len, names))
+   print(result)
+
+Tabii ``map`` fonksiyonunun birinci parametresi bir metot da olabilir. Ancak metotlar tek başına kullanılamazlar.
+Metotlar ancak ilişkin oldukları sınıf türünden bir değişkenle ``.`` operatörü ile kullanılabilirler. Bu durumda ``map``
+fonksiyonunun birinci parametresine metot vereceksek metodu isimle değil ``<değişken>.<metot>`` biçiminde vermeliyiz.
+Örneğin:
+
+.. code-block:: python
+
+   d = {'ali': 1, 'veli': 2, 'selami': 3, 'ayşe': 4, 'fatma': 5}
+
+   names = ['ali', 'selami', 'ayşe', 'güray', 'fatma', 'veli', 'can']
+
+   for x in map(d.get, names):
+       print(x, end=' ')
+
+Burada ``names`` listesi içerisindeki her bir isim ``d.get`` metoduna sokulacak ve oradan elde edilen değerler dolaşım
+sırasında elde edilecektir. Örneğin:
+
+.. code-block:: python
+
+   s = 'ankara'
+
+   result = list(map(s.count, s))
+   print(result)
+
+Burada yazının her karakterinin yazıda kaç tane olduğuna ilişkin bir liste elde edilmektedir.
+
+.. code-block:: python
+
+   d = {'ali': 1, 'veli': 2, 'selami': 3, 'ayşe': 4, 'fatma': 5}
+
+   names = ['ali', 'selami', 'ayşe', 'güray', 'fatma', 'veli', 'can']
+
+   for x in map(d.get, names):
+       print(x, end=' ')
+
+map Fonksiyonuna Birden Fazla Dolaşılabilir Nesne Verilmesi
+-----------------------------------------------------------
+
+Aslında ``map`` fonksiyonu birden fazla dolaşılabilir nesne alabilmektedir. Bu durumda bu dolaşılabilir nesnelerin
+karşılıklı elemanları birinci parametresiyle verilen fonksiyona parametre olarak aktarılır. Yani ``map`` fonksiyonuna
+biz kaç tane dolaşılabilir nesne verirsek birinci parametre ile geçirdiğimiz fonksiyonun o kadar parametresi olmak
+zorundadır. Yine ``map`` fonksiyonu bize fonksiyonun geri dönüş değerine ilişkin dolaşım nesnesi vermektedir.
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+   b = [10, 20, 30, 40, 50]
+   c = [100, 200, 300, 400, 500]
+
+   def foo(a, b, c):
+       return a + b + c
+
+   iterable = map(foo, a, b, c)
+   for x in iterable:
+       print(x)
+
+``map`` fonksiyonuna birden fazla dolaşılabilir nesne geçirdiğimizde bunların eleman sayısı aynı olmak zorunda değildir.
+Bunlardan herhangi birinde sona gelindiğinde tüm dolaşım sonlandırılır. Aşağıdaki örnekte yalnızca iki dolaşım
+yapılacaktır.
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+   b = [10, 20]
+   c = [100, 200, 300, 400, 500]
+
+   def foo(a, b, c):
+       return a + b + c
+
+   iterable = map(foo, a, b, c)
+   for x in iterable:
+       print(x)
+
+Tabii burada ``map`` fonksiyonuna geçirdiğimiz fonksiyonun da parametresi ``*``'lı olabilir.
+
+.. code-block:: python
+
+   def foo(*a):
+       return sum(a)
+
+   a = [2, 4, 6, 8]
+   b = [1, 3, 9, 5]
+   c = [3, 6, 9, 12]
+
+   result = list(map(foo, a, b, c))
+   print(result)           # [6, 13, 24, 25]
+
+zip Fonksiyonu
+--------------
+
+Çok kullanılan built-in fonksiyonlardan biri de ``zip`` isimli fonksiyondur. Fonksiyonun parametrik yapısı şöyledir:
+
+.. code-block:: python
+
+   def zip(*iterables):
+       pass
+
+Yani fonksiyon istenildiği kadar çok dolaşılabilir nesneyi parametre olarak alabilmektedir. Başka bir deyişle ``zip``
+fonksiyonu birden fazla argümanla kullanılabilir. Ancak argümanların hepsinin dolaşılabilir nesneler olması gerekir.
+
+``zip`` fonksiyonu bizden dolaşılabilir nesneleri alır ve bize geri dönüş değeri olarak bir dolaşım nesnesi verir.
+``zip`` fonksiyonunun geri döndürdüğü dolaşım nesnesini dolaştığımızda demetler elde ederiz. Öyle demetler elde ederiz
+ki bu demetin elemanları bizim ``zip`` fonksiyonuna verdiğimiz dolaşılabilir nesnenin karşılıklı elemanlarıdır. Örneğin:
+
+.. code-block:: python
+
+   a = ['ali', 'veli', 'selami']
+   b = [10, 20, 30]
+   c = [5.2, 3.8, 4.6]
+
+   z = zip(a, b, c)
+
+   for t in z:
+       print(t)
+
+Burada ``z`` nesnesi her dolaşıldığında üç elemanlı aşağıdaki demetler elde edilecektir:
+
+.. code-block:: text
+
+   ('ali', 10, 5.2)
+   ('veli', 20, 3.8)
+   ('selami', 30, 4.6)
+
+Tabii yine genellikle programcılar ara değişken kullanmadan doğrudan ``zip`` fonksiyonunu çağırırlar. Örneğin:
+
+.. code-block:: python
+
+   for t in zip(a, b, c):
+       print(t)
+
+.. code-block:: python
+
+   a = ['ali', 'veli', 'selami']
+   b = [10, 20, 30]
+   c = [5.2, 3.8, 4.6]
+
+   z = zip(a, b, c)
+
+   for t in z:
+       print(t)
+
+``zip`` fonksiyonuna verdiğimiz dolaşılabilir nesnelerin uzunlukları aynı olmak zorunda değildir. En kısa nesne
+bittiğinde dolaşım biter. Aşağıdaki örnekte en kısa nesne 3 eleman uzunlukta olduğuna göre dolaşım üç kere devam
+edecektir.
+
+.. code-block:: python
+
+   a = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+   b = [10, 20, 30]
+   c = [5.2, 3.8, 4.6, 5.8, 9.6]
+
+   for t in zip(a, b, c):
+       print(t)
+
+Tabii biz ``zip`` fonksiyonunun bize verdiği dolaşılabilir nesneyi dolaşırken açım işlemi (unpacking) de yapabiliriz.
+
+Örneğin:
+
+.. code-block:: python
+
+   for x, y, z in zip(a, b, c):
+       pass
+
+.. code-block:: python
+
+   a = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+   b = [10, 20, 30, 40, 50]
+   c = [5.2, 3.8, 4.6, 5.8, 9.6, 3.4, 10.2]
+
+   for x, y, z in zip(a, b, c):
+       print(x, y, z)
+
+zip ile Sözlük Oluşturma
+------------------------
+
+Sözlük yaratırken kullandığımız ``dict`` fonksiyonuna biz iki elemanlı dolaşılabilir nesnelerden oluşan dolaşılabilir
+nesne verebiliyorduk. Bu durumda ``dict`` fonksiyonu ilk elemanı anahtar ikinci elemanı değer olan bir sözlük
+oluşturuyordu. O halde biz ``zip`` fonksiyonundan faydalanarak paralel iki listenin karşılıklı elemanlarından sözlük
+yapabiliriz. Örneğin:
+
+.. code-block:: python
+
+   students = ['Ahmet', 'Ayşe', 'Mehmet', 'Fatma']
+   grades = [85, 90, 78, 92]
+
+   d = dict(zip(students, grades))
+   print(d)        # {'Ahmet': 85, 'Ayşe': 90, 'Mehmet': 78, 'Fatma': 92}
+
+.. code-block:: python
+
+   students = ['Ahmet', 'Ayşe', 'Mehmet', 'Fatma']
+   grades = [85, 90, 78, 92]
+
+   d = dict(zip(students, grades))
+   print(d)        # {'Ahmet': 85, 'Ayşe': 90, 'Mehmet': 78, 'Fatma': 92}
+
+unzip İşlemi
+------------
+
+``zip`` yapılmış bir nesneyi unzip yapabiliriz. Aslında bunun için de yine ``zip`` fonksiyonunun kendisi
+kullanılmaktadır. Şöyle ki, ``zip`` fonksiyonu bize ``z`` isimli bir dolaşım nesnesi vermiş olsun. Şimdi biz bu dolaşım
+nesnesini her dolaştığımızda aslında demetler elde ederiz. O zaman biz ``zip(*z)`` çağrısını yaptığımızda bu demetleri
+sanki ``zip`` fonksiyonunun argümanları yapmış gibi oluruz. Buradan bize verilen dolaşım nesnesi dolaşıldığında eski
+değerler elde edilecektir. Örneğin:
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+   b = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+   c = [1.1, 2.2, 3.3, 4.4, 5.5]
+
+   z = zip(a, b, c)
+   x, y, z = zip(*z)
+   print(x, y, z)
+
+Burada aslında ikinci fonksiyonu şöyle çağrılmış gibi olacaktır:
+
+.. code-block:: python
+
+   x, y, z = zip((1, 'ali', 1.1), (2, 'veli', 2.2), (3, 'selami', 3.3), (4, 'ayşe', 4.4), (5, 'fatma', 5.5))
+
+Bu durumda ``zip`` fonksiyonu aslında birinci elemanlardan, ikinci elemanlardan ve üçüncü elemanlardan oluşan demetleri
+veren bir dolaşım nesnesi verecektir. Açım işleminde dolaşılabilir nesnelerin kullanıldığını anımsayınız. Bu durumda
+``x``, ``y`` ve ``z`` başlangıçtaki elemanlardan oluşan demet haline gelecektir.
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+   b = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+   c = [1.1, 2.2, 3.3, 4.4, 5.5]
+
+   z = zip(a, b, c)
+   x, y, z = zip(*z)
+   print(x, y, z)
+
+Yukarıdaki unzip işleminin daha iyi anlaşılması için aşağıdaki örneği inceleyiniz.
+
+.. code-block:: python
+
+   a = [(10, 'ali'), (20, 'veli'), (30, 'selami')]
+
+   result = zip(*a)
+   for t in result:
+       print(t)
+
+   # yukarıdakinin eşdeğeri
+
+   result = zip((10, 'ali'), (20, 'veli'), (30, 'selami'))
+   for t in result:
+       print(t)
+
+Tabii biz ``zip`` fonksiyonu ile unzip yaparak elde ettiğimiz demetleri de açabiliriz. Örneğin:
+
+.. code-block:: python
+
+   a = [(10, 'ali'), (20, 'veli'), (30, 'selami'), (40, 'ayşe'), (50, 'fatma')]
+
+   x, y = zip(*a)
+
+Burada biz ``zip(*a)`` işleminde iki elemanlı dolaşılabilir bir nesne elde etmiş olduk. Her türlü dolaşılabilir nesneyi
+açabildiğimizi (unpacking) anımsayınız. O halde bu işlemden ayrıştırılmış iki ayrı demet elde edilecektir.
+
+.. code-block:: python
+
+   a = [(10, 'ali'), (20, 'veli'), (30, 'selami'), (40, 'ayşe'), (50, 'fatma')]
+
+   x, y = zip(*a)
+   print(x)                # (10, 20, 30, 40, 50)
+   print(y)                # ('ali', 'veli', 'selami', 'ayşe', 'fatma')
+
+Aşağıdaki örnekte önce liste ``enumerate`` fonksiyonuna sokulmuş sonra oradan elde edilen dolaşılabilir nesne ``zip``
+fonksiyonuna ``*``'lı argüman olarak verilmiştir. Nasıl bir sonuç elde edildiğine dikkat ediniz.
+
+.. code-block:: python
+
+   a = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   for t in zip(*enumerate(a)):
+       print(t)
+
+Sözlük Sözlüğü Örneği
+---------------------
+
+Aşağıdaki gibi bir soruyu geldiğimiz noktaya kadarki konuları kullanarak çözmeye çalışalım.
+
+Elimizde aşağıdaki gibi üç liste olsun:
+
+.. code-block:: python
+
+   products = ['Elma', 'Portakal', 'Armut', 'Muz', 'Kiraz']
+   prices = [15, 10, 12, 20, 30]
+   stocks = [50, 30, 20, 60, 40]
+
+Amacımız da şöyle bir sözlük sözlüğü oluşturmak olsun:
+
+.. code-block:: text
+
+   {'Elma': {'fiyat': 15, 'stok': 50}, 'Portakal': {'fiyat': 10, 'stok': 30}, 'Armut': {'fiyat': 12, 'stok': 20},
+   'Muz': {'fiyat': 20, 'stok': 60}, 'Kiraz': {'fiyat': 30, 'stok': 40}}
+
+Soru aşağıdaki gibi çözülebilir.
+
+.. code-block:: python
+
+   products = ['Elma', 'Portakal', 'Armut', 'Muz', 'Kiraz']
+   prices = [15, 10, 12, 20, 30]
+   stocks = [50, 30, 20, 60, 40]
+
+   ps = []
+   for f, s in zip(prices, stocks):
+        ps.append(dict(fiyat=f, stok=s))
+
+   result = dict(zip(products, ps))
+   print(result)
+
+İç İçe (Nested) Fonksiyonlar
+----------------------------
+
+Python'da iç içe (nested) fonksiyon tanımlamaları yapılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       ...
+       def bar():
+          ...
+       ...
+
+Tabii iç fonksiyonun içerisinde de başka bir fonksiyon tanımlanabilir. Bu tür durumlarda iç fonksiyon ismi yerel bir
+değişken olmaktadır. Dolayısıyla iç fonksiyon ancak dıştaki fonksiyonun içerisinden çağrılabilir.
+
+Aşağıdaki örnekte biz ``bar`` fonksiyonunu ancak ``foo`` fonksiyonunun içerisinde ve ``bar`` tanımlandıktan sonra
+çağırabiliriz. ``bar`` fonksiyonunu dışarıdan çağıramayız:
+
+.. code-block:: python
+
+   def foo():
+       print('foo')
+       def bar():
+           print('bar')
+       bar()
+
+Burada ``bar`` ismi ``foo`` fonksiyonunun bir yerel değişkeni gibidir. Yani ``bar`` ismini ancak biz ``foo`` içerisinde
+kullanabiliriz.
+
+.. code-block:: python
+
+   def foo():
+       print('foo')
+       def bar():
+           print('bar')
+       bar()
+
+   foo()
+
+Eğer bir fonksiyon genel değil de yalnızca başka bir fonksiyonun yazımı için oluşturuluyorsa bu fonksiyonu asıl
+fonksiyonun iç fonksiyonu olarak tanımlamak iyi bir tekniktir. Çünkü dışarıdaki fonksiyonlar herkesin ilgisini çeker.
+Halbuki iç fonksiyonlar dışarıdan kullanılamayacağından dolayı zaten kişilerin ilgisini çekmez. Dolayısıyla onların
+kafalarını karıştırmaz. Örneğin 2'den parametresiyle belirtilen sayıya kadar asal sayıları bir listede toplayan bir
+fonksiyon yazmak isteyelim. Bu fonksiyon sayının asal olup olmadığını test eden ``isprime`` gibi bir fonksiyonu
+kullanıyor olsun. Bu ``isprime`` fonksiyonu dışarıyı ilgilendiren bir fonksiyon değilse bir iç fonksiyon olarak
+yazılabilir. İşte bir fonksiyon yalnızca başka bir fonksiyonun yazımında kullanılmak için oluşturuluyor ise onu iç
+fonksiyon yapmak iyi bir tekniktir. Tabii iç bir fonksiyonu onun dışındaki fonksiyon içerisinde kullanmadıktan sonra onu
+tanımlamanın da bir anlamı yoktur.
+
+.. code-block:: python
+
+   import math
+
+   def getprimes(n):
+       def isprime(val):
+           if val % 2 == 0:
+               return val == 2
+           for i in range(3, int(math.sqrt(val)) + 1, 2):
+               if val % i == 0:
+                   return False
+           return True
+
+       result = []
+       for i in range(2, n):
+           if isprime(i):
+               result.append(i)
+       return result
+
+   a = getprimes(100)
+   print(a)
+
+İç bir fonksiyon dış fonksiyonun o ana kadar yaratılmış olan yerel değişkenlerini kullanabilir. Ancak dış fonksiyon iç
+fonksiyonun yerel değişkenlerini kullanamaz. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           print(a)            # 10
+           b = 20
+           print(b)            # 20
+       bar()
+
+   foo()
+
+Burada ``bar`` fonksiyonu ``foo`` fonksiyonunun ``a`` yerel değişkenini kullanmıştır.
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           print(a)            # 10
+           b = 20
+           print(b)            # 20
+       bar()
+
+   foo()
+
+Tabii Python'da isim araması fonksiyon çağrılıp akış ilgili noktaya geldiğinde yapıldığına göre dış fonksiyonun yerel
+değişkeni iç fonksiyondan sonra da oluşturulmuş olsa eğer çağrılma sırasında bu yerel değişken yaratılmışsa iç fonksiyon
+içerisinden kullanılabilir. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           print(a)            # 10
+           print(b)            # 20
+       b = 20
+       bar()
+
+Burada ``bar`` fonksiyonu çağrıldığında ``foo`` fonksiyonunun ``b`` yerel değişkeni de yaratılmış durumda olacaktır.
+Dolayısıyla ``bar`` çağrımında bir sorun oluşmayacaktır.
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           print(a)            # 10
+           print(b)            # 20
+       b = 20
+       bar()
+
+İç bir fonksiyon içerisinde dış fonksiyonun yerel değişkeni ile aynı isimli bir değişkene atama yaptığımızda biz dış
+fonksiyonun yerel değişkenini değiştirmiş olmayız. İç fonksiyonda yeni bir yerel değişken yaratmış oluruz. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           a = 20          # bar'a ilişkin yeni bir yerel a oluşturulmaktadır
+           print(a)        # 20
+       bar()
+       print(a)            # foo'nun yerel a'sı, 10
+
+Burada ``bar`` içerisindeki ``a`` değişkenine atama yapıldığında üst fonksiyon olan ``foo`` fonksiyonunun yerel ``a``
+değişkenine atama yapılmamaktadır. ``bar`` içerisinde yeni bir yerel ``a`` değişkeni yaratılıp ona atama yapılmaktadır.
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           a = 20          # bar'a ilişkin yeni bir yerel a oluşturulmaktadır
+           print(a)        # 20
+       bar()
+       print(a)            # foo'nun yerel a'sı, 10
+
+   foo()
+
+İç fonksiyonun da iç fonksiyonu olabilir. Bu durumda iç fonksiyon tüm dış fonksiyonların yerel değişkenlerini
+kullanabilir. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           b = 20
+           def tar():
+               print(a, b)     # 10, 20
+           tar()
+       bar()
+
+   foo()
+
+Burada ``foo`` fonksiyonu ``bar`` fonksiyonunu, ``bar`` fonksiyonu da ``tar`` fonksiyonunu çağırmıştır.
+
+nonlocal Bildirimi
+------------------
+
+İç fonksiyonun dış fonksiyonun yerel değişkenini değiştirebilmesi için ``nonlocal`` bildiriminin yapılması gerekir.
+``nonlocal`` bildiriminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+   nonlocal <değişken listesi>;
+
+Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           nonlocal a
+           a = 20          # buradaki a foo'nun a'sı
+           print(a)        # foo'nun a'sı, 20
+       bar()
+       print(a)            # foo'nun a'sı, 20
+
+   foo()
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           nonlocal a
+
+           a = 20          # buradaki a foo'nun a'sı
+           print(a)        # foo'nun a'sı, 20
+       bar()
+       print(a)            # foo'nun a'sı, 20
+
+   foo()
+
+Tabii iç fonksiyonun da iç fonksiyonu olabilir. Bu durumda ``nonlocal`` bildirimi benzer biçimde etki gösterir.
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           nonlocal a
+           def tar():
+               nonlocal a
+
+               a = 20      # foo'nun a'sı
+               print(a)    # foo'nun a'sı yazdırılıyor, 20
+           tar()
+           print(a)        # foo'nun a'sı yazdırılıyor, 20
+       bar()
+       print(a)            # foo'nun a'sı yazdırılıyor, 20
+
+   foo()
+
+``nonlocal`` bildirimi ile belirtilen ismin aranması içten dışa doğru yapılmaktadır. Dolayısıyla ``nonlocal`` bildirimi
+için bildirilen değişkenin hemen dış fonksiyonda bulunuyor olması gerekmez. Daha dış bir fonksiyonda da bulunabilir.
+Tabii global değişkenler ``nonlocal`` ile bildirilemezler.
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+           def tar():
+               nonlocal a    # bar'da a olmadığı için foo'nun a'sı
+
+               a = 20
+           tar()
+       bar()
+       print(a)                # foo'nun a'sı yazdırılıyor, 20
+
+   foo()
+
+Anımsanacağı gibi ``global`` bildirimi fonksiyon içerisinde henüz global değişken yaratılmamış olsa bile
+yapılabiliyordu. Ancak ``nonlocal`` bildirimi için durum böyle değildir. ``nonlocal`` bildirimi ile bildirilen değişken
+dıştaki herhangi bir fonksiyonda bulunamazsa bu durum iç fonksiyon çağrıldığında error oluşturur. Örneğin:
+
+.. code-block:: python
+
+   def foo():
+       def bar():
+           nonlocal a          # error! dış fonksiyonda a yok!
+
+           a = 10
+       bar()
+
+   foo()
+
+``nonlocal`` bildiriminde bildirilen değişken dış fonksiyonların yerel değişkeni olarak aranır. Bu aramada global
+değişkenlere bakılmaz. Örneğin:
+
+.. code-block:: python
+
+   a = 10
+   def foo():
+       def bar():
+           nonlocal a          # error! dış fonksiyonda yerel a yok! global bir a'nın olması önemli değil
+
+           a = 10
+       bar()
+   foo()
+
+Dış fonksiyonda aynı isimli değişken ``global`` bildirimi ile bildirilmiş olsa bile ``nonlocal`` bildirimi bu değişkeni
+görmez. Çünkü ``global`` bildirimi de hiçbir zaman yerel bir değişkene ilişkin değildir.
+
+.. code-block:: python
+
+   a = 10
+   def foo():
+       global a
+       def bar():
+           nonlocal a          # error! dış fonksiyonda yerel a yok! global bir a'nın olması önemli değil
+
+           a = 10
+       bar()
+   foo()
+
+Modüllerde Global Değişkenler, globals ve locals Fonksiyonları, İçlemler
+========================================================================
+
+Modüllerin İsim Alanları
+------------------------
+
+Tabii her modülün global değişkenleri o modüle özgüdür. Yani her modül kendi içerisinde farklı bir isim alanı (name
+space) oluşturmaktadır. Bu nedenle farklı modüllerdeki aynı isimli global değişkenler (fonksiyon isimleri de birer
+global değişkendir) birbirlerine karışmazlar. Aşağıdaki örnekte ``sample.py`` modülünde, ``a.py`` modülünde ve ``b.py``
+modülünde aynı isimli ``x`` global değişkeni oluşturulmuştur. ``a.py`` ve ``b.py`` modülü ``sample.py`` modülünden
+import edilerek bu global değişkenler kullanılmıştır. Bu örnekten de görüleceği gibi ``a.py`` modülündeki ``x``
+değişkeni ile ``b.py`` modülündeki ``x`` değişkeni ve ``sample.py`` modülündeki ``x`` değişkeni aynı isimli olmalarına
+karşın farklı değişkenlerdir. Ayrıca bu örnekte ``a.py`` modülünde ve ``b.py`` modülünde ``foo`` isminde iki ayrı
+fonksiyon da bulundurulmuştur. Bu fonksiyonlar kendi modüllerindeki ``x`` global değişkenlerini kullanmaktadır.
+
+.. code-block:: python
+
+   # sample.py
+
+   import a
+   import b
+
+   x = 10
+
+   print(x)                # 10
+   print(a.x)              # 20
+   print(b.x)              # 30
+
+   a.foo()                 # 20
+   b.foo()                 # 30
+
+   x = 100
+   a.x = 200
+   b.x = 300
+
+   print(x)                # 100
+   print(a.x)              # 200
+   print(b.x)              # 300
+
+   a.foo()                 # 200
+   b.foo()                 # 300
+
+.. code-block:: python
+
+   # a.py
+
+   x = 20
+
+   def foo():
+       print(x)
+
+.. code-block:: python
+
+   # b.py
+
+   x = 30
+
+   def foo():
+       print(x)
+
+from import ile Değişken Import Edilmesi
+----------------------------------------
+
+``util`` modülünde ``int`` türden bir ``x`` değişkeni olduğunu varsayalım. Onu aşağıdaki gibi ``from import`` deyimiyle
+import etmiş olalım:
+
+.. code-block:: python
+
+   from util import x
+
+Bu işlemin tamamen eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   import util
+   x = util.x
+   del util
+
+Bu durumda:
+
+.. code-block:: python
+
+   from util import x
+
+deyiminde ``x`` bu modüldeki bir değişkendir. Ancak bu modüldeki ``x`` değişkeni ``util`` modülündeki ``x`` değişkeni
+ile aynı ``int`` nesneyi göstermektedir. Biz bu işlemden sonra bu modüldeki ``x``'i değiştirirsek ``int`` türü
+değiştirilemez bir tür olduğu için ``util`` modülündeki ``x`` değişkeni eski nesneyi göstermeye devam edecektir.
+Örneğin:
+
+.. code-block:: python
+
+   from util import x
+
+   print(x)        # util modülündeki x'in gösterdiği yerdeki nesnenin değerini yazdırıyor
+
+   x = 100
+
+   print(x)        # x artık util modülündeki x'in gösterdiği nesneyi göstermiyor
+
+   import util
+
+   print(util.x)   # util modülündeki x
+
+Tabii ``from import`` deyimi ile import ettiğimiz değişken değiştirilebilir bir nesneye ilişkin ise bu durumda gerçekten
+o nesne üzerinde yapılan değişiklik o modüldeki nesneyi etkileyecektir. Örneğin:
+
+.. code-block:: python
+
+   # util.py
+
+   x = [1, 2, 3, 4, 5]
+
+   # sample.py
+
+   from util import x
+
+   print(x)         #  [1, 2, 3, 4, 5]
+
+   x[0] = 100
+
+   import util
+
+   print(util.x)      # [100, 2, 3, 4, 5]
+
+Yerel Düzeyde import
+--------------------
+
+Bir modül yerel düzeyde import edildiğinde her ne kadar modül değişkenini yalnızca o fonksiyonda kullanabiliyor olsa da
+import işlemi kalıcı bir biçimde yapılmaktadır. Yani biz bu fonksiyonu birden fazla kez çağırdığımızda da toplamda
+aslında bir kez import işlemi yapılmaktadır. Zaten modül nesnesi de toplamda yalnızca bir kez ve bir tane
+oluşturulmaktadır.
+
+Aşağıdaki örnekte ``sample.py`` modülü içerisindeki ``foo`` fonksiyonunda ``util.py`` modülü import edilmiştir. Bu
+``foo`` fonksiyonu içerisinde modül değişkeninin ``id``'si yazdırıldığında hep aynı değer görülecektir. Modül dışardan
+import edildiğinde de modül değişkeninin ``id``'si aynı değere sahip olacaktır. Buradaki ``util`` modülünün içindeki
+deyimlerin toplamda yalnızca bir kez çalıştırıldığına da dikkat ediniz.
+
+.. code-block:: python
+
+   # sample.py
+
+   def foo():
+       import util
+
+       util.x = 200
+       print(id(util))
+
+   foo()
+   foo()
+
+   import util
+
+   print(id(util))
+
+   # util.py
+
+   print('utility')
+
+   x = 10
+
+globals Fonksiyonu
+------------------
+
+Python'da ``globals`` isimli built-in fonksiyon o andaki o modüldeki tüm global değişkenleri bir sözlük nesnesi
+biçiminde bize verir. Sözlüğün anahtarları global değişkenlerin isimlerinden değerleri ise onların değerlerinden oluşur.
+``globals`` fonksiyonu ile global değişkenleri elde ettiğinizde sizin yaratmadığınız başka değişkenleri de görürseniz
+şaşırmayınız. Örneğin biz daha önce ``__name__`` isimli global değişkenin yorumlayıcı tarafından oluşturulduğunu
+görmüştük. Benzer biçimde bütün built-in değişkenler ``__builtins__`` isimli bir global sözlük nesnesi içerisinde
+bulunmaktadır.
+
+.. code-block:: python
+
+   a = 10
+   name = 'ali'
+
+   def foo():
+       pass
+
+   g = globals()
+   print(g)
+   print(list(g))      # ['__name__', '__file__', '__nonzero__', '__builtins__', 'a', 'name', 'foo', 'g']
+
+``globals`` fonksiyonuyla elde etmiş olduğumuz sözlüğe eleman ekleyerek yeni global değişkenleri bu yolla
+oluşturabiliriz. Yorumlayıcı da zaten bütün global değişkenleri aslında kendi içerisinde bir sözlükte tutmaktadır. Zaten
+``globals`` fonksiyonu da yorumlayıcının global değişkenleri tutmak için kullandığı sözlüğü bize vermektedir.
+
+.. code-block:: python
+
+   a = 10
+   g = globals()
+   g['b'] = 20
+   print(b)        # 20
+   print(a)        # 10
+
+locals Fonksiyonu
+-----------------
+
+``globals`` fonksiyonuna benzeyen ``locals`` isimli bir built-in fonksiyon daha vardır. ``locals`` fonksiyonu hangi
+fonksiyon içerisinde çağrılmışsa o fonksiyonun çağrılma noktasına kadar yaratılmış olan yerel değişkenlerini bir sözlük
+olarak vermektedir. ``locals`` fonksiyonu global düzeyde çağrılırsa tamamen ``globals`` fonksiyonu çağrılmış gibi etki
+göstermektedir.
+
+.. code-block:: python
+
+   a = 10
+
+   def foo():
+       b = 20
+       d = locals()
+       print(d)            # {'b': 20}
+       print(list(d))      # ['b']
+
+   foo()
+
+İçteki fonksiyonun dıştaki fonksiyonun yerel değişkenlerini kullanabildiğini anımsayınız. Ancak ``locals`` fonksiyonu iç
+bir fonksiyonda çağrıldığında yalnızca kendi fonksiyonunun yerel değişkenlerini verir.
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       def bar():
+            b = 20
+            d = locals()
+            print(d)           # {'b': 20}
+
+       bar()
+
+   foo()
+
+``locals`` fonksiyonu ile elde edilen sözlüğe bir ekleme yapıldığında gerçekten de sözlüğe ekleme yapılmış olur. Ancak
+eklenen isim yerel değişken olarak kullanılamaz. Bu durum ``globals`` fonksiyonundaki duruma bu bakımdan
+benzememektedir.
+
+.. code-block:: python
+
+   def foo():
+       a = 10
+       d = locals()
+       print(d)            # {'a': 10}
+       d['b'] = 20
+       print(d)            # {'a': 10, 'b': 20}
+       print(b)            # error! b eklenmiş olsa da bu biçimde kullanılamaz!
+
+   foo()
+
+İçlemler (Comprehensions)
+-------------------------
+
+Daha önceden de belirttiğimiz gibi *fonksiyonel programlama modeli (functional programming paradigm)* bir fonksiyonun
+çıktısının başka bir fonksiyona girdi yapılması, onun çıktısının başka bir fonksiyona girdi yapılması biçiminde formül
+yazar gibi tek bir satırda pek çok şeyin yapılabildiği programlama modelidir. Artık klasik programlama dillerine de
+çeşitli yoğunlukta fonksiyonel modeli destekleyebilecek özellikler eklenmiştir. İşte Python'da *içlemler
+(comprehensions)* konusu da fonksiyonel programlama modelini desteklemek amacıyla dile eklenmiş olan bir özelliktir.
+Python'daki içlemlere benzer öğeler bazı programlama dillerinde değişik biçimlerde bulunabilmektedir. Ancak C, C++, Java
+ve C# gibi yaygın kullanılan programlama dillerinin çoğunda içlemlere benzer öğeler yoktur. Biz bu bölümde Python'da
+içlemler konusunu ele alacağız. (*Comprehension* sözcüğü İngilizce çeşitli anlamlara gelmektedir. Matematikte buna
+Türkçe *içlem* de denildiği için biz bu terimin Türkçe karşılığı olarak *içlem* sözcüğünü tercih ediyoruz.)
+
+İçlem Türleri
+-------------
+
+İçlemler üçe ayrılmaktadır:
+
+1) Liste içlemleri (list comprehensions)
+2) Küme içlemleri (set comprehensions)
+3) Sözlük içlemleri (dictionary comprehensions)
+
+Eğer içlemden bir liste elde ediliyorsa buna *liste içlemi*, küme elde ediliyorsa buna *küme içlemi*, sözlük elde
+ediliyorsa buna da *sözlük içlemi* denilmektedir. Demet içlemi biçiminde bir özellik yoktur. Ancak diğer içlemlere
+benzer sentaks demetlerde kullanılırsa bu tamamen farklı bir anlama gelmektedir. Buna *üretici ifadeler (generator
+expressions)* denilmektedir.
+
+Liste İçlemleri
+---------------
+
+İçlemlerin genel biçimleri birbirine çok benzemektedir. Liste içlemlerinin genel biçimi şöyledir:
+
+.. code-block:: text
+
+   [<ifade> for <değişken> in <dolaşılabilir nesne> [if koşul] ]
+
+Burada en dışta bulunan köşeli parantezler liste oluştururken kullanılan köşeli parantezlerdir. Yani sentaksa dahildir.
+En çok karşılaşılan biçim köşeli parantez içerisinde bir ifade ve onun yanında bir ``for`` döngüsünün bulunduğu
+biçimdir.
+
+Örneğin:
+
+.. code-block:: python
+
+   x = [i * i for i in range(10)]
+
+İçlemin çalışma mekanizması oldukça basittir. ``for`` döngüsünün her yinelenmesinden sonra ``for`` döngüsünün solundaki
+ifade çalıştırılır. Bu ifadenin değeri bir listeye eklenir. Böylece ``for`` döngüsü her çalıştırıldığında listeye yeni
+bir eleman eklenmiş olacaktır. İçlemden de sonuç olarak bu liste elde edilmektedir. Örneğin:
+
+.. code-block:: python
+
+   a = [i * i for i in range(10)]
+   print(a)
+
+Burada ``for`` döngüsünden sırasıyla 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 değerleri ``i`` olarak elde edilir. Her değer elde
+edildiğinde soldaki ``i * i`` ifadesi çalıştırılıp bu değerler bir listede biriktirilirse sonuçta ``[0, 1, 4, 9, 16, 25,
+36, 49, 64, 81]`` biçiminde bir liste oluşturulacaktır. Aşağıdaki içleme dikkat ediniz:
+
+.. code-block:: python
+
+   x = [ifade for i in iterable]
+
+Bunun eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   temp = []
+   for i in iterable:
+       temp.append(ifade)
+
+Örneğin:
+
+.. code-block:: python
+
+   a = [i * i for i in range(10)]
+   print(a)
+
+Bu işlemin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   temp = []
+   for i in range(10):
+       temp.append(i * i)
+   a = temp
+   print(a)
+
+Her ne kadar yukarıdaki iki ifade eşdeğer gibi gözükse de içlemler genel olarak daha hızlı olma eğilimindedir. Çünkü
+içlemler genellikle daha temel düzeyde ve tek bir operasyon biçiminde yapılmaktadır.
+
+Tabii içlemler aslında hızdan ziyade kompakt bir görünüm sağladıkları için kullanılmaktadır. İçlemler bir ifade
+(expression) durumundadır. Dolayısıyla başka ifadelerin içerisinde kullanılabilirler. Örneğin:
+
+.. code-block:: python
+
+   total = sum([i * i for i in range(10)])
+   print(total)
+
+Burada 10'a kadar sayıların karelerinin toplamı bulunmuştur. Eğer içlemler olmasaydı bu ifadeyi bu kadar kompakt
+yazamazdık.
+
+Tabii aslında ``for`` döngüsünün solundaki ifadenin döngü değişkeni ile ilgili olması zorunluluk değildir. Örneğin:
+
+.. code-block:: python
+
+   a = [100 for i in range(10)]
+   print(a)                            # [100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+
+Örneğin:
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+   names_len = [len(name) for name in names]
+   print(names_len)
+
+Burada biz isimlerin karakter uzunluklarından oluşan bir liste elde etmiş olduk. Örneğin:
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+   print(*[len(name) for name in names])
+
+Burada biz tek hamlede isimlerin uzunluklarını ekrana yazdırdık.
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   names_len = [len(name) for name in names]
+   print(names_len)
+
+   print(*[len(name) for name in names])
+
+Liste içlemleriyle yapılmak istenen şeylerin bir bölümü ``map`` fonksiyonuyla da yapılabilir. Liste içlemleri bize ürün
+olarak liste vermektedir. Halbuki ``map`` fonksiyonu bize ürün olarak dolaşılabilir bir nesne verir. Tabii biz ``map``
+fonksiyonunun çıktısını ``list`` fonksiyonuna sokarak bir liste elde edebiliriz. Örneğin:
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+   x = list(map(len, ['ali', 'veli', 'selami', 'ayşe', 'fatma']))
+   print(x)
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   names_len = [len(name) for name in names]
+   print(names_len)
+
+   names_len = list(map(len, names))
+   print(names_len)
+
+Liste İçlemlerinde Koşul
+------------------------
+
+İçlemlerde istenirse ``for`` cümlesinin sağına ``if`` anahtar sözcüğü ile bir koşul ifadesi de eklenebilir. Bu durumda
+``for`` döngüsü her işletildiğinde sağdaki koşula bakılır. Eğer koşul doğruysa soldaki ifade işletilir. Koşul yanlışsa
+soldaki ifade işletilmez ve bu ifadenin sonucu listeye eklenmez. Örneğin:
+
+.. code-block:: python
+
+   a = [i for i in range(10) if i % 2 == 0]
+   print(a)          # [0, 2, 4, 6, 8]
+
+Burada koşul ``i`` çift ise koşul sağlanmaktadır. Dolayısıyla listede yalnızca çift sayılar bulunacaktır. O halde
+örneğin:
+
+.. code-block:: python
+
+   [ifade for i in iterable if koşul]
+
+içleminin işlevsel eşdeğeri şöyledir:
+
+.. code-block:: python
+
+   temp = []
+
+   for i in iterable:
+       if koşul:
+           temp.append(ifade)
+
+Örneğin:
+
+.. code-block:: python
+
+   total = sum([i for i in range(10) if i % 2 == 1])
+   print(total)
+
+Burada 10'a kadar tek sayıların toplamı bulunmaktadır. Örneğin:
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   a = [name for name in names if 'a' in name]
+   print(a)
+
+Burada içinde ``'a'`` harfi geçen isimler bir liste biçiminde elde edilmektedir.
+
+Liste İçlemi Örnekleri
+----------------------
+
+Aşağıdaki örnekte başı ``'a'`` ya da ``'A'`` harfi ile başlayan isimler liste içlemi yoluyla elde edilmektedir.
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   a = [name for name in names if name[0] == 'a' or name[0] == 'A']
+   print(a)
+
+Aşağıdaki örnekte küçük harf olan şehir isimleri büyük harfe dönüştürülerek bir liste biçiminde elde edilmiştir.
+
+.. code-block:: python
+
+   cities = ['ankara', 'izmir', 'eskişehir', 'muğla', 'kastamonu']
+
+   upper_cities = [city.upper() for city in cities]
+   print(upper_cities)
+
+Aşağıdaki liste içlemi tam palindrom olan cümleleri elde etmektedir.
+
+.. code-block:: python
+
+   sentences = ['anastas mum satsana', 'izmir', 'ey edip adanada pide ye', 'eskişehir', 'adamla çeneç almada']
+
+   palindromes = [sentence for sentence in sentences if sentence.lower() == sentence[::-1].lower()]
+   print(palindromes)
+
+Aşağıdaki örnekte tam palindrom olmayan cümleler de elde edilmektedir.
+
+.. code-block:: python
+
+   sentences = ['anastas mum satsana', 'izmir', 'ey edip adanada pide ye', 'eskişehir', 'adamla çene çalmada',
+                'Arazi küçük iz arA']
+
+   palindromes = [sentence for sentence in sentences if ''.join(sentence.split()) == ''.join(sentence.split())[::-1]]
+   print(palindromes)
+
+Aşağıdaki örnekte palindrom sayılar liste içlemi yoluyla elde edilmektedir.
+
+.. code-block:: python
+
+   numbers = [12, 1221, 13431, 12345, 197262]
+
+   palindrome_numbers = [number for number in numbers if str(number) == str(number)[::-1]]
+   print(palindrome_numbers )
+
+Aşağıdaki örnekte ``(şehir_ismi, plaka_numarası)`` biçimindeki demet listesinde *şehir_ismi-plaka_numarası* biçiminde
+bir string listesi elde edilmiştir.
+
+.. code-block:: python
+
+   cities = [('ankara', 6), ('izmir', 35), ('eskişehir', 26), ('muğla', 48), ('kastamonu', 37)]
+
+   result = [city + '-' + str(plate) for city, plate in cities]
+   print(result)
+
+Yukarıdaki örnek aşağıdaki gibi de yapılabilirdi.
+
+.. code-block:: python
+
+   cities = [('ankara', 6), ('izmir', 35), ('eskişehir', 26), ('muğla', 48), ('kastamonu', 37)]
+
+   result = [f'{city}-{plate}' for city, plate in cities]
+   print(result)
+
+Örneğin biz belli bir sayıya kadar olan asal sayıları bir liste biçiminde liste içlemi yoluyla elde edebiliriz.
+
+.. code-block:: python
+
+   import math
+
+   def isprime(val):
+       if val % 2 == 0:
+           return val == 2
+       root_val = int(math.sqrt(val))
+       for i in range(3, root_val + 1, 2):
+           if val % i == 0:
+               return False
+       return True
+
+   result = [i for i in range(2, 1000) if isprime(i)]
+   print(result)
+
+Elimizde öğrencilere ilişkin bilgilerin bulunduğu aşağıdaki gibi bir liste olsun:
+
+.. code-block:: python
+
+   students = [
+       {'name': 'Alice', 'scores': [85, 92, 78], 'passed': True},
+       {'name': 'Bob', 'scores': [55, 60, 48], 'passed': False},
+       {'name': 'Charlie', 'scores': [95, 88, 91], 'passed': True},
+       {'name': 'David', 'scores': [44, 53, 50], 'passed': False},
+       {'name': 'Eve', 'scores': [91, 93, 87], 'passed': True},
+       {'name': 'Frank', 'scores': [72, 80, 79], 'passed': True}
+   ]
+
+Buradaki listenin sözlük nesnelerinden oluştuğuna dikkat ediniz. Şimdi bu sözlük listesi üzerinde bazı işlemleri yapan
+liste içlemleri oluşturalım:
+
+- Geçen öğrencilerin isimlerini içeren bir liste şöyle elde edilebilir:
+
+  .. code-block:: python
+
+     passed_name = [student['name'] for student in students if student['passed']]
+     print(passed_name)
+
+- Sadece dersten geçen (``passed`` ``True`` olan) öğrencilerin ortalama puanlarını içeren bir listeyi şöyle
+  oluşturabiliriz:
+
+  .. code-block:: python
+
+     passed_mean = [statistics.mean(student['scores']) for student in students if student['passed']]
+     print(passed_mean)
+
+- Geçen öğrencilerin en yüksek puanlarından bir listeyi şöyle oluşturabiliriz:
+
+  .. code-block:: python
+
+     passed_max = [max(student['scores']) for student in students if student['passed']]
+     print(passed_max)
+
+- Geçen öğrencilerin isimlerinden ve ortalamalarından oluşan bir sözlük şöyle elde edilebilir (sözlüğün anahtarları
+  isimlerden değerleri ise ortalamalardan oluşacak):
+
+  .. code-block:: python
+
+     d = dict([(student['name'], statistics.mean(student['scores'])) for student in students if student['passed']] )
+     print(d)
+
+- Herhangi bir öğrencinin en düşük puanı (``scores`` listesinde) 50'nin altındaysa, o öğrenciyi *Risk altında* olarak,
+  değilse *Güvende* olarak işaretleyen bir liste oluşturmak isteyelim. Liste demetlerden oluşsun. Demetlerin birinci
+  elemanı öğrencinin ismi, ikinci elemanı bu yazıdan oluşsun:
+
+  .. code-block:: python
+
+     result = [(student['name'], 'Risk altında' if student['scores'][0] < 50 or student['scores'][1] < 50 or
+             student['scores'][2] < 50 else 'Güvende')  for student in students]
+     print(result)
+
+İç İçe for Döngüleri İçeren İçlemler
+------------------------------------
+
+Aslında içlemlerin içerisinde birden fazla ``for`` döngüsü de olabilir. Yani aşağıdaki gibi içlemler de söz konusu
+olabilir:
+
+.. code-block:: python
+
+   result = [ifade for x in iterable1 for y in iterable2 if koşul]
+
+İç içe ``for`` döngüleri nasıl çalışıyorsa buradaki çalışma da benzer biçimdedir. Dıştaki döngünün her bir yinelemesinde
+içteki döngü baştan sona çalıştırılır. Yukarıdaki içlemin kod karşılığı şöyle ifade edilebilir:
+
+.. code-block:: python
+
+   temp = []
+   for x in iterable1:
+       for y in iterable2:
+           if koşul:
+               temp.append(ifade)
+   result = temp
+
+Örneğin:
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   names_chars = [char for name in names for char in name]
+   print(names_chars)
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   names_chars = [char for name in names for char in name ]
+   print(names_chars)
+
+Aşağıdaki örnekte iki kümenin kartezyen çarpımları bir demet listesi biçiminde elde edilmiştir. İçlemlerde demet
+oluştururken parantezler gerekmektedir. Örneğin:
+
+.. code-block:: python
+
+   a = ['a', 'b', 'b']
+   b = [1, 2, 3]
+
+   a = [(x, y) for x in a for y in b]
+   print(a)
+
+Eğer burada içlemdeki ifadeyi oluşturan demeti parantezsiz biçimde aşağıdaki gibi oluşturmaya çalışsaydık error
+oluşurdu:
+
+.. code-block:: python
+
+   cp = [i, k for i in a for k in b]           # error!
+
+Çünkü Python'da bu anlamda virgül operatörü düşük önceliklidir. Örneğin:
+
+.. code-block:: python
+
+   t = 1, 2 + 3
+
+Burada ``(1, 5)`` demeti elde edilecektir.
+
+.. code-block:: python
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+   cities = ['ankara', 'izmir', 'adana', 'iskenderun', 'fatsa']
+
+   cartesian_product = [(name, city) for name in names for city in cities]
+   print(cartesian_product)
+
+İçlem İçinde İçlem
+------------------
+
+Bir içlemdeki ifade başka bir içlem olabilir. Örneğin bu yöntemle biz liste listeleri elde edebiliriz. Aşağıdaki içleme
+dikkat ediniz:
+
+.. code-block:: python
+
+   [[ifade for y in x] for x in a]
+
+Burada ``for`` döngüsü her işletildiğinde ifade olarak soldaki içlem yapılacaktır. Soldaki içlem de bize bir liste
+vereceğine göre burada listelerden oluşan bir liste elde edilecektir.
+
+Aşağıdaki örnekte listelerden oluşan bir listedeki sayılar string'e dönüştürülmüştür.
+
+.. code-block:: python
+
+   a = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+
+   b = [[str(y) for y in x] for x in a]
+   print(b)
+
+Aşağıdaki örnekte liste içerisindeki listelerdeki çift elemanlar elde edilmiştir.
+
+.. code-block:: python
+
+   a = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+
+   b = [[y for y in x if y % 2 == 0] for x in a]
+   print(b)            # [[2], [4, 6], [8]]
+
+Liste Listesi Oluşturma
+-----------------------
+
+Amacımız her biri 5 elemandan oluşan 10 elemanlı tüm elemanları 0 olan bir liste listesi oluşturmak olsun. Bu işlemi
+*yineleme (repetition)* ile yaparsak arzu etmediğimiz bazı durumlar oluşabilir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> a = [[0, 0, 0, 0, 0]] * 10
+   >>> a
+   [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0],
+   [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+
+Burada yineleme işlemi kopya yoluyla yapıldığı için aslında oluşturulan listedeki elemanların hepsi aynı listeyi
+göstermektedir:
+
+.. code-block:: pycon
+
+   >>> for i in range(10):
+   ...     print(id(a[i]))
+   ...
+   2071195472448
+   2071195472448
+   2071195472448
+   2071195472448
+   2071195472448
+   2071195472448
+   2071195472448
+   2071195472448
+   2071195472448
+   2071195472448
+
+Yani burada aslında 5 elemanlı farklı 10 liste yoktur. Bir tane 5 elemanlı liste vardır. 10 elemanlı listenin her
+elemanı aslında aynı listeyi göstermektedir. İşte bu durumda iç listenin bir elemanı değiştirildiğinde sanki tüm
+listelerin ilgili elemanları değiştirilmiş gibi bir durum oluşacaktır. Örneğin biz bu liste listesindeki ilk listenin
+ilk elemanını değiştirecek olalım:
+
+.. code-block:: pycon
+
+   >>> a[0][0] = 100
+
+Biz aslında listedeki tüm listelerin ilk elemanlarını değiştirmiş olduk:
+
+.. code-block:: pycon
+
+   >>> a
+   [[100, 0, 0, 0, 0], [100, 0, 0, 0, 0], [100, 0, 0, 0, 0], [100, 0, 0, 0, 0], [100, 0, 0, 0, 0],
+   [100, 0, 0, 0, 0], [100, 0, 0, 0, 0], [100, 0, 0, 0, 0], [100, 0, 0, 0, 0], [100, 0, 0, 0, 0]]
+
+Gördüğünüz gibi yukarıda açıkladığımız nedenden dolayı tüm listelerin ilk elemanları değişmiş oldu.
+
+Peki biz 10 elemanlı listenin her elemanın farklı bir 5 elemanlı listeyi göstermesini nasıl sağlarız? Bunun bir yolu tek
+tek ``append`` işlemi yapmaktır.
+
+.. code-block:: pycon
+
+   >>> a = []
+   >>> for _ in range(10):
+   ...     a.append([0, 0, 0, 0, 0])
+   ...
+   >>> a
+   [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0],
+   [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+   >>> a[0][0] = 100
+   >>> a
+   [[100, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+
+Python yorumlayıcısı programın akışı sırasında her köşeli parantez ifadesini gördüğünde yeni bir liste nesnesi
+yaratmaktadır. Yani bir döngü içerisinde bir köşeli parantez ifadesi varsa döngünün her yinelenmesinde farklı bir liste
+nesnesi yaratılacaktır. Tabii demetler değiştirilemez olduğu için bir döngü içerisinde parantezlerle demet oluşturma
+ifadesi varsa yorumlayıcı optimizasyon yaparak her defasında gereksiz bir biçimde farklı demet nesnelerini
+oluşturmayabilir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> for _ in range(10):
+   ...     a.append((0, 0, 0, 0, 0))
+   ...
+   >>> for i in range(10):
+   ...     print(id(a[i]))
+   ...
+   2071198317552
+   2071198317552
+   2071198317552
+   2071198317552
+   2071198317552
+   2071198317552
+   2071198317552
+   2071198317552
+   2071198317552
+   2071198317552
+
+Tabii aynı durum string'ler ve diğer değiştirilemez temel türler için de geçerlidir.
+
+Biz bir listenin içerisine her defasında farklı bir liste yerleştirmek istiyorsak bunun en pratik yolu liste içlemlerini
+kullanmaktır. Çünkü liste içlemlerinin sentaks ifadesinde köşeli parantezler kullanılırsa içlem döngüsü her
+yinelendiğinde yeni bir liste nesnesi yaratılacaktır. Örneğin:
+
+.. code-block:: pycon
+
+   >>> a = [[0, 0, 0, 0, 0] for _ in range(10)]
+
+Burada içlem döngüsü her yinelendiğinde içi 0'larla dolu yeni bir 5 elemanlı liste nesnesi oluşturulacak ve bu
+listelerden liste oluşturulacaktır. Böylece biz ana listenin içerisindeki bir listenin bir elemanını değiştirdiğimizde
+diğer ana listenin içerisindeki diğer listeler bu işlemden etkilenmeyecektir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> a[0][0] = 100
+   >>> a
+   [[100, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+
+Tabii bu örnekte aslında içlem ifadesindeki listeyi yineleme (repetition) yoluyla da oluşturabiliriz. İçlem döngüsü her
+çalıştığında yeni bir yineleme yapılıp yeni bir liste elde edilecektir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> a = [[0] * 5 for _ in range(10)]
+   >>> a[0][0] = 100
+   >>> a
+   [[100, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0],
+   [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+
+Yorumlayıcının değiştirilemez nesneler için bizim lehimize optimizasyon yaptığına (bunu yapması zorunlu değil) dikkat
+ediniz. Örneğin:
+
+.. code-block:: python
+
+   a = [0, 0, 0, 0, 0]
+
+Burada yorumlayıcı listenin her elemanına gereksiz bir biçimde içinde sıfır olan farklı ``int`` nesnenin adresini
+yerleştirmez. Çünkü yapmasının bizim için hiçbir faydası yoktur. Örneğin:
+
+.. code-block:: pycon
+
+   >>> a = [0, 0, 0, 0, 0]
+   >>> for i in range(5):
+   ...     print(id(a[i]))
+   ...
+   140723586529688
+   140723586529688
+   140723586529688
+   140723586529688
+   140723586529688
+
+Tabii ``int`` türü değiştirilemez olduğu için biz bu listenin bir elemanını değiştirdiğimizde diğerleri zaten bu
+değişiklikten etkilenmeyecektir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> a[0] = 100
+   >>> a
+   [100, 0, 0, 0, 0]
+
+for Cümleciğinin in Kısmında İçlem Kullanımı
+--------------------------------------------
+
+Bir liste içleminde ``for`` cümleciğinin ``in`` kısmında da içlem kullanılabilir. Örneğin:
+
+.. code-block:: python
+
+   [ifade for x in [for y in z]]
+
+Burada aslında içlemle elde edilen liste dolaşılmaktadır.
+
+Aşağıdaki örnekte bir yazı sözcüklere ayrılıp sözcükler ters çevrilmiştir. Ters çevrilen sözcüklerin ilk karakteri
+``'n'`` olanlar bir liste olarak elde edilmiştir:
+
+.. code-block:: python
+
+   text = 'bugün hava çok güzel, sen de parka gittin mi?'
+   a = [revword for revword in [word[::-1] for word in text.split()] if revword[0] == 'n']
+
+Bu içlem ifadesi iki parça olarak aşağıdaki gibi de yazılabilirdi:
+
+.. code-block:: python
+
+   temp = [word[::-1] for word in text.split()]
+   a = [revword for revword in  temp if revword[0] == 'n']
+
+O halde burada önce yazı sözcüklere ayrılıp ters çevrilmiştir. Böylece sözcükleri ters çevrilmiş bir liste elde
+edilmiştir. Sonra da bu listenin (Yani ters çevrilmiş sözcüklerin) ilk elemanı ``'n'`` olan ters çevrilmiş sözcükler
+elde edilmiştir. ``a`` listesi şöyle olacaktır:
+
+.. code-block:: text
+
+   ['nügub', 'nes', 'nittig']
+
+.. code-block:: python
+
+   text = 'bugün hava çok güzel, sen de parka gittin mi?'
+   a = [revword for revword in [word[::-1] for word in text.split()] if revword[0] == 'n']
+   print(a)
+
+İçlemlerin Hızı
+---------------
+
+Daha önceden de belirttiğimiz gibi içlemler alternatiflerine göre daha hızlı liste oluşturmaktadır. Tabii bu durum
+yorumlayıcıdan yorumlayıcıya değişebilmektedir. Bu nedenle eğer hesaplamalar sonucunda elde edilmesini istediğiniz
+listeyi içlemle elde edebiliyorsanız içlemi tercih edebilirsiniz.
+
+Aşağıdaki örnekte bir listenin manuel yolla ve içlem yoluyla oluşturulması örneği verilmiştir. Her ikisinin de zamanı
+ölçülmüştür.
+
+.. code-block:: python
+
+   import time
+
+   start = time.time()
+
+   a = []
+
+   for i in range(10_000_000):
+       a.append(str(i))
+
+   stop = time.time()
+
+   print(stop - start)             # 3.7108449935913086
+
+   start = time.time()
+
+   a = [str(i) for i in range(10_000_000)]
+   stop = time.time()
+
+   print(stop - start)             # 2.890331983566284
+
+Küme İçlemleri
+--------------
+
+Küme içlemleri (set comprehension) aslında sentaktik biçim olarak tamamen liste içlemleri ile aynıdır. Yalnızca dıştaki
+köşeli parantezler yerine küme parantezleri kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+   s = {ch for ch in 'ankara'}
+
+Bu işlemden artık bir liste değil bir küme elde edilecektir. Küme parantezlerinin içi tamamen liste içlemlerindeki
+gibidir.
+
+.. code-block:: python
+
+   s = {ch for ch in 'ankara'}
+   print(s)
+
+Aşağıdaki örnekte listenin elemanlarının ikili toplamları bir küme olarak elde edilmiştir. Burada yinelenen toplamların
+alınmadığına dikkat ediniz:
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+
+   s = {i + k for i in a for k in a}
+   print(s)
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+
+   s = {i + k for i in a for k in a}
+   print(s)
+
+Tabii küme içlemi kullanmak yerine liste içlemi oluşturup elde edilen liste kümeye de dönüştürülebilir. Ancak bu işlem
+küme içlemine göre daha yavaş bir çalışmaya neden olmaktadır. Yani örneğin:
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+
+   s = {i + k for i in a for k in a}
+
+bu kümeyi biz aşağıdaki gibi de elde edebilirdik:
+
+.. code-block:: python
+
+   s = set([i + k for i in a for k in a])
+
+Ancak burada gereksiz bir biçimde önce liste nesnesi sonra küme nesnesi oluşturulmaktadır. Oysa küme içlemleri tek
+hamlede küme nesnesi oluşturmaktadır.
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+
+   s = set([i + k for i in a for k in a])
+   print(s)
+
+Sözlük İçlemleri
+----------------
+
+Sözlük içlemleri (dictionary comprehensions) tamamen küme içlemleri gibidir. Yani yine küme parantezleriyle oluşturulur.
+Ancak içlemin ifade kısmının ``anahtar:değer`` biçiminde bir sentaks içermesi gerekir. Tabii anahtar ve değer birer yine
+ifade olabilir. Örneğin:
+
+.. code-block:: python
+
+   {key: value  for x in iterable}
+
+Burada ``for`` döngüsünün her çalışmasında sözlüğe yeni bir anahtar-değer çifti eklenecektir. Örneğin:
+
+.. code-block:: python
+
+   d = {x: str(x) for x in iterable}
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+
+   d = {x: str(x) for x in a}
+   print(d)
+
+Yukarıdaki işlemi biz manuel olarak bir ``for`` döngüsüyle de yapabilirdik. Ancak içlemler hem kompakt bir ifade
+oluşturmak hem de daha hızlı olma eğilimindedir.
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+   d = {}
+
+   for x in a:
+       d[x] = str(x)
+
+   print(d)
+
+Yine aslında biz bir liste içlemi oluşturup oradan sözlük elde edebiliriz. Ancak bu yöntem dolaylı ve yavaş bir
+yöntemdir.
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+
+   d = dict([(x, str(x)) for x in a])
+   print(d)
+
+Bir sözlükteki anahtarları değer, değerleri anahtar yapan kod parçasını daha önce aşağıdaki gibi oluşturmuştuk:
+
+.. code-block:: python
+
+   d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+   result = {}
+
+   for key, value in d.items():
+       result[value] = key
+
+   print(result)
+
+Aslında bu işlem aşağıdaki gibi sözlük içlemiyle kompakt bir biçimde de yapılabilir.:
+
+.. code-block:: python
+
+   result = {d[key]: key for key in d}
+
+ya da örneğin:
+
+.. code-block:: python
+
+   result = {value: key for key, value in d.items()}
+
+.. code-block:: python
+
+   d = {'ali': 10, 'veli': 20, 'selami': 30, 'ayşe': 40, 'fatma': 50}
+
+   result = {value: key for key, value in d.items()}
+   print(result)
+
+   result = {d[key]: key for key in d}
+   print(result)
+
+İçlemler bir nesne oluşturduğuna göre onları ara bir değişkende saklamadan doğrudan işleme de sokabiliriz. Daha önce de
+bunun çeşitli örneklerini yapmıştık. Örneğin:
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+
+   for t in {x: str(x) for x in a}.items():
+       print(t)
+
+Biz burada sözlük içlemi ile sözlük nesnesi elde ettikten sonra hemen nokta operatörü ile onun metodunu çağırdık.
+
+Üretici İfadeler
+----------------
+
+Daha önceden de çeşitli defalar belirttiğimiz gibi Python'da liste içlemleri, küme içlemleri ve sözlük içlemleri vardır.
+Ancak demet içlemleri diye bir içlem türü yoktur. Aslında sentaks olarak demet içlemi gibi bir sentaks vardır. Ancak bu
+sentaks tamamen farklı bir anlama gelmektedir. Örneğin:
+
+.. code-block:: python
+
+   (ifade for x in iterable)
+
+Bu sentaks Python'da geçerlidir ama *üretici ifade (generator expression)* anlamına gelmektedir. Üreticiler (generators)
+ileride ayrı bir konu olarak ele alınacaktır.
+
+.. code-block:: python
+
+   ge = (str(i) for i in range(100))       # dikkat! bu bir demet içlemi değildir! Üretici ifadedir!
+   for s in ge:
+       print(s)
+
+Permütasyon ve Kombinasyon
+--------------------------
+
+``n`` elemanlı kümenin ``k`` elemanlı farklı dizilimlerine permütasyon denilmektedir. ``n`` elemanlı kümenin ``k``'lı
+alt kümelerine ise kombinasyon denilmektedir. ``n`` elemanlı kümenin ``k``'lı permütasyonlarının sayısı şöyle
+hesaplanmaktadır:
+
+.. code-block:: text
+
+   P(n, k) = n! / (n - k)!
+
+Benzer biçimde ``n`` elemanlı kümenin ``k``'lı kombinasyonlarının sayısı da şöyle hesaplanmaktadır:
+
+.. code-block:: text
+
+   C(n, k) = n! / ((n - k)! * k!)
+
+Eskiden bu değerleri veren Python'da standart fonksiyonlar yoktu. Ancak Python 3.8 ile birlikte ``math`` modülüne
+``perm`` ve ``comb`` fonksiyonları eklenmiştir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> import math
+   >>> math.perm(6, 3)
+   120
+   >>> math.comb(6, 3)
+   20
+
+itertools.permutations Fonksiyonu
+---------------------------------
+
+``itertools`` modülündeki ``permutations`` isimli fonksiyon bizden dolaşılabilir bir nesneyi ve bir sayıyı parametre
+olarak alır ve bize bir dolaşım nesnesi verir. İşte ``permutations`` fonksiyonunun bize verdiği dolaşım nesnesini
+dolaştığımızda bizim birinci parametreyle verdiğimiz kümenin ikinci parametreyle belirtilen permütasyonlarını demetler
+halinde elde ederiz. Örneğin:
+
+.. code-block:: python
+
+   import itertools
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   for t in itertools.permutations(names, 3):
+       print(t)
+
+Burada ``itertools.permutations`` fonksiyonunun geri döndürdüğü nesne her dolaşıldığında permütasyonlar birer demet
+biçiminde elde edilecektir.
+
+``permutations`` fonksiyonunun ikinci parametresi girilmezse sanki dolaşılabilir nesnenin uzunluğu girilmiş gibi bir
+etki söz konusu olur.
+
+.. code-block:: python
+
+   import itertools
+
+   names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+   for t in itertools.permutations(names, 3):
+       print(t)
+
+itertools, bytes ve bytearray Türleri, Sınıflara Giriş
+======================================================
+
+permutations Fonksiyonu ve enumerate
+------------------------------------
+
+Şimdi de ``permutations`` fonksiyonunun bize verdiği dolaşılabilir nesneyi ``enumerate`` fonksiyonuna sokarak dolaşalım.
+
+.. code-block:: python
+
+   import itertools
+
+   a = ['a', 'b', 'c', 'd', 'e']
+
+   result = itertools.permutations(a, 3)
+
+   for index, t in enumerate(result):
+       print(index, '--->', t)
+
+Aşağıdaki örnekte yazdırma işlemi yan yana yapılmıştır.
+
+.. code-block:: python
+
+   import itertools
+
+   a = ['a', 'b', 'c', 'd', 'e']
+
+   for t in itertools.permutations(a, 5):
+       print(*t, sep='')
+
+combinations Fonksiyonu
+-----------------------
+
+``itertools`` modülündeki ``combinations`` isimli fonksiyon ``permutations`` isimli fonksiyonla aynı parametrik yapıya
+sahiptir. Ancak bu fonksiyon kombinasyonları bize vermektedir.
+
+.. code-block:: python
+
+   import itertools
+
+   a = ['a', 'b', 'c', 'd', 'e']
+
+   for t in itertools.combinations(a, 3):
+       print(*t, sep='')
+
+Bir grup oyuncu bir karşılaşmada birbirleriyle eşlendirilerek oynayacak olsunlar. Her oyuncu her oyuncuyla oynasın.
+Oyuncuların ``players`` isimli bir dolaşılabilir nesnede bulunduğunu düşünelim. O halde her oyuncunun sırasıyla kimlerle
+oynayacağı aşağıdaki gibi belirlenebilir:
+
+.. code-block:: python
+
+   import itertools
+
+   players = ['ali', 'veli', 'selami', 'ayşe', 'fatma', 'nuri']
+
+   for player1, player2 in itertools.combinations(players, 2):
+       print(player1, '<--->', player2)
+
+.. code-block:: python
+
+   import itertools
+
+   players = ['ali', 'veli', 'selami', 'ayşe', 'fatma', 'nuri']
+
+   for player1, player2 in itertools.combinations(players, 2):
+       print(player1, '<--->', player2)
+
+Döner Turnuva Örneği
+--------------------
+
+Bir grup oyuncunun ya da takımın hepsinin birbirleriyle oynayarak puanlandığı sisteme *döner turnuva* ya da *lig usulü
+turnuva* denilmektedir. Tabii bu tür turnuvalarda aslında kişiler ya da takımlar genellikle iki kez karşılaşırlar.
+Örneğin böyle bir satranç turnuvasında iki oyuncu iki kez karşılaşmaktadır. Birinci karşılaşmada biri beyazla oynarken
+ikinci karşılaşmada diğeri beyazla oynamaktadır. Futbolda da benzer biçimde ilk karşılaşmada bir takım kendi sahasında
+oynarken ikinci karşılaşmada deplasmanda oynamaktadır. Ayrıca bu tür turnuvalarda karşılaşmalar seri bir biçimde
+yapılmaz aynı oturumda tüm kişiler ya da takımlar aynı zamanda oynarlar. Örneğin *ali*, *veli*, *selami*, *ayşe*,
+*fatma* ve *nuri*'nin katıldığı satranç turnuvasında birinci gün maçları şöyle olabilir:
+
+.. code-block:: text
+
+   ali <-> veli
+   selami <-> ayşe
+   fatma <-> nuri
+
+``C(6, 2) = 15`` olduğuna ya da her oyuncu diğer 5 oyuncuyla oynayacağına göre toplam 5 oturumda turnuvanın ilk yarısı
+tamamlanacaktır. Kimin hangi oturumda kimle oynayacağının tablosuna futbolda *fikstür* de denilmektedir.
+
+bytes Türü
+----------
+
+Bilindiği gibi temel bellek birimi byte'tır. Bugünkü bilgisayar sistemlerinde adresleme byte esasına göre yapılmaktadır.
+Programcılar çeşitli biçimlerde bir grup byte'ı saklamak durumunda kalabilirler. Bu nedenle programlama dillerinde byte
+kavramını temsil eden türler bulundurulmuştur. İşte Python'da da byte kavramını temsil etmek için ``bytes`` isimli bir
+tür bulunmaktadır.
+
+Aslında byte kavramı 8 bitten oluşur. 8 bit de ``[0, 255]`` arasında bir sayı belirtir. Yani bir byte'lık bilgi aslında
+0 ile 255 arasında bir sayı ile temsil edilebilmektedir. Ancak byte kavramını ``int`` türüyle temsil etmek verimsizdir.
+Çünkü ``int`` türü sınırsız uzunlukta tamsayıları temsil etmek için düşünülmüştür.
+
+Bugün kullandığımız dijital bilgisayarlarda RAM'deki ve diskteki tüm bilgiler byte yığınları biçimindedir. Örneğin
+çalıştırılabilen bir program artık byte yığınlarından ibarettir. Tabii en küçük bellek birimi aslında bittir. Bit 1 ya
+da 0 olabilen 2'lik sistemdeki basamaklara denilmektedir. 1 byte 8 bitten oluşmaktadır.
+
+Byte temel bellek birimi olarak kullanıldığından programlama dillerinde byte kavramını temsil eden türler
+bulundurulmaktadır. Python'da byte kavramı ``bytes`` isimli türle temsil edilmektedir. 1 byte sayısal olarak ``[0,
+255]`` arasında bir tamsayı belirtir. Bir programdaki her şey (komutlar, yazılar, sayılar) hep byte yığınlarından
+oluşmaktadır.
+
+bytes Nesnelerinin Oluşturulması
+--------------------------------
+
+Bir ``bytes`` nesnesini pratik bir biçimde oluşturabilmek için tek tırnağa, iki tırnağa ya da üç tırnağa yapışık ``'b'``
+ya da ``'B'`` harfi kullanmak gerekir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'ankara'
+   >>> type(b)
+   <class 'bytes'>
+   >>> b = B'izmir'
+   >>> type(b)
+   <class 'bytes'>
+
+``bytes`` türü her ne kadar byte kavramı için düşünülmüşse de Python'da sanki bir string gibi yaratılmaktadır. Ancak
+``bytes`` türü ile ``str`` türü tamamen farklı türlerdir. ``bytes`` türünden nesneleri sanki birer string'miş gibi
+yaratmak kişilerin kafasını karıştırmaktadır. Biz ``bytes`` nesnesi oluştururken tırnak içerisindeki karakterlerin ASCII
+tablosundaki sıra numaralarından bu nesnenin sayısal değerini oluşturmuş oluruz. Örneğin:
+
+.. code-block:: python
+
+   b = b'a'
+
+Biz aslında burada ``'a'`` karakterinin ASCII tablosundaki sıra numarası olan 97 sayısına ilişkin bir ``bytes`` nesnesi
+oluşturmuş oluruz. Ancak bir ``bytes`` nesnesini bu biçimde oluştururken tırnak içerisindeki karakterlerin ASCII
+tablosunun ilk 128 karakterlerinden oluşturulmuş olması gerekir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'ağrı'
+   File "<stdin>", line 1
+       b = b'ağrı'
+               ^
+   SyntaxError: bytes can only contain ASCII literal characters.
+
+Byte kavramı ``[0, 255]`` arasında bir sayı belirttiğine göre biz de ancak ASCII tablosunun ilk 128 karakterini bu
+biçimde kullanabildiğimize göre o zaman geri kalan byte değerlerini nasıl temsil ederiz? İşte tırnak içerisinde ``\x``
+ve yanına iki hex digit (yani ``\xhh`` biçiminde) sentaksı ``hh`` numaralı hex sayıya karşılık gelen byte'ı temsil
+etmektedir. İki hex digit ``[0, 255]`` arası tüm sayıları ifade edebildiği için bir byte'ın her değerini ifade
+edebilmektedir. Aslında 2'lik sistemde 4 bit bir hex sayı ile temsil edilir. Böylece 8 bit iki hex sayı ile temsil
+edilebilmektedir. Örneğin 0000 0000 biçimindeki byte'ın hex karşılığı 00 biçimindedir. 1111 1111 biçiminde byte'ın da
+hex karşılığı FF biçimindedir. Örneğin 1100 0101 biçimindeki byte'ın hex karşılığı C5'tir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'\xFC\x17\x56'
+   >>> b
+   b'\xfc\x17V'
+
+Buradaki ``bytes`` nesnesinde 3 byte vardır. Birinci byte hex FC byte'ı, ikinci byte hex 17 byte'tı, üçüncü byte ise hex
+56 byte'tıdır. Bir ``bytes`` nesnesi yazdırılırken sanki bir string gibi yazdırılmaktadır. Eğer byte değeri ``[0, 127]``
+arasında ise ve ilk 32 karakterin arasında değilse ona karşı gelen karakter yazdırılmakta diğer durumlarda ``\xhh``
+biçiminde yazdırılmaktadır. (ASCII tablosunun ilk 32 karakterinin görüntülenemeyen (nonprintable) karakterlerden
+oluştuğunu anımsayınız.) Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'\xFC\x17\x56'
+   >>> b
+   b'\xfc\x17V'
+
+Burada ``b`` nesnesi yazdırıldığında çıkan yazıya dikkat ediniz. ``\xfc`` yazısı FC byte'ını belirtmektedir. ``\x17``
+yazısı hex 17 byte'ını belirtmektedir. ``\x56`` byte'ı ``[0, 127]`` arasında olduğu için onun sayısal değeri değil ASCII
+karakter karşılığı olan ``'V'`` karakteri yazdırılmıştır:
+
+.. code-block:: pycon
+
+   >>> ord('V')
+   86
+   >>> hex(86)
+   '0x56'
+
+Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'\x168\x41\xFF'
+
+burada aslında 4 byte'lık bir bilgi vardır. İlk byte hex 16 byte'ıdır. İkinci byte ``'8'`` karakterinin ASCII sıra
+numarasından oluşan byte'tır. Üçüncü byte hex 41 numaralı byte'tır bunun ASCII tablosundaki karakter karşılığı
+``'A'``'dır. Son byte ise hex FF numaralı byte'tır. Böylece biz ``b`` nesnesini yazdırmak istediğimizde aşağıdaki gibi
+bir yazı görürüz:
+
+.. code-block:: pycon
+
+   >>> b
+   b'\x168A\xff'
+   >>> len(b)
+   4
+
+bytes Fonksiyonu
+----------------
+
+Bir ``bytes`` nesnesini oluşturmanın diğer bir yolu ``bytes`` fonksiyonunu kullanmaktadır. Bu fonksiyonu biz argümansız
+kullanırsak boş bir ``bytes`` nesnesi elde ederiz. Eğer bu fonksiyona biz ``int`` değerlerden oluşan dolaşılabilir bir
+nesneyi argüman olarak verirsek bu durumda o dolaşılabilir nesnenin içerisindeki sayılardan ``bytes`` nesnesi
+oluşturulur. Tabii bu durumda bizim dolaşılabilir nesne içerisinde ``[0, 255]`` arası sayıları bulundurmamız gerekir.
+Örneğin:
+
+.. code-block:: pycon
+
+   >>> a = [34, 56, 129, 227, 78]
+   >>> b = bytes(a)
+   >>> len(b)
+   5
+   >>> b
+   b'"8\x81\xe3N'
+
+Örneğin:
+
+.. code-block:: pycon
+
+   >>> a = [34, 556, 129, 227, 78]
+   >>> b = bytes(a)
+   Traceback (most recent call last):
+   File "<stdin>", line 1, in <module>
+   ValueError: bytes must be in range(0, 256)
+
+Dolaşılabilir nesnenin tüm elemanlarının ``int`` türden olması gerekmektedir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> a = [34, 12., 129, 227, 78]
+   >>> b = bytes(a)
+   Traceback (most recent call last):
+   File "<stdin>", line 1, in <module>
+   TypeError: 'float' object cannot be interpreted as an integer
+
+string ve bytes Arasında Dönüşüm
+--------------------------------
+
+Bir string nesnesinden de bir ``bytes`` nesnesi oluşturulabilir. Ancak bu durumda işin içine *encoding* kavramı
+girmektedir. Bir yazı farklı karakter tablolarının farklı encoding'lerine göre farklı biçimlerde byte'lara
+dönüştürülebilmektedir. Encoding konusu nispeten karmaşık bir konudur ve bu konu ileride daha ayrıntılı biçimde ele
+alınacaktır. UNICODE tablonun ``utf-8``, ``utf-16``, ``utf-32`` gibi değişik encoding'leri vardır. Tabii bir string eğer
+mümkünse ASCII tablosuna göre ya da ASCII tablosunun çeşitli code page'lerine göre de ``bytes`` nesnesine
+dönüştürülebilir.
+
+Python'da bir string'ten ``bytes`` nesnesi oluşturabilmek için iki yol vardır. Birinci yol ``bytes`` fonksiyonu
+kullanmaktır. Eğer ``bytes`` fonksiyonunun birinci parametresi string girilirse ``bytes`` fonksiyonu bu string'ten
+byte'lar oluşturarak onu ``bytes`` nesnesine dönüştürmektedir. Bu durumda ``bytes`` fonksiyonuna encoding belirten
+ikinci bir argümanın girilmesi gerekir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> s = 'ağrı dağı'
+   >>> b = bytes(s, 'utf-8')
+   >>> b
+   b'a\xc4\x9fr\xc4\xb1 da\xc4\x9f\xc4\xb1'
+
+Bir yazıyı byte'larına ayrıştırarak ``bytes`` nesnesi elde etmenin diğer bir yolu da ``str`` sınıfının ``encode``
+metodunu kullanmaktır. Bu metot da ``encoding`` parametresi almaktadır. Ancak bu parametre girilmezse default durumda
+``'utf-8'`` encoding'i kullanılır. Örneğin:
+
+.. code-block:: pycon
+
+   >>> s = 'ağrı dağı'
+   >>> s.encode('utf-8')
+   b'a\xc4\x9fr\xc4\xb1 da\xc4\x9f\xc4\xb1'
+   >>> s.encode()
+   b'a\xc4\x9fr\xc4\xb1 da\xc4\x9f\xc4\xb1'
+
+Encoding belirten parametrenin ismi ``encoding`` biçimindedir. Bazı programcılar okunabilirliği artırmak için
+parametrenin ismini açıkça yazmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = bytes('ankara', encoding='utf-8')
+   >>> b
+   b'ankara'
+   >>> s = 'ankara'
+   >>> b = s.encode(encoding='utf-8')
+   >>> b
+   b'ankara'
+
+``bytes`` fonksiyonunun birinci parametresine ``str`` nesnesi girildiğinde encoding belirtmenin zorunlu olduğuna dikkat
+ediniz. Ancak ``str`` sınıfının ``encode`` metodunda encoding belirtilmezse default olarak ``'utf-8'`` encoding
+kullanılmaktadır.
+
+Bazen yukarıdaki işlemin tersini yapmak da gerekebilir. Yani elimizde bir ``bytes`` nesnesi vardır. Bu nesnenin
+içerisinde belli bir encoding'e göre bir yazıyı belirten byte'lar bulunmaktadır. Biz de bu ``bytes`` nesnesinden bir
+``str`` nesnesi elde etmek isteyebiliriz. Bunun için ``str`` fonksiyonu kullanılabilir. ``str`` fonksiyonunun birinci
+parametresi bir ``bytes`` nesnesi olarak girilirse ikinci parametrede encoding'in belirtilmesi gerekir. Fonksiyon bize
+``str`` nesnesi verecektir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'\x61\x62\x63'
+   >>> s = str(b, encoding='ascii')
+   >>> s
+   'abc'
+
+Örneğin:
+
+.. code-block:: pycon
+
+   >>> s = 'ağrı dağı'
+   >>> b = s.encode()
+   >>> b
+   b'a\xc4\x9fr\xc4\xb1 da\xc4\x9f\xc4\xb1'
+   >>> k = str(b, encoding='utf-8')
+   >>> k
+   'ağrı dağı'
+
+Bir ``bytes`` nesnesinin içerisindeki byte'lardan bir string elde etmenin ikinci yolu da ``bytes`` sınıfının ``decode``
+metodunu kullanmaktır. Yine metot parametre olarak encoding bilgisini alır. Ancak encoding belirtilmeyebilir. Bu durumda
+default ``utf-8`` anlaşılmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'\x61\x62\x63'
+   >>> s = b.decode(encoding='ascii')
+   >>> s
+   'abc'
+
+Örneğin:
+
+.. code-block:: pycon
+
+   >>> s = 'ağrı dağı'
+   >>> b = s.encode()
+   >>> k = b.decode()
+   >>> k
+   'ağrı dağı'
+
+Özetle string'ten bytes'a dönüştürme için ``bytes`` fonksiyonu ve ``str`` sınıfının ``encode`` metodu kullanılırken,
+bytes'tan string'e dönüştürme için ``str`` fonksiyonu ve ``bytes`` sınıfının ``decode`` metodu kullanılmaktadır.
+
+bytes Nesneleri Üzerinde İşlemler
+---------------------------------
+
+``bytes`` nesnelerinin herhangi bir byte'ına yine ``[]`` operatörü ile erişilir. Ancak bu operatör bize ``int`` bir
+değer vermektedir. Tabii bu ``int`` değer 0 ile 255 arasında bir sayı olabilir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'ankara'
+   >>> val = b[0]
+   >>> type(val)
+   <class 'int'>
+   >>> val
+   97
+
+``bytes`` türü de *değiştirilemez (immutable)* bir türdür. Dolayısıyla biz bir ``bytes`` nesnesinin içerisindeki yazıyı
+değiştiremeyiz. Bu bakımdan ``bytes`` nesneleri ``str`` nesnelerine çok benzemektedir.
+
+Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'ankara'
+   >>> b
+   b'ankara'
+   >>> b[0] = 110
+   Traceback (most recent call last):
+   File "<stdin>", line 1, in <module>
+   TypeError: 'bytes' object does not support item assignment
+
+``bytes`` sınıfının ``str`` sınıfında olan pek çok metodu bulunmaktadır. Örneğin: ``center``, ``split``, ``strip``,
+``count``, ``index``, ``find`` gibi. Tabii bu metotlar aslında seyrek kullanılmaktadır. Çünkü ``bytes`` nesnesinden amaç
+yazısal işlem yapmak değil byte kavramını oluşturmaktadır.
+
+``bytes`` nesneleri tamamen ``str`` nesneleri gibi dilimlenebilmektedir. Tabii ``bytes`` nesnelerinin dilimlenmesinden
+``bytes`` nesneleri elde edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'ankara'
+   >>> b
+   b'ankara'
+   >>> b[2:4]
+   b'ka'
+   >>> b[:-2]
+   b'anka'
+
+``bytes`` sınıfının başka pek çok faydalı metodu da vardır. Bu metotların çoğu ``str`` sınıfının metotlarına
+benzemektedir. Ancak ``bytes`` sınıfının metotları tıpkı ``str`` sınıfında olduğu gibi asıl nesne üzerinde değişiklik
+yapmaz bize değiştirilmiş yeni bir ``bytes`` nesnesi verir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = b'ali veli selami'
+   >>> result = b.split()
+   >>> result
+   [b'ali', b'veli', b'selami']
+   >>> result = b.upper()
+   >>> result
+   b'ALI VELI SELAMI'
+
+bytearray Türü
+--------------
+
+Python'da built-in ``bytearray`` isimli bir tür de vardır. Aslında ``bytes`` türü ile ``bytearray`` türü birbirlerine
+çok benzemektedir. Aralarındaki tek fark ``bytes`` türünün *değiştirilemez (immutable)*, ``bytearray`` türünün ise
+*değiştirilebilir (mutable)* olmasıdır. Bir ``bytearray`` nesnesi ancak ``bytearray`` fonksiyonu ile yaratılabilir.
+String gibi başına önekler getirilerek yaratılmaz.
+
+``bytearray`` fonksiyonunda biz parametre olarak ``int`` değerlerden dolaşılabilir bir nesne verirsek bu dolaşılabilir
+nesnenin elemanlarından ``bytearray`` nesnesi oluşturulur. Tabii bu durumda yine dolaşılabilir nesnenin elemanlarının
+``[0, 255]`` arasında ``int`` değerler belirtmesi gerekir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> ba = bytearray([1, 2, 3, 4, 5])
+   >>> ba
+   bytearray(b'\x01\x02\x03\x04\x05')
+
+``bytearray`` nesnesi benzer biçimde ``bytes`` nesnesinden de yaratılabilir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> ba = bytearray(b'ankara')
+   >>> ba
+   bytearray(b'ankara')
+
+``bytearray`` nesnesi string nesnesinden de yaratılabilir. Bu durumda encoding belirtmek gerekir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> ba = bytearray('ankara', encoding='utf-16')
+   >>> ba
+   bytearray(b'\xff\xfea\x00n\x00k\x00a\x00r\x00a\x00')
+
+``bytearray`` türü değiştirilebilir olduğu için biz bir ``bytearray`` nesnesinin içerisindeki byte'ları
+değiştirebiliriz. Zaten ``bytearray`` türünün ``bytes`` türünden tek farkı budur. Örneğin:
+
+.. code-block:: pycon
+
+   >>> ba = bytearray([1, 2, 3, 4, 5])
+   >>> ba
+   bytearray(b'\x01\x02\x03\x04\x05')
+   >>> ba[0] = 200
+   >>> ba
+   bytearray(b'\xc8\x02\x03\x04\x05')
+
+``bytearray`` türü üzerinde de dilimler yapılabilmektedir. Tabii bu dilimlemelerden ``bytearray`` nesneleri elde edilir.
+
+``bytearray`` türü de ``bytes`` türü gibi ``str`` sınıfında olan pek çok metodu içermektedir: Örneğin ``count``,
+``index``, ``strip``, ``split`` gibi.
+
+``bytes`` ve ``bytearray`` türleri ``len`` fonksiyonuna sokulabilir. Bu durumda nesne içerisindeki byte'ların sayısı
+elde edilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> b = bytes([1, 2, 3, 4, 5])
+   >>> len(b)
+   5
+   >>> ba = bytearray([1, 2, 3, 4, 5])
+   >>> len(ba)
+   5
+
+``bytes`` türü değiştirilemez olduğu için yorumlayıcı bu türle işlemlerde bazı optimizasyonlar yapabilmektedir. Aynı
+zamanda ``bytes`` türü yine değiştirilemez olduğu için toplamda bellekte daha az yer kaplamaktadır. Bu nedenle eğer byte
+dizisinin elemanlarını değiştirmeyecekseniz ``bytes`` türünü, değiştirecekseniz ``bytearray`` türünü tercih etmelisiniz.
+Yine değiştirilemez türlerin hash'lenebilir olduğunu ama değiştirilebilir türlerin hash'lenebilir olmadığını
+anımsayınız. Bu nedenle örneğin ``bytes`` türü bir sözlüğe anahtar yapılabilir ancak ``bytearray`` türü yapılamaz.
+Örneğin:
+
+.. code-block:: pycon
+
+   >>> d = {b'ali': 100}
+   >>> d
+   {b'ali': 100}
+   >>> d = {bytearray(b'ali'): 100}
+   Traceback (most recent call last):
+   File "<stdin>", line 1, in <module>
+   TypeError: unhashable type: 'bytearray'
+
+``bytearray`` sınıfının da ``upper`` gibi ``lower`` gibi ``strip`` gibi ``bytes`` ve ``str`` sınıflarında bulunan
+metotları vardır. Bu metotların bazıları in-place işlem yapmazlar tıpkı ``str`` ve ``bytes`` sınıflarına olduğu gibi
+yeni bir nesne verirler. Ancak ``bytearray`` sınıfının ``append``, ``remove``, ``pop`` gibi metotları in-place işlem
+yapmaktadır. Ancak ``append`` gibi, ``remove`` gibi metotlar ``bytearray`` elemanını bizden ``int`` bir değer gibi
+istemektedir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> ba = bytearray(b'ankara')
+   >>> ba
+   bytearray(b'ankara')
+   >>> ba.append(97)
+   >>> ba
+   bytearray(b'ankaraa')
+   >>> result = ba.pop()
+   >>> result
+   97
+   >>> ba
+   bytearray(b'ankara')
+   >>> ba.remove(ord('k'))
+   >>> ba
+   bytearray(b'anara')
+
+Python'da Nesne Yönelimli Programlama Modeline İlişkin Özellikler
+-----------------------------------------------------------------
+
+Biz şimdiye kadar hep fonksiyonları kullanarak kodlar oluşturduk. Bir programın fonksiyonlar yoluyla oluşturulmasına
+*prosedürel programlama tekniği* denilmektedir. Sınıflar (classes) *Nesne Yönelimli Programlama Tekniğini (NYPT)*
+uygulamak için gereken yapı taşlarıdır. NYPT'nin tek cümleyle tanımını yapmak oldukça zordur. Ancak NYPT'yi *sınıflar
+kullanarak program yazma tekniği* biçiminde tanımlayabiliriz. Sınıflar (classes) NYPT'nin yapı taşlarıdır. Bu nedenle bu
+tekniği öğrenebilmek için öncelikle sınıf kavramını, sınıfların oluşturulması ve kullanımını öğrenmek gerekir.
+
+Sınıf Tanımlama
+---------------
+
+Sınıf tanımlamanın (sınıf oluşturmanın) genel biçimi şöyledir:
+
+.. code-block:: text
+
+   class <isim>: <suite>
+
+Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       pass
+
+Sınıf isimleri Python programcıları tarafından genellikle *Pascal harflendirmesiyle (Pascal casting)* yazılmaktadır.
+Yani isim tek bir sözcükten oluşuyorsa sözcüğün ilk harfi büyük olur. Birden fazla sözcükten oluşuyorsa her sözcüğün ilk
+harfi büyük olur. Biz de kursumuzda sınıf isimlerini genel olarak Pascal casting biçiminde oluşturacağız. Python
+standart kütüphanesinde built-in sınıflar (``list`` gibi, ``tuple`` gibi, ``dict`` gibi) küçük harflerle genellikle C
+tarzı harflendirmeyle oluşturulmuştur. Ancak standart kütüphanenin çeşitli modüllerinde C tarzı harflendirmeyle Pascal
+tarzı harflendirmeye rastlanmaktadır. Yukarıda da belirttiğimiz gibi biz kursumuzda kendi oluşturacağımız sınıfları
+Pascal tarzı harflendirmeyle ifade edeceğiz.
+
+Python'da şimdiye kadar gördüğümüz ``int``, ``float``, ``bool`` gibi temel türlerin hepsi birer sınıf kabul
+edilmektedir. Benzer biçimde ``list``, ``tuple``, ``dict`` gibi türler de birer sınıftır. Kısacası Python'da her tür
+aslında bir sınıf belirtmektedir. Python referans dokümanlarında hiç import etmeden kullanabildiğimiz ``int``,
+``float``, ``str``, ``list``, ``set``, ``dict`` gibi sınıflara *built-in türler (built-in types)* denilmektedir.
+
+Sınıf Türünden Nesne Yaratma
+----------------------------
+
+Sınıflar aynı zamanda birer tür de belirtmektedir. Bu durumda biz oluşturduğumuz bir sınıf türünden nesneler
+yaratabiliriz. Bir sınıf türünden nesne yaratmanın genel biçimi şöyledir:
+
+.. code-block:: text
+
+   sınıf_ismi([argüman_listesi])
+
+Örneğin:
+
+.. code-block:: python
+
+   s = Sample()
+
+Burada ``Sample`` türünden bir nesne yaratılmıştır, bu nesnenin adresi de ``s`` değişkenine atanmıştır. ``s`` de artık
+``Sample`` türünden bir nesnenin adresini tutmaktadır.
+
+Bir sınıf türünden nesnenin yaratılmasının adeta bir fonksiyon çağrısına benzediğine dikkat ediniz. Aslında ``list``,
+``tuple``, ``str`` gibi sınıflar türünden de nesneleri biz aynı sentaksla yaratabiliyorduk. Örneğin:
+
+.. code-block:: python
+
+   s = str()
+   t = tuple()
+   a = list()
+
+Java ve C# gibi bazı programlama dillerinde sınıf türünden nesneler ``new`` anahtar sözcüğü (operatörü) kullanılarak
+yaratılmaktadır. Örneğin:
+
+.. code-block:: java
+
+   Sample s = new Sample();        // Java ve C#'ta sınıf türünden nesne yaratımı böyle yapılıyor
+
+.. code-block:: python
+
+   class Sample:
+       pass
+
+   s = Sample()
+   print(type(s))      # <class '__main__.Sample'>
+
+Öznitelikler
+------------
+
+NYPT'de bir sınıf türünden nesneye o sınıf türünden bir *örnek (instance)* da denilmektedir. Yani *örnek (instance)*
+sözcüğü sınıf türünden nesneler için kullanılmaktadır. Sınıflar elemanlara sahip olabilirler. Sınıf nesneleri (yani
+örnekler) bileşik nesnelerdir. Yani parçalara sahiptir.
+
+Python'da bir sınıf nesnesinin elemanlarına yani parçalarına *öznitelik (attribute)* denilmektedir. (Halbuki sınıf
+nesnelerinin parçalarına C++'ta *veri elemanı (data member)*, Java ve C#'ta *alan (field)* denilmektedir.) Eğer
+öznitelik bir nesnenin parçası durumunda ise buna *örnek özniteliği (instance attribute)* de denilmektedir. Özetle sınıf
+nesneleri parçalardan oluşur. Nesnenin bu parçalarına *örnek özniteliği (instance attribute)* denilmektedir. Biz
+anlatımlarda bazen *örnek özniteliği* bazen de *nesnenin özniteliği* diyeceğiz.
+
+Bir nesne yaratıldığında henüz nesnenin içi boştur. Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       pass
+
+   s = Sample()
+
+Burada ``s`` değişkeninin gösterdiği yerdeki nesnenin içi henüz boştur. Yani ``s``'in henüz bir özniteliği yoktur.
+
+Bir sınıf türünden birden fazla nesne (yani örnek) yaratabiliriz. Her yarattığımız nesne aslında farklı bir nesnedir.
+Dolayısıyla bu nesnelerin ``id``'leri de farklıdır. Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       pass
+
+   s = Sample()
+   k = Sample()
+
+Burada ``s`` değişkeni başka bir nesneyi ``k`` değişkeni de başka bir nesneyi göstermektedir. Örneğin:
+
+.. code-block:: pycon
+
+   >>> s = Sample()
+   >>> k = Sample()
+   >>> id(s)
+   3104147128816
+   >>> id(k)
+   3104147434752
+
+Bir sınıf nesnesi yaratıldığında içi boştur demiştik. İşte bir nesnenin *öznitelikleri (attributes)* aşağıdaki sentaksla
+yaratılmaktadır:
+
+.. code-block:: text
+
+   <değişken_ismi>.<öznitelik_ismi> = değer
+
+Örneğin:
+
+.. code-block:: python
+
+   s = Sample()
+   s.a = 10
+   s.b = 20
+   s.c = 'ankara'
+
+Burada biz ``s`` nesnesinin içerisinde üç tane öznitelik (örnek özniteliği) oluşturduk. Yani artık ``s``'nin üç parçası
+bulunmaktadır. Tabii Python'da her zaman değişkenler adres tutarlar. ``s`` nesnesinin içerisindeki ``a``, ``b``, ve
+``c`` de aslında sırasıyla ``int``, ``int`` ve ``str`` nesnelerinin adreslerini tutmaktadır. Başka bir deyişle ``s``
+nesnesinin ``a``, ``b`` ve ``c`` parçaları içerisinde adresler vardır. Bu adreslerde de sırasıyla ``int`` bir nesne,
+``int`` bir nesne ve ``str`` türünden bir nesne bulunmaktadır.
+
+.. image:: _static/sinif-nesnesi-oznitelikleri.png
+   :alt: s değişkeni, Sample nesnesi ve a, b, c özniteliklerinin gösterdiği nesneler
+   :align: center
+
+Python terminolojisine göre ``s`` ``Sample`` sınıfı türünden bir değişkendir. Bu ``s`` değişkeni bir ``Sample``
+nesnesinin adresini tutmaktadır. Bu nesne üç parçadan oluşmaktadır. Nesnenin parçalarına *örnek öznitelikleri (instance
+attribute)* denilmektedir.
+
+Burada bir noktaya daha dikkatinizi çekmek istiyoruz. Bir nesnenin bir özniteliğini oluşturduğumuzda bu öznitelik
+değerin kendisini tutmamaktadır, onun adresini tutmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+   >>> class Sample:
+   ...     pass
+   ...
+   >>> s = Sample()
+   >>> s.a = 10
+   >>> s.b = 20
+   >>> s.c = 'ankara'
+   >>> id(s)
+   4304122256
+   >>> id(s.a)
+   4298523152
+   >>> id(s.b)
+   4298523472
+   >>> id(s.c)
+   4304260336
+
+Sınıfların Öznitelikleri, Metotları ve Initializer Metodu
+=========================================================
+
+Sınıf Özniteliği ve Örnek Özniteliği
+------------------------------------
+
+Python'da *öznitelik (attribute)* sınıfa ilişkin ya da nesneye ilişkin olabilmektedir. Eğer öznitelik sınıfa ilişkinse
+buna *sınıf özniteliği (class attribute)* denilmektedir. Eğer öznitelik nesneye ilişkinse buna da *örnek özniteliği
+(instance attribute)* denilmektedir. Biz *nesnenin özniteliği* dediğimizde *örnek özniteliği*, *sınıfın özniteliği*
+dediğimizde *sınıf özniteliği* anlaşılmalıdır.
+
+Nesnelerin Özniteliklerinin Farklı Olabilmesi
+---------------------------------------------
+
+C++, Java ve C# gibi dillerde bir sınıf türünden farklı nesnelerin elemanları hep aynı isimli ve aynı türden olur. Ancak
+Python'da böyle olmak zorunda değildir. Örneğin ``Sample`` türünden iki sınıf nesnesi olsun. Bunların elemanları yani
+öznitelikleri farklı olabilir:
+
+.. code-block:: python
+
+   class Sample:
+       pass
+
+   s = Sample()
+   k = Sample()
+
+   s.a = 10
+   s.b = 20
+
+   k.x = 'ali'
+   k.y = 12.3
+
+Tabii NYPT'de aslında aynı sınıf türünden nesnelerin özniteliklerinin isim ve tür bakımından aynı fakat içerik
+bakımından farklı olması beklenir. Yani aynı sınıf türünden nesnelerin farklı özniteliklere sahip olması NYPT bakımından
+uygun değildir. Ancak Python'da istenirse böyle bir durum da oluşturulabilmektedir.
+
+Özniteliklerin Kullanılması
+---------------------------
+
+Bir sınıf nesnesi için öznitelikler yaratıldıktan sonra bu öznitelikler istenildiği zaman
+``<değişken_ismi>.<öznitelik_ismi>`` sentaksıyla kullanılabilmektedir. Nesnenin özniteliklerini *nesnenin içerisindeki
+değişkenler* gibi düşünebilirsiniz. Yukarıda belirttiğimiz gibi nesnenin öznitelikleri tüm değişkenler gibi aslında
+birer adres tutmaktadır. Asıl nesneler o adreslerde bulunmaktadır. Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       pass
+
+   s = Sample()
+   s.a = 10
+   s.b = 'ankara'
+
+Burada ``s`` nesnesinin içerisinde ``a`` ve ``b`` değişkenleri yaratılmıştır. Bu değişkenler sırasıyla ``int`` türünden
+nesnenin ve ``str`` türünden nesnenin adreslerini tutmaktadır:
+
+.. image:: _static/sample-nesnesi-a-b-adresleri.png
+   :alt: s değişkeni, Sample nesnesi ve a, b özniteliklerinin gösterdiği nesneler
+   :align: center
+
+.. code-block:: pycon
+
+   >>> class Sample:
+   ...     pass
+   ...
+   >>> s = Sample()
+   >>> s.a = 10
+   >>> s.b = 'ankara'
+   >>> s.a
+   10
+   >>> s.b
+   'ankara'
+   >>> id(s)
+   1565042138544
+   >>> id(s.a)
+   1565005316624
+   >>> id(s.b)
+   1565042285808
+
+.. code-block:: python
+
+   class Sample:
+       pass
+
+   s = Sample()
+
+   s.a = 10
+   s.b = 'ankara'
+
+   print(s.a)      # 10
+   print(s.b)      # ankara
+
+Metotlar
+--------
+
+Kursumuzun ilk bölümlerinde de belirttiğimiz gibi Python'da sınıfların içerisinde fonksiyonlar olabilir. Sınıfların
+içerisindeki fonksiyonlara *metot (method)* denilmektedir. Eğer bir fonksiyon sınıfların dışındaysa ona *fonksiyon
+(function)*, bir sınıfın içerisindeyse ona *metot (method)* denilmektedir.
+
+Python'da metotların en azından bir parametresi olur. Metotların ilk parametreleri özel bir anlama sahiptir.
+Programcılar genel olarak metotların bu ilk parametrelerini ``self`` biçiminde isimlendirirler. Ancak bu ilk
+parametrenin ``self`` biçiminde isimlendirilmesi zorunlu değildir. Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       def foo(self):
+           pass
+
+       def bar(self, a):
+           pass
+
+       def tar(self, a, b):
+           pass
+
+   def zar():
+       pass
+
+Burada ``foo``, ``bar`` ve ``tar`` ``Sample`` sınıfının metotlarıdır. ``zar`` ise sınıf içerisinde olmadığı için bir
+metot değil fonksiyondur. ``zar`` fonksiyonunun ``Sample`` sınıfı ile aynı girinti düzeyine sahip olduğuna dikkat
+ediniz.
+
+Metot Çağrısı
+-------------
+
+Bir metodun çağrılması için o metodun içinde bulunduğu sınıf türünden bir değişkenin olması gerekir. Metot çağırma
+işleminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+   <değişken_ismi>.<metot_ismi>([argüman listesi])
+
+Yani biz önce ilgili sınıf türünden bir nesne yaratırız. Nesnenin adresi sınıf türünden değişkende tutulur. Sonra o
+değişkenle *nokta* operatörünü kullanarak sınıfın metotlarını çağırırız. Örneğin:
+
+.. code-block:: python
+
+   s = Sample()
+
+   s.foo()
+   s.bar(10)
+   s.tar(10, 20)
+
+Metot bu biçimde çağrılırken birinci ``self`` parametresi için argüman girilmez. Metoda girilen argümanlar ``self``
+parametresinden sonraki parametrelere ilişkindir. Örneğin:
+
+.. code-block:: python
+
+   s = Sample()
+
+   s.foo()
+
+Burada ``foo`` metodunun ``self`` parametresinden başka parametresi olmadığı için bir argüman girilmemiştir. Örneğin:
+
+.. code-block:: python
+
+   s.bar(10)
+
+Burada 10 değeri ``bar`` metodunun ``a`` parametre değişkeni için girilmiştir. Örneğin:
+
+.. code-block:: python
+
+   s.tar(10, 20)
+
+Burada 10 değeri ``tar`` metodunun ``a`` parametresi için, 20 değeri ise ``b`` parametresi için girilmiştir.
+
+Yukarıda da belirttiğimiz gibi aslında metotların birinci parametrelerinin isminin ``self`` olması zorunlu değildir.
+Python yorumlayıcısı ``self`` ismine değil birinci parametreye izleyen paragraflarda açıklanacak olan işlevi
+yüklemektedir.
+
+.. code-block:: python
+
+   class Sample:
+       def foo(self):
+           print('foo')
+
+       def bar(self, a):
+           print(f'bar: {a}')
+
+       def tar(self, a, b):
+           print(f'tar: {a}, {b}')
+
+   def zar():
+       print('zar')
+
+   s = Sample()
+
+   s.foo()
+   s.bar(10)
+   s.tar(10, 20)
+
+   zar()
+
+Aslında biz şimdiye kadar zaten metot çağrımının nasıl yapıldığını görmüştük. Örneğin ``list`` sınıfının ``append``
+metodunu ``list`` sınıfı türünden bir değişkenle çağırıyorduk:
+
+.. code-block:: python
+
+   a = [1, 2, 3, 4, 5]
+   a.append(100)
+
+Ya da örneğin ``dict`` sınıfının ``pop`` metodunu yine ``dict`` sınıfı türünden bir değişkenle çağırıyorduk:
+
+.. code-block:: python
+
+   d = {'ali': 10, 'veli': 20, 'selami': 30}
+
+   d.pop('veli')
+
+Sınıf Türünden Değişkenlerin Atanması
+-------------------------------------
+
+Anımsanacağı gibi Python'da her atama aslında bir adres atamasıdır. O halde bir sınıf türünden değişkeni başka bir
+değişkene atarsak o değişken de asıl değişkenle aynı nesneyi gösteriyor olur. Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       pass
+
+   s = Sample()
+   s.a = 10
+   s.b = 20
+
+   k = s
+
+   print(k.a)      # 10
+   print(k.b)      # 20
+
+Burada ``s`` ya da ``k`` değişkeninin kullanmanın hiçbir farkı yoktur. Çünkü bunlar aynı ``Sample`` nesnesini gösteriyor
+durumdadır.
+
+self Parametresi
+----------------
+
+Metotların en azından bir parametresi olmak zorunda olduğunu belirtmiştik. Bu parametrenin de genellikle ``self``
+biçiminde isimlendirildiğini söylemiştik. Peki bu ``self`` parametresinin anlamı nedir? İşte metotlar ilgili sınıf
+türünden değişkenlerle çağrılırlar. Her zaman ``self`` parametresine metodun çağrılmasında kullanılan değişken (yani
+onun içindeki adres) atanmaktadır. Başka bir deyişle ``self`` parametresi metodun çağrılmasında kullanılan nesneyi
+gösteren bir değişkendir. Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       def foo(self, a, b):
+           pass
+
+   s = Sample()
+   s.foo(10, 20)
+
+Burada ``s`` değişkeni (yani onun içindeki adres) ``self`` parametresine, 10 değeri (yani 10 değerinin bulunduğu
+nesnenin adresi) ``a`` parametre değişkenine ve 20 değeri de (yani 20 değerinin bulunduğu nesnenin adresi) ``b``
+parametre değişkenine atanmaktadır. Burada ``self`` tamamen ``s`` ile aynı nesneyi gösterir duruma gelmektedir.
+
+Yukarıda da belirttiğimiz gibi bir sınıf türünden değişken başka bir değişkene atanabilir. Bu durumda iki değişken de
+aynı nesneyi gösteriyor durumda olur. Nesneye hangi değişkenle erişildiğinin bir önemi yoktur. Örneğin:
+
+.. code-block:: python
+
+   s = Sample()
+
+   s.a = 10
+   k = s
+
+Python'da bütün atamalar adres ataması olduğuna göre ``k = s`` işleminde ``s``'in içerisindeki adres ``k``'ya
+atanmıştır. Bu durumda ``s`` ve ``k`` aynı nesneyi göstermektedir. O halde ``s.a`` ile ``k.a`` arasında hiçbir farklılık
+yoktur. Çünkü ``s.a`` *s değişkeninin içerisindeki adresteki nesnenin a özniteliği* anlamına gelmektedir. ``k.a`` da *k
+değişkeninin içerisindeki adresteki, nesnenin a özniteliği* anlamına gelir. O halde iki ifade arasında hiçbir farklılık
+yoktur.
+
+.. code-block:: python
+
+   class Sample:
+       pass
+
+   s = Sample()
+   s.a = 10
+
+   k = s
+
+   print(s.a)
+   print(k.a)
+
+   print(id(s))        # 1781626597584
+   print(id(k))        # 1781626597584
+
+   print(id(s.a))      # 1781443422800
+   print(id(k.a))      # 1781443422800
+
+NYPT'te aslında bir sınıf ortak veriler (data'lar) üzerinde işlem yapan fonksiyonların oluşturduğu bir veri yapısıdır.
+Sınıfın metotları aynı nesne üzerinde işlem yapmaktadır. Örneğin:
+
+.. code-block:: python
+
+   s = Sample()
+   ...
+
+   s.foo()
+   s.bar()
+   s.tar()
+
+Burada ``foo``, ``bar`` ve ``tar`` metotlarının ``self`` parametrelerine aynı ``s`` nesnesi geçirilmiştir. O halde bu
+metotlar aslında ``s`` üzerinde işlem yapma potansiyeline sahiptir. Başka bir deyişle bir sınıfın metotları aynı
+nesnenin öznitelikleri üzerinde işlem yapan fonksiyonlar gibidir.
+
+Yukarıda da belirttiğimiz gibi bir metot çağrılırken her zaman metodun çağrılmasında kullanılan değişken (yani onun
+içerisindeki adres) metodun birinci parametresi olan ``self`` parametresine atanmaktadır. Bu durumda ``self``
+parametresi metodun çağrılmasında kullanılan değişken ile aynı nesneyi gösterir durumda olur. Metotlar ilgili sınıf
+türünden bir değişkenle çağrıldığına göre o değişkenin atanacağı metotta bir ``self`` parametresinin bulunması
+gerekmektedir.
+
+Aşağıdaki örnekte ``self`` parametresi ile ``s`` aynı nesneyi gösteriyor durumdadır. Dolayısıyla nesnenin ``a``
+özniteliğine ``self`` parametresiyle de erişilebilmiştir:
+
+.. code-block:: python
+
+   class Sample:
+       def foo(self):
+           print(self.a)       # 10
+
+   s = Sample()
+   s.a = 10
+
+   s.foo()
+
+Burada ``s`` ile ``self`` aslında aynı nesneyi göstermektedir. Dolayısıyla biz ``self.a`` ifadesi ile nesnenin ``a``
+örnek özniteliğine erişebilmekteyiz.
+
+.. code-block:: python
+
+   class Sample:
+       def foo(self):
+           print(self.a)       # 10
+
+   s = Sample()
+   s.a = 10
+
+   s.foo()
+
+Yukarıdaki işlemin tersini de yapabiliriz. Yani metodun içerisinde nesnenin özniteliklerini yaratabiliriz. Yaratılan bu
+öznitelikleri daha sonra kullanabiliriz:
+
+.. code-block:: python
+
+   class Sample:
+       def set(self):
+           self.a = 10
+           self.b = 20
+
+   s = Sample()
+   s.set()
+
+   print(s.a, s.b)         # 10 20
+
+Burada ``set`` metodu içerisinde ``self.a = 10`` ve ``self.b = 20`` ile ``self`` değişkeninin gösterdiği yerdeki
+nesnenin ``a`` ve ``b`` öznitelikleri oluşturulmuştur. ``self`` ile ``s`` aynı nesneyi gösterdiğine göre biz bu ``a`` ve
+``b`` özniteliklerine ``s`` yoluyla da erişebiliriz.
+
+.. code-block:: python
+
+   class Sample:
+       def set(self):
+           self.a = 10
+           self.b = 20
+
+   s = Sample()
+   s.set()
+
+   print(s.a, s.b)         # 10 20
+
+Dunder İsimler
+--------------
+
+Modüller konusunda da belirtmiştik, Python'da başında ve sonunda iki alt tire olan özel bazı isimler kullanılmaktadır.
+Örneğin ``__init__``, ``__add__`` gibi. ``__xxx__`` biçimindeki isimleri *dunderscore xxx* ya da *dunder xxx* biçiminde
+ifade ettiğimizi söylemiştik. Yani örneğin biz *dunder init* demekle ``__init__`` ismini, *dunder add* demekle
+``__add__`` ismini kastediyor olmaktayız.
+
+Initializer Metodu
+------------------
+
+Python'da sınıfların ``__init__`` isimli özel bir metotları vardır. Bu metotlara *initializer* ya da bazen *constructor*
+da denilmektedir. ``__init__`` metodu bir sınıf türünden nesne yaratıldığında otomatik olarak çağrılan bir metottur.
+Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       def __init__(self):
+           pass
+
+   s = Sample()
+
+Burada ``Sample`` nesnesi ``Sample()`` ifadesi ile yaratılmak istendiğinde Python yorumlayıcısı önce nesneyi yaratır.
+Sonra yaratılan nesnenin adresini ``self`` parametresine geçirerek ``__init__`` metodunu çağırır, ondan sonra ``s``
+değişkenine atamayı yapar. Yani önce ``__init__`` metodu çağrılıp sonra nesnenin adresi ``s`` değişkenine atanmaktadır.
+
+Aşağıdaki örnekte ``Sample`` sınıfı türünden her nesne yaratıldığında yorumlayıcı tarafından sınıfın ``__init__`` metodu
+otomatik bir biçimde çağrılacaktır.
+
+.. code-block:: python
+
+   class Sample:
+       def __init__(self):
+           print('__init__ called')
+
+   s = Sample()
+   print('Ok')
+   k = Sample()
+
+Yukarıda da belirttiğimiz gibi bir sınıf türünden nesne yaratılmak istendiğinde önce nesne yaratılır. Sonra sınıfın
+otomatik bir biçimde ``__init__`` metodu çağrılır. Ondan sonra nesnenin adresi değişkene atanır. Örneğin:
+
+.. code-block:: python
+
+   s = Sample()
+
+Burada ``__init__`` çağrıldıktan sonra ``s``'e atama yapılacaktır. ``__init__`` metodunun ``self`` parametresi henüz
+(yani yeni) yaratılmış olan nesneyi belirtmektedir. İşte programcı tipik olarak yarattığı nesnenin özniteliklerini
+``__init__`` metodu içerisinde oluşturmaktadır. Böylece yaratılan her nesne aynı elemanlara yani özniteliklere sahip
+olur. Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       def __init__(self):
+           self.a = 10
+           self.b = 20
+
+   s = Sample()
+   k = Sample()
+
+   print(s.a, s.b)
+   print(k.a, k.b)
+
+Burada ``s`` ve ``k`` değişkenlerinin gösterdiği yerdeki nesnelerin öznitelikleri ``__init__`` tarafından yaratılmıştır.
+Böylece ``s``'in gösterdiği nesnenin içerisinde de ``k``'nın gösterdiği nesnenin içerisinde de ``a`` ve ``b``
+öznitelikleri oluşturulmuştur.
+
+.. code-block:: python
+
+   class Sample:
+       def __init__(self):
+           self.a = 10
+           self.b = 20
+
+   s = Sample()
+   k = Sample()
+
+   print(s.a, s.b)
+   print(k.a, k.b)
+
+C++, Java ve C# gibi diğer nesne yönelimli programlama dillerinde de bir nesne yaratıldığında sınıfın bir metodu
+otomatik olarak çağrılmaktadır. Bu dillerde bu otomatik çağrılan metoda *constructor (yapıcı fonksiyon ya da metot)*
+denilmektedir. Python'daki ``__init__`` metodu bu dillerdeki *constructor* metotlarına benzemektedir. Ancak Python'da
+``__init__`` metoduna *constructor* değil *initializer* denilmektedir.
+
+Initializer Metoduna Parametre Geçirilmesi
+------------------------------------------
+
+``__init__`` metodunun ``self`` dışında başka parametreleri de olabilir. Bu durumda nesne yaratılırken bu parametreler
+için de argüman girilmelidir. Örneğin:
+
+.. code-block:: python
+
+   class Sample:
+       def __init__(self, a, b):
+           self.a = a
+           self.b = b
+
+Burada nesneyi yaratırken parantezlerin içerisinde ``a`` ve ``b`` için iki argüman girmeliyiz. Örneğin:
+
+.. code-block:: python
+
+   s = Sample(10, 20)
+
+Burada ``Sample(10, 20)`` ifadesi ile yeni yaratılan nesnenin adresi ``self`` parametresine, 10 nesnesinin adresi ``a``
+parametresine, 20 nesnesinin adresi de ``b`` parametresine aktarılır. Bu parametreler de nesnenin özniteliklerine
+atanmıştır.
+
+Python programcıları genellikle (ama her zaman değil) diğer metotlarda da kullanabilmek için ``__init__`` metoduna
+geçirilen parametreleri kullanarak nesnede öznitelikler oluşturmaktadır.
+
+.. code-block:: python
+
+   class Sample:
+       def __init__(self, a, b):
+           self.a = a
+           self.b = b
+
+   s = Sample(10, 20)
+   print(s.a, s.b)         # 10 20
+
+   k = Sample(30, 40)
+   print(k.a, k.b)         # 30 40
+
+Aşağıdaki örnekte sınıfın ``__init__`` metodunda ``a`` ve ``b`` isimli iki örnek özniteliği yaratılmıştır. ``disp``
+metodunda da bunlar ekrana yazdırılmıştır.
+
+.. code-block:: python
+
+   class Sample:
+       def __init__(self, a, b):
+           self.a = a
+           self.b = b
+
+       def disp(self):
+           print(self.a, self.b)
+
+   s = Sample(10, 20)
+   k = Sample(30, 40)
+
+   s.disp()        # 10 20
+   k.disp()        # 30 40
+
+Tabii biz nesnenin özniteliklerini başka bir metotlarda da yaratabiliriz. ``__init__`` metodunun diğer metotlardan tek
+farkı yorumlayıcı tarafından otomatik biçimde çağrılmasıdır. Aşağıdaki örnekte nesnenin ``a`` ve ``b`` öznitelikleri
+``__init__`` metodunda değil ``set`` metodunda yaratılmıştır. Ancak bu ``set`` metodu yorumlayıcı tarafından otomatik
+çağrılmadığı için programcı tarafından çağrılmıştır.
+
+.. code-block:: python
+
+   class Sample:
+       def set(self, a, b):
+           self.a = a
+           self.b = b
+
+       def disp(self):
+           print(self.a, self.b)
+
+   s = Sample()
+   k = Sample()
+
+   s.set(10, 20)
+   k.set(30, 40)
+
+   s.disp()
+   k.disp()
+
+Sınıf Kavramı ve NYPT
+---------------------
+
+İnsanları hayvanlardan ayıran en önemli özellik nedir? Pek çok kişi böyle bir soru sorulduğunda *düşünmek* biçiminde
+yanıt vermektedir ve insanın *düşünen bir hayvan* olduğunu belirtmektedir. Aslında böyle bir tanımlama yanlıştır. Her ne
+kadar tam insanlar gibi olmasa da hayvanlar da düşünebilmektedir. İnsanı hayvandan ayıran asıl önemli özellik insanların
+kavram oluşturabilmesidir. İnsanlar birbirine benzeyen nesneleri bir isimle sınıflandırmış ve bu isimleri kullanarak
+daha üst düzey bir düşünce biçimi oluşturmuştur. Örneğin aslında doğada *ağaç* diye bir nesne yoktur. Biz birbirine
+benzer birtakım nesnelere *ağaç* demekteyiz. Ağaç bir kavramdır, gerçek bir nesne değildir. Sokağımızdaki ağaçlar bu
+ağaç kavramının örnekleridir. İşte insanlar evrim süreci içerisinde dış dünyadaki birbirine benzeyen nesnelere ilişkin
+kavramlar oluşturmuş ve onların sembolik görüntülerini zihinlerinde oluşturabilmiştir. Bunun bir sonucu olarak da diller
+ortaya çıkmıştır. Bir kedi için bir köpek için ağaç diye bir kavram yoktur. Onların dünyasında somut ağaçlar vardır. Bir
+kedi ya da köpek ağacı görünce onunla ilgili işlemler yapabilir ancak bu ağaç algı planının dışına çıktığında artık onun
+için yok olmuştur. Onun zihinsel temsilini yapamamaktadır.
+
+Kavramlar gerçek dünyada yoktur. Gerçek dünyada bu kavramlara uygun örnekler (instances) vardır. Ağaç bizim kafamızda
+uydurduğumuz bir şeydir. Gerçek dünyada ağaç diye bir şey yoktur. Somut birbirine benzer ama hepsi farklı olan nesneler
+vardır. Biz bir mağazadaki aynı renkte iki sandalyenin aynı olduğunu varsayarız. Aslında onlar birbirlerinin aynısı
+değildir. Tabii eğer insanlar bu biçimde kavram oluşturmasaydı karmaşık dış dünyayı zihinlerinde temsil edemezlerdi.
+Aslında kavramlar kısıtlı donanıma sahip insan beyninin gerçek dünyayı basit bir biçimde modellemek için oluşturdukları
+mantıksal imgelemlerdir.
+
+Peki bir sınıf nedir? Aslında sınıf örnek özniteliklerinden ve metotlardan oluşan bir veri yapısıdır. Sınıflar belli bir
+konuda işlemleri yapan metotlara sahiptirler. Bu metotlar da nesnenin özniteliklerini ortak bir biçimde kullanmaktadır.
+
+Bir proje NYPT'de modellenirken önce projedeki tüm kavramlar sınıflarla temsil edilir. Sonra bu sınıflar türünden gerçek
+nesneler oluşturulur. Program bu nesneleri kullanarak yazılmaktadır. Örneğin biz hastane otomasyonunu NYPT'de modellemek
+istersek önce hastane kavramını, doktor kavramını, hemşire kavramını bir sınıfla temsil ederiz. Sonra bu örneğin
+hastanemizde 5 tane doktor varsa 5 tane ``Doktor`` sınıfı türünden nesne yaratırız. Artık doktoru bir kavram olmaktan
+çıkartıp gerçek doktor nesnelerini oluşturmuş oluruz. Benzer biçimde hemşireler için ``Hemşire`` sınıfı türünden
+nesneler oluştururuz. Her hasta için ``Hasta`` sınıfı türünden nesneler yaratırız. Programımızı bu nesneleri kullanarak
+ilgili sınıfların metotlarını çağırarak yazarız.
+
+Yukarıda da belirttiğimiz gibi NYPT'de bizim ilgilendiğimiz her kavram bir sınıfla temsil edilmelidir. Örneğin tarih bir
+kavramdır. İçerisinde gün, ay ve yıl bilgilerini içeren zamanda belli bir yer belirten bir kavramdır. Biz de örneğin
+tarih bilgilerini ``Date`` isimli bir sınıfla temsil edebiliriz:
+
+.. code-block:: python
+
+   class Date:
+       def __init__(self, day, month, year):
+           self.day = day
+           self.month = month
+           self.year = year
+
+       def disp(self):
+           print(f'{self.day:02d}/{self.month:02d}/{self.year:04d}')
+
+.. code-block:: python
+
+   class Date:
+       def __init__(self, day, month, year):
+           self.day = day
+           self.month = month
+           self.year = year
+
+       def disp(self):
+           print(f'{self.day:02d}/{self.month:02d}/{self.year:04d}')
+
+   d = Date(19, 9, 2023)           # 19/09/2023
+   d.disp()
+
+Date, Complex ve Point Sınıfları
+--------------------------------
+
+Aşağıdaki örnekte ``Complex`` sınıfı bir karmaşık sayıyı temsil etmektedir. ``Complex`` nesnesinin tutacağı karmaşık
+sayının gerçek ve sanal kısımları ``__init__`` metodunda nesnenin özniteliklerinde saklanmış ``disp`` metodunda bunlar
+ekrana yazdırılmıştır.
+
+.. code-block:: python
+
+   class Complex:
+       def __init__(self, real, imag):
+           self.real = real
+           self.imag = imag
+
+       def disp(self):
+           print(f'{self.real}+{self.imag}i')
+
+   z = Complex(3, 2)
+   z.disp()
+
+Aşağıdaki örnekte de bir nokta ``Point`` isimli bir sınıfla temsil edilmiştir. Sınıfın ``__init__`` metodunda noktanın
+``x`` ve ``y`` bileşenleri nesnenin ``x`` ve ``y`` özniteliklerine atanmıştır. ``disp`` metodu da nesne içerisindeki bu
+``x`` ve ``y`` özniteliklerini yazdırmaktadır.
+
+.. code-block:: python
+
+   class Point:
+       def __init__(self, x, y):
+           self.x = x
+           self.y = y
+
+       def disp(self):
+           print(f'({self.x},{self.y})')
+
+   pt = Point(3, 2)
+   pt.disp()
+
+Point Sınıfına Başka Metotlar Eklenmesi
+---------------------------------------
+
+Bir sınıf bir konuyla ilgili belli işlemleri yapmak amacıyla yazılır. Tipik olarak biz bir sınıf nesnesini yaratırken
+``__init__`` metoduna argümanlar geçeriz. ``__init__`` metodu bunları nesnenin özniteliklerinde saklar. Diğer metotlar
+da ``self`` yoluyla bunlara erişerek faydalı işlemler yaparlar. Yukarıda verdiğimiz ``Date``, ``Complex``, ``Point``
+gibi sınıflarda biz yalnızca birkaç bilgiyi nesnenin özniteliklerinde tutup ``disp`` metodunda onları ekrana yazdırdık.
+Oysa ``Date`` gibi bir sınıfın tarihler üzerinde faydalı işlemler yapan pek çok metodu olabilir. Örneğin ``Date`` sınıfı
+bir tarihten belli gün sonranın ya da öncenin tarihini veren, iki tarih arasındaki gün farkının elde edilmesini sağlayan
+metotlara sahip olabilir. Örneğin biz yukarıdaki ``Point`` sınıfına başka faydalı metotlar da ekleyebiliriz. Sınıfın
+``shift`` metodu nesnenin tuttuğu noktayı öteleyebilir, ``distance`` metodu iki nokta arasındaki uzaklığa geri
+dönebilir:
+
+.. code-block:: python
+
+   import math
+
+   class Point:
+       def __init__(self, x, y):
+           self.x = x
+           self.y = y
+
+       def shift(self, deltax, deltay):
+           self.x += deltax
+           self.y += deltay
+
+       def distance(self, pt):
+           return math.sqrt((self.x - pt.x) ** 2 + (self.y - pt.y) ** 2)
+
+       def disp(self):
+           print(f'({self.x}, {self.y})')
+
+Burada ``distance`` metoduna dikkat ediniz. Biz bu metodu şöyle çağırabiliriz:
+
+.. code-block:: python
+
+   pt1 = Point(3, 2)
+   pt2 = Point(1, 4)
+
+   dist = pt1.distance(pt2)
+
+Burada ``pt1`` metodun ``self`` parametresine, ``pt2`` de metodun ``pt`` parametresine aktarılacaktır. Dolayısıyla metot
+da ``pt1`` ile ``pt2`` arasındaki uzaklığa geri dönecektir.
+
+.. code-block:: python
+
+   import math
+
+   class Point:
+       def __init__(self, x, y):
+           self.x = x
+           self.y = y
+
+       def shift(self, deltax, deltay):
+           self.x += deltax
+           self.y += deltay
+
+       def distance(self, pt):
+           return math.sqrt((self.x - pt.x) ** 2 + (self.y - pt.y) ** 2)
+
+       def disp(self):
+           print(f'({self.x}, {self.y})')
+
+   pt1 = Point(3, 2)
+   pt1.disp()
+   pt1.shift(1, -1)
+   pt1.disp()
+
+   pt2 = Point(3, 5)
+
+   dist = pt1.distance(pt2)
+   print(dist)
