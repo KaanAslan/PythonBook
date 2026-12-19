@@ -28107,3 +28107,3922 @@ toplanabilmesini şöyle sağlayabiliriz:
             return f'{self.real}+{self.imag}i'
 
 Burada ``__add__`` metodunda önce sağ taraftaki operand'ın türüne bakılmış ona uygun bir işlem yapılmıştır.
+
+Operatör Metotları (Devam)
+==========================
+
+Aritmetik Operatör Metotları
+----------------------------
+
+Aşağıdaki örnekte bir sayıyı temsil eden bir ``Number`` sınıfı oluşturulmuştur. Sınıfın ``__add__``, ``__sub__`` ve
+``__mul__`` metotları iki ``Number`` nesnesini ve bir ``Number`` nesnesi ile ``int`` ve ``float`` nesneyi
+toplayabilecek, çıkartabilecek ve çarpabilecek biçimde yazılmıştır. Bu örnekte eğer ikinci operand ``Number``, ``int``
+ya da ``float`` türden değilse ``raise`` deyimiyle exception oluşturduk. Exception konusu ileride ele alınmaktadır.
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val = 0):
+            self.val = val
+
+        def __repr__(self):
+            return str(self.val)
+
+        def __add__(self, number):
+            if isinstance(number, int|float):
+                result = self.val + number
+            elif isinstance(number, Number):
+                result = self.val + number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __sub__(self, number):
+            if isinstance(number, int|float):
+                result = self.val - number
+            elif isinstance(number, Number):
+                result = self.val - number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __mul__(self, number):
+            if isinstance(number, int|float):
+                result = self.val * number
+            elif isinstance(number, Number):
+                result = self.val * number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+    x = Number(10)
+    y = Number(20)
+    z = Number(2)
+
+    result = (x + 10) * 2
+    print(result)
+
+Bölme Operatörleri
+------------------
+
+Anımsanacağı gibi Python'da iki tane bölme operatörü vardır. ``/`` operatörü her zaman ``float`` değer vermektedir.
+``//`` operatörü (floordiv) ise bölüm sonucunda noktadan sonraki kısmı atmaktadır. İşte ``/`` operatörüne ilişkin
+operatör metodu ``__truediv__`` ismiyle ``//`` operatörüne ilişkin operatör metodu ise ``__floordiv__`` ismiyle
+yazılmaktadır.
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val = 0):
+            self.val = val
+
+        def __repr__(self):
+            return str(self.val)
+
+        def __add__(self, number):
+            if isinstance(number, int|float):
+                result = self.val + number
+            elif isinstance(number, Number):
+                result = self.val + number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __sub__(self, number):
+            if isinstance(number, int|float):
+                result = self.val - number
+            elif isinstance(number, Number):
+                result = self.val - number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __mul__(self, number):
+            if isinstance(number, int|float):
+                result = self.val * number
+            elif isinstance(number, Number):
+                result = self.val * number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __truediv__(self, number):
+            if isinstance(number, int|float):
+                result = self.val / number
+            elif isinstance(number, Number):
+                result = self.val / number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __floordiv__(self, number):
+            if isinstance(number, int|float):
+                result = self.val // number
+            elif isinstance(number, Number):
+                result = self.val // number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+    x = Number(30)
+    y = Number(20)
+
+    result = x / y          # x.__truediv__(y)
+    print(result)
+
+    result = x // y          # x.__floordiv__(y)
+    print(result)
+
+Matris Çarpımı Operatörü
+------------------------
+
+Python'a 3.5 versiyonuyla birlikte ``@`` operatörü de eklenmiştir. Bu operatöre *matris çarpımı (matmul)* operatörü de
+denilmektedir. Ancak bu ``@`` operatörü standart Python sınıfları tarafından kullanılmamaktadır. Fakat NumPy gibi Pandas
+gibi kütüphaneler bu operatörü kullanmaktadır. Bu operatör aslında ilgili sınıfın ``__matmul__`` isimli operatör
+metodunu çağırmaktadır. Başka bir deyişle ``a @ b`` işlemi ``a.__matmul__(b)`` ile eşdeğerdir. Python'da matris işlemi
+yapan standart bir sınıf yoktur. Bu operatör matris işlemleri yapan üçüncü parti kütüphanelerde (NumPy, Pandas gibi)
+okunabilirlik sağlamak için kullanılmaktadır.
+
+Aşağıda matris çarpımının sınıfın ``__matmul__`` metodu tarafından yaptırılmasına bir örnek verilmiştir.
+
+.. code-block:: python
+
+    class Matrix:
+        def __init__(self, matrix):
+            self.matrix = matrix
+            self.rowsize = len(matrix)
+            self.colsize = len(matrix[0])
+
+            for i in range(1, self.rowsize):
+                if len(matrix[i]) != self.colsize:
+                    raise ValueError('invalid matrix')
+
+        def __add__(self, m):
+            if self.rowsize != m.rowsize or self.colsize != m.colsize:
+                raise ValueError('cannot add matrices that have different shapes')
+
+            result = []
+            for row in range(self.rowsize):
+                mrow = []
+                for col in range(self.colsize):
+                    mrow.append(self.matrix[row][col] + m.matrix[row][col])
+                result.append(mrow)
+            return Matrix(result)
+
+        def __sub__(self, m):
+            if self.rowsize != m.rowsize or self.colsize != m.colsize:
+                raise ValueError('cannot add matrices that have different shapes')
+
+            result = []
+            for row in range(self.rowsize):
+                mrow = []
+                for col in range(self.colsize):
+                    mrow.append(self.matrix[row][col] - m.matrix[row][col])
+                result.append(mrow)
+            return Matrix(result)
+
+        def __mul__(self, m):
+            if self.rowsize != m.rowsize or self.colsize != m.colsize:
+                raise ValueError('cannot add matrices that have different shapes')
+
+            result = []
+            for row in range(self.rowsize):
+                mrow = []
+                for col in range(self.colsize):
+                    mrow.append(self.matrix[row][col] * m.matrix[row][col])
+                result.append(mrow)
+            return Matrix(result)
+
+        def __truediv__(self, m):
+            if self.rowsize != m.rowsize or self.colsize != m.colsize:
+                raise ValueError('cannot add matrices that have different shapes')
+
+            result = []
+            for row in range(self.rowsize):
+                mrow = []
+                for col in range(self.colsize):
+                    mrow.append(self.matrix[row][col] / m.matrix[row][col])
+                result.append(mrow)
+            return Matrix(result)
+
+        def __matmul__(self, m):
+            if self.colsize != m.rowsize:
+                raise ValueError('these two matrices cannot multiply due to their size')
+            result = [[0] * m.colsize for _ in range(self.rowsize)]
+            for i in range(self.rowsize):
+                for j in range(self.colsize):
+                    total = 0
+                    for k in range(self.colsize):
+                        total += self.matrix[i][k] * m.matrix[k][j]
+                    result[i][j] = total
+            return Matrix(result)
+
+        def __repr__(self):
+            s = ''
+            for row in range(self.rowsize):
+                for col in range(self.colsize):
+                    if col != 0:
+                        s += ' '
+                    s += str(self.matrix[row][col])
+                s += '\n'
+            return s
+
+    x = Matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+    y = Matrix([[5, 7, 1], [2, 6, 4], [2, 3, 1]])
+
+    result = x @ y
+
+    print(x)
+    print(y)
+    print(result)
+
+Karşılaştırma Operatör Metotları
+--------------------------------
+
+Sınıf türünden değişkenleri karşılaştırma operatörleriyle karşılaştırabilmek için ilgili sınıfta karşılaştırma operatör
+metotlarının yazılmış olması gerekir. Karşılaştırma operatörleri için operatör metotlarının isimleri şunlardır:
+
+==========  ===============
+Operatör    Operatör Metodu
+==========  ===============
+``>``       ``__gt__``
+``<``       ``__lt__``
+``>=``      ``__ge__``
+``<=``      ``__le__``
+``==``      ``__eq__``
+``!=``      ``__ne__``
+==========  ===============
+
+Karşılaştırma operatörlerine ilişkin operatör metotlarının geri dönüş değerleri herhangi bir türden olabilirse de
+bunların ``bool`` türüyle geri dönmesi en normal durumdur. Çünkü karşılaştırma operatörleri Python'da ``bool`` değer
+üretmektedir.
+
+Aşağıdaki örnekte ``Number`` sınıfı için karşılaştırma operatör metotları yazılmıştır.
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val = 0):
+            self.val = val
+
+        def __repr__(self):
+            return str(self.val)
+
+        def __add__(self, number):
+            if isinstance(number, int|float):
+                result = self.val + number
+            elif isinstance(number, Number):
+                result = self.val + number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __sub__(self, number):
+            if isinstance(number, int|float):
+                result = self.val - number
+            elif isinstance(number, Number):
+                result = self.val - number.val
+            else:
+                raise TypeError('invalid type')
+
+            return Number(result)
+
+        def __mul__(self, number):
+            if isinstance(number, int|float):
+                result = self.val * number
+            elif isinstance(number, Number):
+                result = self.val * number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __truediv__(self, number):
+            if isinstance(number, int|float):
+                result = self.val / number
+            elif isinstance(number, Number):
+                result = self.val / number.val
+            else:
+                raise TypeError('invalid type')
+
+            return Number(result)
+
+        def __floordiv__(self, number):
+            if isinstance(number, int|float):
+                result = self.val // number
+            elif isinstance(number, Number):
+                result = self.val // number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __gt__(self, number):
+            if isinstance(number, int|float):
+                return self.val > number
+            return self.val > number.val
+
+        def __lt__(self, number):
+            if isinstance(number, int|float):
+                return self.val < number
+            return self.val < number.val
+
+        def __ge__(self, number):
+            if isinstance(number, int|float):
+                return self.val >= number
+            return self.val >= number.val
+
+        def __le__(self, number):
+            if isinstance(number, int|float):
+                return self.val <= number
+            return self.val <= number.val
+
+        def __eq__(self, number):
+            if isinstance(number, int|float):
+                return self.val == number
+            return self.val == number.val
+
+        def __ne__(self, number):
+            if isinstance(number, int|float):
+                return self.val != number
+            return self.val != number.val
+
+    x = Number(10)
+    y = Number(10)
+
+    if x > y:
+        print('x > y')
+    elif x < y:
+        print('x < y')
+    elif x == y:
+        print('x == y')
+
+Karşılaştırma operatör metotları Python standart kütüphanesindeki bazı sınıflarda bulunmaktadır. Örneğin ``datetime``
+modülü içerisindeki ``date`` ve ``datetime`` sınıfları tarih ve zaman karşılaştırmasını yapan karşılaştırma
+operatörlerine sahiptir.
+
+.. code-block:: python
+
+    import datetime
+
+    d = datetime.date(2023, 10, 31)
+    k = datetime.date(2022, 7, 21)
+
+    if d > k:
+        print('d > k')
+    elif d < k:
+        print('d > k')
+    else:
+        print('d == k')
+
+Ters (r'li) Operatör Metotları
+------------------------------
+
+Bazı operatörlerin değişme özelliği vardır. Örneğin ``a + b`` ile ``b + a`` aynı sonucu vermelidir. Ya da örneğin
+``a * b`` ile ``b * a`` da aynı sonucu vermelidir. Eğer ``a`` ve ``b`` değişkenlerinin her ikisi de bizim sınıfımız
+türündense değişme özelliğinin sağlanması bakımından bir sorun oluşmaz. Eğer ``a.__add__(b)`` işlemi yapılabiliyorsa
+``b.__add__(a)`` da aynı sonucu verecek biçimde doğal olarak yapılabilecektir. Ancak bu operatörlerin sağ tarafındaki
+operand'lar farklı türdense değişme özelliğinin sağlanmasında sorunlar ortaya çıkabilmektedir. Örneğin ``a + 3`` gibi
+bir ifadeyi biz ``3 + a`` gibi de yazabiliriz. Ancak operatör metotlarında soldaki operandın bizim sınıfımız türünden
+olması gerekmektedir. Kendi sınıfımızda ``a.__add__(3)`` işlemini yapabilecek bir operatör metodu yazabiliriz ancak
+kendi sınıfımızda ``3.__add__(a)`` işlemini yapacak bir operatör metodunu yazamayız. Çünkü buradaki ``__add__`` metodu
+``int`` sınıfının metodu olmak zorundadır. Özetle sol taraftaki operand bizim sınıfımız türünden değilse ``__add__``
+metodu ile değişme özelliğini sağlayamayız.
+
+İşte iki operand'lı operatör metodunun ismi ``__op__`` olmak üzere bunların ``__rop__`` biçiminde başı *r* ile başlayan
+(reverse sözcüğünden geliyor) versiyonları da vardır. Python yorumlayıcısı *op* bir operatör belirtmek üzere ``a op b``
+işlemini yapacak operatör metodunu önce sol taraftaki operandın sınıfında ``__op__`` biçiminde arar. Bulursa bu ifadeyi
+``a.__op__(b)`` olarak değerlendirir. Eğer bu sınıfta bu operatör metodu yoksa bu kez sağ taraftaki operandın sınıfında
+``__rop__`` metodunu arar. Eğer bu metodu bulursa ifadeyi ``b.__rop__(a)`` biçiminde değerlendirir.
+
+Programcının hem ``__op__`` hem de ``__rop__`` metotlarını ayrı ayrı yazmasına gerek yoktur. Bunlar aynı işi yapacağına
+göre ve metotlar aslında sınıf değişkenleri olduğuna göre bu işlem basit bir atama ile de sağlanabilir. Örneğin:
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val = 0):
+            self.val = val
+
+        def __add__(self, number):
+            if isinstance(number, int|float):
+                result = self.val + number
+            elif isinstance(number, Number):
+                result = self.val + number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        __radd__ = __add__
+
+        def __repr__(self):
+            return str(self.val)
+
+Tabii bazen bunların ayrı ayrı yazılması da gerekebilmektedir.
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val = 0):
+            self.val = val
+
+        def __add__(self, number):
+            if isinstance(number, int|float):
+                result = self.val + number
+            elif isinstance(number, Number):
+                result = self.val + number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        __radd__ = __add__
+
+        def __repr__(self):
+            return str(self.val)
+
+    x = Number(10)
+
+    result = x + 2
+    print(result)
+
+    result = 2 + x    # x.__radd__(2)
+    print(result)
+
+Aşağıda daha önce yazmış olduğumuz ``Number`` sınıfının r'li operatör metotları eklenmiş biçimini de veriyoruz.
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val = 0):
+            self.val = val
+
+        def __repr__(self):
+            return str(self.val)
+
+        def __add__(self, number):
+            if isinstance(number, int|float):
+                result = self.val + number
+            elif isinstance(number, Number):
+                result = self.val + number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __sub__(self, number):
+            if isinstance(number, int|float):
+                result = self.val - number
+            elif isinstance(number, Number):
+                result = self.val - number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __mul__(self, number):
+            if isinstance(number, int|float):
+                result = self.val * number
+            elif isinstance(number, Number):
+                result = self.val * number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __truediv__(self, number):
+            if isinstance(number, int|float):
+                result = self.val / number
+            elif isinstance(number, Number):
+                result = self.val / number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __floordiv__(self, number):
+            if isinstance(number, int|float):
+                result = self.val // number
+            elif isinstance(number, Number):
+                result = self.val // number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __gt__(self, number):
+            if isinstance(number, int|float):
+                return self.val > number
+            return self.val > number.val
+
+        def __lt__(self, number):
+            if isinstance(number, int|float):
+                return self.val < number
+            return self.val < number.val
+
+        def __ge__(self, number):
+            if isinstance(number, int|float):
+                return self.val >= number
+            return self.val >= number.val
+
+        def __le__(self, number):
+            if isinstance(number, int|float):
+                return self.val <= number
+            return self.val <= number.val
+
+        def __eq__(self, number):
+            if isinstance(number, int|float):
+                return self.val == number
+            return self.val == number.val
+
+        def __ne__(self, number):
+            if isinstance(number, int|float):
+                return self.val != number
+            return self.val != number.val
+
+        __radd__ = __add__
+        __rsub__ = __sub__
+        __rmul__ = __mul__
+        __rtruediv__ = __truediv__
+        __rfloordiv__ = __floordiv__
+        __rgt__ = __gt__
+        __rlt__ = __lt__
+        __rge__ = __ge__
+        __rle__ = __le__
+        __req__ = __eq__
+        __rne__ = __ne__
+
+    x = Number(10)
+
+    result = 2 + x
+    print(result)
+
+    result = x + 2
+
+Peki hangi operatörler için ``__rop__`` metotlarını da yazmamız gerekir? Aslında bu durum programcıya kalmıştır.
+Programcı yalnızca ``+`` ve ``*`` gibi değişme özelliği olan operatörlere ilişkin operatör metotlarının r'li
+versiyonlarını yazabilir. Ancak öte yandan bazı durumlarda değişme özelliği olmayan operatörler için de bu r'li operatör
+metotlarının yazılması gerekebilir. Örneğin ``a > b`` işleminin eşdeğeri aslında ``b < a`` biçimindedir. Benzer biçimde
+``b < a`` işleminin de eşdeğeri ``a > b`` biçimindedir. Örneğin biz ``a > 10`` gibi bir işlemi yapabiliyorsak ``10 < a``
+gibi bir işlemi de yapabilmek isteriz. Bu durumda karşılaştırma operatörlerinin de r'li biçimlerinin yazılması uygun
+olacaktır. Tabii bu kararı verecek olan programcıdır.
+
+Aşağıdaki örnekte ``Number`` sınıfının operatör fonksiyonlarına r'li biçimler eklenmiştir.
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val = 0):
+            self.val = val
+
+        def __repr__(self):
+            return str(self.val)
+
+        def __add__(self, number):
+            if isinstance(number, int|float):
+                result = self.val + number
+            elif isinstance(number, Number):
+                result = self.val + number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        __radd__ = __add__
+
+        def __sub__(self, number):
+            if isinstance(number, int|float):
+                result = self.val - number
+            elif isinstance(number, Number):
+                result = self.val - number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        __rsub__ = __sub__
+
+        def __mul__(self, number):
+            if isinstance(number, int|float):
+                result = self.val * number
+            elif isinstance(number, Number):
+                result = self.val * number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        __rmul__ = __mul__
+
+        def __truediv__(self, number):
+            if isinstance(number, int|float):
+                result = self.val / number
+            elif isinstance(number, Number):
+                result = self.val / number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        __rtruediv__ = __truediv__
+
+        def __floordiv__(self, number):
+            if isinstance(number, int|float):
+                result = self.val // number
+            elif isinstance(number, Number):
+                result = self.val // number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        __rfloordiv__ = __floordiv__
+
+        def __gt__(self, number):
+            if isinstance(number, int|float):
+                return self.val > number
+            return self.val > number.val
+
+        __rgt__ = __gt__
+
+        def __lt__(self, number):
+            if isinstance(number, int|float):
+                return self.val < number
+            return self.val < number.val
+
+        __rlt__ = __lt__
+
+        def __ge__(self, number):
+            if isinstance(number, int|float):
+                return self.val >= number
+            return self.val >= number.val
+
+        __rge__ = __ge__
+
+        def __le__(self, number):
+            if isinstance(number, int|float):
+                return self.val <= number
+            return self.val <= number.val
+
+        __rle__ = __le__
+
+        def __eq__(self, number):
+            if isinstance(number, int|float):
+                return self.val == number
+            return self.val == number.val
+
+        __req__ = __eq__
+
+        def __ne__(self, number):
+            if isinstance(number, int|float):
+                return self.val != number
+            return self.val != number.val
+
+        __rne__ = __ne__
+
+    x = Number(10)
+
+    result = 2 + x
+    print(result)
+
+    result = x + 2
+
+İşlemli Atama Operatör Metotları
+--------------------------------
+
+*op* bir operatör sembolü olmak üzere her zaman ``a = a op b`` ile ``a op= b`` aynı anlamda olmayabilir. Örneğin
+``a + b`` ile ``a += b`` ``int``, ``float`` gibi temel türlerde eşdeğerdir. Ancak örneğin listelerde bu iki ifade
+eşdeğer değildir. Listelerde bilindiği gibi ``a += b`` aslında ``a`` üzerinde eklemeye yol açmaktadır. Yani programcı
+``op=`` operatörleri için farklı operatör metotları yazarak semantik farklılık oluşturabilmektedir. İşte ``op=``
+operatörleri için ``__iop__`` biçiminde başı *i* ile başlayan operatörler bulundurulmuştur. Yorumlayıcı ``a op= b``
+ifadesini gördüğünde eğer sınıfta bu işi yapacak bir ``__iop__`` metodu yoksa bu ifadeyi ``a = a op b`` olarak ele alır.
+Ancak eğer sınıfta bu işi yapacak bir ``__iop__`` metodu varsa ifadeyi ``a = a.__iop__(b)`` olarak ele almaktadır. Yani
+özetle biz bu *işlemli atama operatörleri* için operatör metotları yazmak zorunda değiliz. Bu durumda normal operatör
+metotları devreye girecektir. Ancak biz işlemli atama operatörlerinde daha farklı bir şeylerin yapılmasını istiyorsak bu
+operatörlerin i'li versiyonlarını oluşturmalıyız.
+
+Peki biz ``__iop__`` operatör metotlarını nasıl yazmalıyız? Öncelikle bu metotların yine bu işlemin sonucu olan bir
+nesneyle geri dönmesi gerekir. Çünkü ``a += b`` gibi bir işlem eğer sınıfta bunu yapabilecek bir ``__iadd__`` metodu
+varsa ``a = a.__iadd__(b)`` biçiminde ele alınmaktadır. Yani görüldüğü gibi bu i'li metotların geri dönüş değerleri yine
+sol taraftaki operanda atanmaktadır. Böylece programcı isterse hiç yeni nesne yaratmadan işlemi soldaki operand üzerinde
+yapıp onunla geri dönebilir. Tabii bu durumda i'li metot ``self`` ile geri dönmelidir.
+
+Örneğin:
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val = 0):
+            self.val = val
+
+        def __repr__(self):
+            return str(self.val)
+
+        def __add__(self, number):
+            if isinstance(number, int|float):
+                result = self.val + number
+            elif isinstance(number, Number):
+                result = self.val + number.val
+            else:
+                raise TypeError('invalid type')
+            return Number(result)
+
+        def __iadd__(self, number):
+            if isinstance(number, int|float):
+                result = self.val + number
+            elif isinstance(number, Number):
+                result = self.val + number.val
+            else:
+                raise TypeError('invalid type')
+            self.val = result
+            return self
+
+Burada ``__iadd__`` metodu aslında toplamı ``self`` üzerinde oluşturup yeniden ``self`` nesnesine geri dönmüştür.
+Örneğin:
+
+.. code-block:: python
+
+    x = Number(10)
+    y = Number(20)
+
+    print(x)            # 10
+    print(id(x))        # 2825741528960
+
+    x += y
+
+    print(x)            # 30
+    print(id(x))        # 2825741528960
+
+Yani özetle ``a += b`` gibi bir işlemde eğer sınıfta ``__iadd__`` operatör metodu yoksa bu işlem ``a = a.__add__(b)``
+biçiminde eğer sınıfta ``__iadd__`` metodu varsa bu işlem ``a = a.__iadd__(b)`` biçiminde yapılmaktadır. Bu durumda
+``a += b`` işleminde zaten ``a`` sınıfı *değiştirilebilir (mutable)* olmadıktan sonra ya da ``a = a + b`` farklı
+semantik uygulanmadıktan sonra ``__iadd__`` metodunun yazılmasına da gerek yoktur. Örneğin ``list`` sınıfında
+``__iadd__`` metodu vardır. Ancak ``tuple`` sınıfında yoktur.
+
+Fonksiyon Çağırma Operatörü ve Callable Nesneler
+------------------------------------------------
+
+``a`` bir sınıf türünden değişken olmak üzere biz bu değişkeni ``a(...)`` biçiminde sanki fonksiyonmuş gibi fonksiyon
+çağırma operatörü ile kullanabiliriz. Ancak bunun için ilgili sınıfın ``__call__`` isimli bir operatör metodunun
+bulunuyor olması gerekir. Yani:
+
+.. code-block:: python
+
+    a(...)
+
+çağrısı aslında aşağıdaki çağrı ile tamamen eşdeğerdir:
+
+.. code-block:: python
+
+    a.__call__(...)
+
+Bu nedenle Python'da fonksiyon çağırma operatörü ile çağrılabilen nesnelere genel olarak *callable* nesneler
+denilmektedir. Bir fonksiyon *callable* bir nesnedir. ``__call__`` metodu bulunan bir sınıf nesnesi de *callable* bir
+nesnedir.
+
+.. code-block:: python
+
+    class Sample:
+        def __call__(self):
+            print('this is a test')
+
+    s = Sample()
+
+    s()
+
+Tabii ``__call__`` metotları ekstra parametrelere ve geri dönüş değerlerine sahip olabilir.
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, text):
+            self.text = text
+
+        def __call__(self, n):
+            return self.text * n
+
+    s = Sample('test')
+
+    result = s(5)       # s.__call__(5)
+    print(result)       # testtesttesttesttest
+
+Fonksiyon yerine sınıf nesnelerinin sanki fonksiyonmuş gibi kullanılması bazı durumlarda faydalar sağlamaktadır. Sınıf
+nesneleri örnek özniteliklerinde bilgi tutabildiği için çağrılar arasında aynı değerlerin kullanılması mümkün
+olabilmektedir. Fonksiyon yerine sınıf nesnelerinin kullanımıyla *callback* mekanizmasında yoğun olarak
+karşılaşılmaktadır. Bir fonksiyon bir işi yaparken arka planda bizim ona verdiğimiz bir fonksiyonu çağırıyor olabilir.
+Bu mekanizmaya *callback* mekanizması, burada çağrılan fonksiyona da *callback* fonksiyon denilmektedir. İşte bu tür
+callback fonksiyonların *callable* nesnelerle oluşturulmasının bazı avantajları söz konusu olabilmektedir.
+
+Nesnelerin Uzunluğu
+-------------------
+
+Biz daha önce string'lerin, listelerin, demetlerin, kümelerin, sözlüklerin ``len`` fonksiyonuna sokulabildiğini gördük.
+Aslında ``len`` fonksiyonu ilgili sınıfın ``__len__`` isimli metodunu çağırıp onun geri dönüş değeri ile geri
+dönmektedir. Yani:
+
+.. code-block:: python
+
+    len(a)
+
+ile
+
+.. code-block:: python
+
+    a.__len__()
+
+aynı anlamdadır. Bu durumda ``len`` fonksiyonu aslında şöyle yazılmıştır:
+
+.. code-block:: python
+
+    def len(a):
+        return a.__len__()
+
+``len`` fonksiyonunun çokbiçimli (polymorphic) olduğuna dikkat ediniz. Yani biz pek çok nesnenin uzunluğunu ``len`` ile
+elde edebiliriz. Ancak elde ettiğimiz değer o nesneye bağlıdır.
+
+Biz de kendi sınıfımız türünden nesnelerin ``len`` fonksiyonuna sokulmasını istersek sınıfımız için ``__len__`` metodunu
+yazmalıyız. ``__len__`` metodunun yalnızca ``self`` parametresi vardır. Bu ``self`` parametresi ``len`` fonksiyonunun
+argümanını oluşturmaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, *args):
+            self.args = args
+
+        def __len__(self):
+            return len(self.args)
+
+    s = Sample(10, 20, 30, 40)
+
+    result = len(s)
+
+    print(result)   # 4
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, *args):
+            self.args = args
+
+        def __len__(self):
+            return len(self.args)
+
+    s = Sample(1, 2, 3, 4, 5, 10, 20)
+
+    result = len(s)
+
+    print(result)           # 7
+
+    print(s.__len__())      # 7
+
+Dönüştürme, Dizin Erişimi, Static Metotlar ve Dekoratörler
+===========================================================
+
+Tür Dönüştürme Metotları
+------------------------
+
+Kendi sınıfımız türünden bir nesneyi biz ``int``, ``float``, ``bool``, ``str``, ``complex`` türlerine dönüştürmek
+istediğimizde bu dönüştürme işlemi için sınıfımızın sırasıyla ``__int__``, ``__float__``, ``__bool__``, ``__str__`` ve
+``__complex__`` metotları çağrılmaktadır. Bu metotların yalnızca ``self`` parametreleri bulunur. Aslında biz daha önce
+``__str__`` metodunu görmüştük. Bu metot ``str`` türüne dönüştürülürken çağrılıyordu. İşte diğer metotlar da diğer
+türlere dönüştürülürken çağrılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val):
+            self.val = val
+
+        def __str__(self):
+            return str(self.val)
+
+        def __int__(self):
+            return int(self.val)
+
+        def __float__(self):
+            return float(self.val)
+
+        def __bool__(self):
+            return bool(self.val)
+
+        def __complex__(self):
+            return complex(self.val)
+
+    n = Number(123.4)
+
+    s = str(n)
+    print(s)
+
+    i = int(n)
+    print(i)
+
+    f = float(n)
+    print(f)
+
+    b = bool(n)
+    print(b)
+
+    c = complex(n)
+    print(c)
+
+Tabii her sınıf için bu dönüştürmeleri yapan metotlar anlamlı olmayabilir. Örneğin rasyonel sayılarla işlem yapan
+``Rational`` isimli bir sınıf yazacak olsak bir rasyonel sayının ``float`` türüne dönüştürülmesi ve ``bool`` türüne
+dönüştürülmesi anlamlıdır. Ancak diğer dönüştürülmesi o kadar anlamlı olmayabilir.
+
+.. code-block:: python
+
+    class Rational:
+        def __init__(self, a, b=1):
+            if b == 0:
+                raise ValueError('denominator of a rational number may not be zero!')
+            self.a = a
+            self.b = b
+
+        def __str__(self):
+            if self.b == 1:
+                return f'{self.a}'
+            if self.a == 0:
+                return '0'
+            return f'{self.a}/{self.b}'
+
+        def __float__(self):
+            return self.a / self.b
+
+        def __bool__(self):
+            return self.a != 0
+
+    r = Rational(3, 2)
+
+    print(r)
+    print(float(r))
+
+    if r:
+        print('non zero')
+    else:
+        print('zero')
+
+Bir sınıf türünden değişken ``bool`` türüne dönüştürülürken eğer sınıfta bu dönüşüm için ``__bool__`` metodu
+bulundurulmuşsa bu metot çağrılır, bu metodun geri dönüş değeri dönüştürülmüş değer olarak elde edilir. Ancak sınıfta
+``__bool__`` metodu bulundurulmamışsa bu durumda yorumlayıcı değişken içerisinde ``None`` olmayan bir değer bulunduğu
+için her zaman ``True`` değerini üretecektir. Örneğin:
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val):
+            self.val = val
+
+    x = Number(0)
+    result = bool(x)
+
+    print(result)   # True
+
+Eğer sınıfta ``__bool__`` metodu yoksa değişkenin gösterdiği nesnenin özniteliklerinde hangi değer olursa olsun ilgili
+değişken ``bool`` türüne ``True`` olarak dönüştürülür. Ancak biz sınıf için ``__bool__`` metodunu yazarsak bu durumda bu
+metot çağrılacaktır. Örneğin:
+
+.. code-block:: python
+
+    class Number:
+        def __init__(self, val):
+            self.val = val
+
+        def __bool__(self):
+            return bool(self.val)
+
+    x = Number(0)
+    result = bool(x)
+
+    print(result)   # False
+
+Köşeli Parantez Operatörü ve Dizin Erişimi
+------------------------------------------
+
+Bir sınıf türünden değişken köşeli parantez operatörüyle kullanıldığında sınıfın ``__getitem__`` metodu çağrılmaktadır.
+Böylece sanki sınıf türünden değişken bir liste gibi köşeli parantez operatörleriyle kullanılabilmektedir. Sınıf
+türünden değişken atama operatörünün solunda da kullanılabilir. Bu durumda sınıfın ``__setitem__`` metodu çağrılır.
+Başka bir deyişle eğer biz bir değişkeni köşeli parantezli bir biçimde ancak atama operatörünün solunda kullanmıyorsak
+ilgili sınıfın ``__getitem__`` metodu, atama operatörünün solunda kullanıyorsak ilgili sınıfın ``__setitem__`` metodu
+çağrılmaktadır.
+
+``__getitem__`` metodu ``self`` parametresinin yanı sıra indeks belirten bir parametreye daha sahiptir. ``__setitem__``
+ise ``self`` parametresinin yanı sıra hem indeks belirten bir parametreye hem de atanacak değeri belirten bir
+parametreye sahiptir. Bu iki metodun parametrik yapıları şöyledir:
+
+.. code-block:: python
+
+    def __getitem__(self, index):
+        pass
+
+    def __setitem__(self, index, value):
+        pass
+
+Kullanım sırasında köşeli parantez içerisindeki ifade metotların ``index`` parametresine aktarılır. ``__setitem__``
+metodunun üçüncü parametresi ise atanan değeri belirtmektedir. ``a`` bir sınıf nesnesi olmak üzere:
+
+.. code-block:: python
+
+    b = a[index]
+
+işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    b = a.__getitem__(index)
+
+Benzer biçimde:
+
+.. code-block:: python
+
+    a[index] = value
+
+işleminin de eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    a.__setitem__(index, value)
+
+Tabii her sınıf için ``__getitem__`` ve ``__setitem__`` metotlarının bulundurulması anlamlı değildir. Birtakım değerleri
+tutan ve değerler arasında öncelik sonralık ilişkisi bulunan sınıflar bu metotların bulundurulması anlamlıdır. Örneğin
+``Date`` sınıfındaki gün, ay ve yıl değerlerine ``[...]`` operatörü ile erişmek isteyebiliriz. Bunun için ``Date``
+sınıfımız için ``__getitem__`` ve ``__setitem__`` metotlarını yazabiliriz. Aşağıda böyle bir örnek verilmiştir.
+
+.. code-block:: python
+
+    class Date:
+        def __init__(self, day, month, year):
+            self.day = day
+            self.month = month
+            self.year = year
+
+        def __repr__(self):
+            return f'{self.day}/{self.month}/{self.year}'
+
+        def __getitem__(self, index):
+            match index:
+                case 0:
+                    result = self.day
+                case 1:
+                    result = self.month
+                case 2:
+                    result = self.year
+                case _:
+                    raise IndexError('invalid index')
+            return result
+
+        def __setitem__(self, index, value):
+            match index:
+                case 0:
+                    self.day = value
+                case 1:
+                    self.month = value
+                case 2:
+                    self.year = value
+                case _:
+                    raise IndexError('invalid index')
+
+    d = Date(11, 1, 2025)
+    print(d)
+
+    val = d[0]      # d.__getitem__(0)
+    print(val)
+
+    val = d[1]      # d.__getitem__(1)
+    print(val)
+
+    val = d[2]      # d.__getitem__(2)
+    print(val)
+
+    d[1] = 7        # d.__setitem__(1, 7)
+    print(d)
+
+Aşağıdaki örnekte ``Sample`` sınıfı türünden nesne yaratılırken alınan argümanlar nesnenin ``list`` türünden bir
+özniteliğine yerleştirilmiştir. Sınıfın ``__getitem__`` ve ``__setitem__`` metotları ``index`` ile belirtilen sıradaki
+elemanı get ve set etmektedir.
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, *args):
+            self.args = list(args)
+
+        def __getitem__(self, index):
+            return self.args[index]
+
+        def __setitem__(self, index, value):
+            self.args[index] = value
+
+        def __repr__(self):
+            return str(self.args)
+
+        def __len__(self):
+            return len(self.args)
+
+    s = Sample(10, 20, 30, 40, 50)
+    print(s)
+
+    s[3] = 100
+    print(s)
+
+    print(s[1])
+    print(len(s))
+
+    for i in range(len(s)):
+        print(s[i], end=' ')        # print(s.__getitem__(i), end=' ')
+    print()
+
+Tabii köşeli parantezlerin içerisinde ``int`` türden bir değer olmak zorunda değildir. Herhangi bir türden değer
+olabilir. ``index`` parametresini programcı anlamlandırmalıdır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __getitem__(self, index):
+            if not isinstance(index, str):
+                raise TypeError('invalid type')
+            return index.upper()
+
+    s = Sample()
+
+    result = s['ankara']
+    print(result)
+
+Burada programcı köşeli parantezler içerisinde bir string beklemektedir.
+
+.. code-block:: python
+
+    class Sample:
+        def __getitem__(self, index):
+            if not isinstance(index, str):
+                raise TypeError('invalid type')
+            return index.upper()
+
+    s = Sample()
+
+    result = s['ankara']
+    print(result)
+
+Çok Boyutlu Erişim ve Demet Kullanımı
+-------------------------------------
+
+Python'daki listelerde ve demetlerde çok boyutluluk demetin ya da listenin elemanı olarak demet ya da liste kullanmakla
+sağlanmaktadır. Dolayısıyla bir matrisin elemanına erişmek için iki ayrı ``[...]`` operatörünün kullanılması gerekir.
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> a[2][1]
+    8
+    >>> a[2]
+    [7, 8, 9]
+
+Burada matris elemanına erişimin tek köşeli parantez ile değil iki köşeli parantez ile yapıldığına dikkat ediniz. Yani
+``a[i, k]`` gibi bir kullanım geçerli değildir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a[2, 1]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: list indices must be integers or slices, not tuple
+
+Ancak çok boyutlu diziler için bu tür kullanımların üçüncü parti bazı kütüphanelerde olduğunu da görmekteyiz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> import numpy as np
+    >>> a = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+    >>> a
+    array([[1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9]])
+    >>> a[2, 1]
+    8
+    >>> a[2, 1] = 100
+    >>> a
+    array([[  1,   2,   3],
+        [  4,   5,   6],
+        [  7, 100,   9]])
+
+Peki köşeli parantez içerisinde virgüllü kullanım nasıl sağlanmaktadır? İşte Python yorumlayıcısı köşeli parantezin
+içerisinde tek bir değer varsa onu o türden bir nesne olarak ``__getitem__`` ve ``__setitem__`` metotlarına
+geçirmektedir. Eğer köşeli parantezin içerisinde virgül ile ayrılmış birden fazla değer varsa bu kez Python
+yorumlayıcısı bu değerleri bir demete yerleştirip demeti ``__getitem__`` ve ``__setitem__`` metotlarına geçirmektedir.
+Yani örneğin:
+
+.. code-block:: python
+
+    val = s[x, y, z]
+
+işlemi aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    val = s[(x, y, z)]
+
+Bu da aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    val = s.__getitem__((x, y, z))
+
+Benzer biçimde örneğin:
+
+.. code-block:: python
+
+    s[x, y, z] = val
+
+işlemi aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    s[(x, y, z)] = val
+
+Bu da aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    s.__setitem__((x, y, z), val)
+
+Bu durumu aşağıdaki kodla test edebilirsiniz.
+
+.. code-block:: python
+
+    class Sample:
+        def __getitem__(self, index):
+            return f'type: {type(index)}, value: {index}'
+
+    s = Sample()
+
+    result = s[1, 2, 3]
+    print(result)
+
+    result = s[1]
+    print(result)
+
+    result = s['ankara']
+    print(result)
+
+Python'da ``a[x, y]`` işleminin ``a[(x, y)]`` işleminden hiçbir farkı olmadığına dikkat ediniz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> import numpy as np
+    >>> a = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+    >>> a[1, 2]
+    6
+    >>> a[(1, 2)]
+    6
+    >>> t = 1, 2
+    >>> a[t]
+    6
+
+Aşağıdaki örnekte ``Matrix`` sınıfı bir liste listesini alıp nesnenin özniteliğinde saklamaktadır. Sonra ``__getitem__``
+metodunda köşeli parantez içerisindeki ``index`` değerinin tek bir ``int`` değerden mi yoksa iki değerden mi oluştuğu
+kontrol edilmiştir. Sınıf için bir ``__setitem__`` metodu da yazılmıştır.
+
+.. code-block:: python
+
+    class Matrix:
+        def __init__(self, matrix):
+            self.matrix = matrix
+            self.rowsize = len(matrix)
+
+            self.colsize = len(matrix[0])
+            for i in range(1, self.rowsize):
+                if len(matrix[i]) != self.colsize:
+                    raise ValueError('Matrix rows must be the same length')
+
+        def __getitem__(self, index):
+            if isinstance(index, int):
+                return self.matrix[index]
+            if isinstance(index, tuple):
+                if len(index) != 2:
+                    raise IndexError('invalid dimension in index')
+                if not isinstance(index[0], int) or not isinstance(index[1], int):
+                    raise IndexError('Indexes must be int')
+                if index[0] >= self.rowsize or index[1] >= self.colsize:
+                    raise IndexError('Index out of range')
+                return self.matrix[index[0]][index[1]]
+
+        def __setitem__(self, index, value):
+            if isinstance(index, int):
+                if not isinstance(value, list|tuple):
+                    raise ValueError('invalid assignment')
+                if len(value) != self.colsize:
+                    raise ValueError(f'column size must be {self.colsize}')
+                self.matrix[index] = value
+            elif isinstance(index, tuple):
+                if len(index) != 2:
+                    raise IndexError('invalid dimension in index')
+                if not isinstance(index[0], int) or not isinstance(index[1], int):
+                    raise IndexError('Indexes must be int')
+                if index[0] >= self.rowsize or index[1] >= self.colsize:
+                    raise IndexError('Index out of range')
+                self.matrix[index[0]][index[1]] = value
+
+        def __repr__(self):
+            s = ''
+            for r in range(self.rowsize):
+                for c in range(self.colsize):
+                    if c != 0:
+                        s += ' '
+                    s += str(self.matrix[r][c])
+                s += '\n'
+            return s
+
+    m = Matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+
+    result = m[2]
+    print(result)
+
+    result = m[2, 2]
+    print(result)
+
+    m[2, 2] = 100
+
+    print(m[2, 2])
+
+Dilimleme ve slice Sınıfı
+-------------------------
+
+Köşeli parantez operatöründe dilimleme yapabilmek için ``slice`` isminde bir sınıftan faydalanılmaktadır. ``slice``
+sınıfı built-in bir sınıftır. Bir ``slice`` nesnesi tek argümanla, iki argümanla ya da üç argümanla yaratılabilir.
+``slice`` sınıfının ``start``, ``stop`` ve ``step`` isimli üç örnek özniteliği vardır. Eğer ``slice`` nesnesi tek
+argümanla yaratılmışsa ``start`` ve ``step`` ``None`` değerinde ancak ``stop`` ise girilen argüman değerinde olur. Eğer
+``slice`` nesnesi iki argümanla yaratılmışsa ``start`` birinci argümanın, ``stop`` ikinci argümanın değerinde olur ancak
+``step`` ``None`` değerinde olur. Eğer ``slice`` nesnesi üç argümanla yaratılmışsa argümanlar sırasıyla ``start``,
+``stop`` ve ``step`` değerlerinde olur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> s = slice(10)
+    >>> print(s.start, s.stop, s.step)
+    None 10 None
+    >>> s = slice(10, 20)
+    >>> print(s.start, s.stop, s.step)
+    10 20 None
+    >>> s = slice(10, 20, 2)
+    >>> print(s.start, s.stop, s.step)
+    10 20 2
+
+İşte biz köşeli parantez içerisinde dilimleme yaparsak Python yorumlayıcısı bu dilimleme için ``__getitem__`` ve
+``__setitem__`` metotlarına ``slice`` nesnesi geçirmektedir. Yani yorumlayıcı dilimleme sentaksını gördüğünde o
+dilimlemedeki öğelerden bir ``slice`` nesnesi yaratıp o nesneyi ``__getitem__`` ve ``__setitem__`` metotlarına argüman
+olarak geçirmektedir. Örneğin:
+
+.. code-block:: python
+
+    result = a[10:20:2]
+
+işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    result = a.__getitem__(slice(10, 20, 2))
+
+.. code-block:: python
+
+    result = a[10:20]
+
+işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    result = a.__getitem__(slice(10, 20, None))
+
+Örneğin:
+
+.. code-block:: python
+
+    result = a[10:20:]
+
+işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    result = a.__getitem__(slice(10, 20, None))
+
+Örneğin:
+
+.. code-block:: python
+
+    result = a[:10:2]
+
+işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    result = a.__getitem__(slice(None, 10, 2))
+
+Örneğin:
+
+.. code-block:: python
+
+    result = a[::]
+
+işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    result = a.__getitem__(slice(None, None, None))
+
+Dilimleme sentaksında boş bırakılan öğeler için ``slice`` nesnesine ``None`` değeri geçirildiğine dikkat ediniz. Tabii
+aynı durum ``__setitem__`` metodu için de geçerlidir. Örneğin:
+
+.. code-block:: python
+
+    s[10:20:2] = 100
+
+Bu işlemin eşdeğeri de şöyledir:
+
+.. code-block:: python
+
+    s.__setitem__(slice(10, 20, 2), 100)
+
+Aşağıda hangi dilimleme sentaksında nasıl bir ``slice`` nesnesinin yaratılacağı bir liste halinde verilmiştir:
+
+.. code-block:: text
+
+    s[x:y:z]    ---> slice(x, y, z)
+    s[:y:z]     ---> slice(None, y, z)
+    s[x:y]      ---> slice(x, y, None)
+    s[x:y:]     ---> slice(x, y, None)
+    s[x:y:z]    ---> slice(x, y, z)
+    s[x::z]     ---> slice(x, None, z)
+    s[::]      ---> slice(None, None, None)
+
+Örneğin biz listelerde, demetlerde ve string'lerde dilimleme yaparken dilimleme yerine doğrudan ``slice`` nesnelerini
+kullanabiliriz. Zaten yorumlayıcı dilimlemeyi gördüğünde onu ``slice`` nesnelerine dönüştürmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [10, 20, 30, 40, 50, 60]
+    >>> a[2:4]
+    [30, 40]
+    >>> a[slice(2, 4, 1)]
+    [30, 40]
+
+O halde biz ``__getitem__`` ve ``__setitem__`` metotlarını yazarken ``index`` parametresinin bir ``slice`` nesnesi olup
+olmadığını ``isinstance`` fonksiyonu ile kontrol edip dilimleme mantığına uygun işlemleri yapabiliriz. Böylece
+sınıfımıza dilimleme desteği vermiş oluruz.
+
+Aşağıdaki örnekte aslında ``__getitem__`` metodunun ``index`` parametresi bir ``slice`` nesnesi olsa da zaten ``args``
+örnek özniteliği bir liste olduğu için o listede doğrudan kullanılabilirdi. Ancak biz bu örnekte genel olarak bu
+metotlar içerisinde ``slice`` nesnelerinin fark edilip işleme sokulması hakkında ipucu veriyoruz.
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, *args):
+            self.args = list(args)
+
+        def __getitem__(self, index):
+            if isinstance(index, int):
+                return self.args[index]
+
+            if isinstance(index, slice):
+                return self.args[index]
+
+            raise TypeError('index invalid type')
+
+        """
+        def __getitem__(self, index):
+            return self.args[index]
+        """
+
+        def __setitem__(self, index, value):
+            if isinstance(index, int):
+                self.args[index] = value
+            elif isinstance(index, slice):
+                self.args[index] = value
+
+        """
+        def __setitem__(self, index, value):
+            self.args[index] = value
+        """
+
+        def __len__(self):
+            return len(self.args)
+
+        def __repr__(self):
+            return repr(self.args)
+
+    s = Sample(10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
+    print(s)
+
+    result = s[2:5]
+    print(result)
+
+    result = s[:5]
+    print(result)
+
+    s[2:4] = [100, 200, 300]
+    print(s)
+
+Ellipsis Sabiti
+---------------
+
+Python'a 3'lü versiyonlarla birlikte *... (ellipsis)* biçiminde bir sabit de eklenmiştir. Önceleri bu sabit yalnızca
+köşeli parantez içerisinde kullanılıyordu. Sonradan genelleştirildi. *...* sabiti aslında ``Ellipsis`` isimli anahtar
+sözcük olan bir değişkenle de temsil edilmektedir. Başka bir deyişle:
+
+.. code-block:: python
+
+    a = ...
+
+ile
+
+.. code-block:: python
+
+    a = Ellipsis
+
+aynı anlamdadır. Tıpkı ``None`` sabitinde olduğu gibi ``Ellipsis`` sabiti için de toplamda tek bir nesne vardır. Yani
+program içerisindeki bütün *...* sabitleri ve ``Ellipsis`` değişkeni aslında aynı nesneyi göstermektedir. Bunun için iki
+``Ellipsis`` nesnesi ``==`` ve ``!=`` operatörleriyle karşılaştırılabilir ya da benzer biçimde ``is`` ve ``is not``
+operatörleriyle de karşılaştırmalar yapılabilir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = ...
+    >>> a
+    Ellipsis
+    >>> type(a)
+    <class 'ellipsis'>
+    >>> id(a)
+    140734384027912
+    >>> b = Ellipsis
+    >>> type(b)
+    <class 'ellipsis'>
+    >>> id(b)
+    140734384027912
+    >>> a == b
+    True
+    >>> a is b
+    True
+    >>> ... is Ellipsis
+    True
+
+Eskiden ``Ellipsis`` değişkeninin türü için Python referans kitaplarında bir belirlemede bulunulmamıştı. Python 3.10 ile
+birlikte ``Ellipsis`` değişkeninin ``types`` modülündeki ``EllipsisType`` isimli bir sınıf türünden olduğu kabul
+edilmiştir. Bu ``EllipsisType`` sınıfının ``__repr__`` ve ``__str__`` metotları *Ellipsis* yazısını vermektedir.
+
+Peki ``Ellipsis`` ne işe yaramaktadır? Aslında Python referans kitabında ``Ellipsis`` değerinin ne işe yaradığı
+konusunda bir açıklamada bulunulmamıştır. Programcılar ve kütüphaneleri geliştirenler bu ``Ellipsis`` değerine kendileri
+işlevler yüklemektedir.
+
+Nesne Yönelimli Programlama ve Python
+-------------------------------------
+
+Python çok modelli (multi-paradigm) bir programlama dilidir. Biz Python'u istersek sınıf konusuna girmeden tamamen
+prosedürel bir biçimde kullanabiliriz. NYPT özellikle büyük projelerin mantıksal bakımdan daha kolay ele alınabilmesi
+için düşünülmüştür. Eğer kodlarımız çok uzun ve kapsamlı değilse Python'un sınıfsal özelliklerini kullanmamıza gerek
+olmayabilir. Tabii daha önceden de belirttiğimiz gibi Python'un standart kütüphanesinde hem fonksiyonlar hem de sınıflar
+bulunmaktadır. Temel veri yapıları bile (``list``, ``tuple``, ``dict`` gibi) birer sınıf belirttiğine göre Python
+programcılarının sınıf kavramını biliyor ve sınıfları kullanabiliyor olması gerekir.
+
+Static Metotlar
+---------------
+
+Daha önceden de belirttiğimiz gibi NYPT'de olgular sınıflarla temsil edilmektedir. Örneğin tarih olgusu ``Date`` isimli
+bir sınıfla, Soket olgusu ``Socket`` isimli bir sınıfla, çalışan olgusu ``Employee`` isimli bir sınıfla temsil
+edilebilir. Sınıflardaki metotlar nesnenin özniteliklerini ortak bir biçimde kullanmaktadır. Yani öznitelikler aslında
+metotlar tarafından ortak kullanılan veri elemanlarıdır. Ancak bazı fonksiyonlar belli bir nesnenin özniteliklerini hiç
+kullanmadıkları halde konu itibari ile bazı sınıflarla ilgili olabilmektedir. Örneğin tarih işlemlerini yapan ``Date``
+isimli bir sınıfımız olsun. Bir yılın artık olup olmadığını veren bir ``isleap`` isimli bir fonksiyonun da olduğunu
+düşünelim. ``isleap`` fonksiyonu parametre olarak bir yıl bilgisini alıp onun artık olup olmadığına yönelik ``bool`` bir
+değer geri döndürüyor olabilir. Örneğin:
+
+.. code-block:: python
+
+    def isleap(year):
+        return year % 400 == 0 or year % 4 == 0 and year % 100 != 0
+
+Buradaki ``isleap`` fonksiyonu mantıksal olarak ``Date`` sınıfının konusuyla ilgilidir. NYPT'de bu fonksiyonun ``Date``
+sınıfının içerisinde bulundurulması iyi bir tekniktir. Ancak biz bu fonksiyonu ``Date`` sınıfının içine alırsak ona bir
+``self`` parametresini de eklememiz gerekir. Örneğin:
+
+.. code-block:: python
+
+    class Date:
+        def __init__(self, day, month, year):
+            self.day = day
+            self.month = month
+            self.year = year
+
+        def __repr__(self):
+            return f'{self.day:02d}/{self.month:02d}/{self.year:04d}'
+
+        def isleap(self, year):
+            return year % 400 == 0 or year % 4 == 0 and year % 100 != 0
+
+Burada aslında ``isleap`` nesnenin özniteliklerini kullanmadığı halde metot olabilmek için bir ``self`` parametresi
+almak zorunda kalmıştır. Üstelik artık bizim bu ``isleap`` metodunu çağırabilmemiz için metodun kullanmadığı bir nesne
+yaratmamız gerekir. Örneğin:
+
+.. code-block:: python
+
+    d = Date(0, 0, 0)
+
+    result = d.isleap(2024)
+
+O halde bizim şöyle bir özelliğe gereksinimimiz vardır: Bir metot hem bir sınıf içerisinde bulunsun hem de zaten
+kullanmayacağı ``self`` parametresini almasın. Bu işlem aşağıdaki gibi sağlanamaz:
+
+.. code-block:: python
+
+    class Date:
+        def __init__(self, day, month, year):
+            self.day = day
+            self.month = month
+            self.year = year
+
+        def __repr__(self):
+            return f'{self.day:02d}/{self.month:02d}/{self.year:04d}'
+
+        def isleap(year):
+            return year % 400 == 0 or year % 4 == 0 and year % 100 != 0
+
+Burada ``isleap`` metodunda ``self`` parametresini silmek bize bir fayda sağlamaz. Çünkü ``self`` parametresinin ismi
+``self`` olmak zorunda değildir. Metodun ilk parametresi her zaman ``self`` parametresi olarak ele alınacaktır. İşte
+nesne yönelimli programlama dillerinde bu gereksinimin sağlanabilmesi için *static metot* kavramı kullanılmaktadır.
+*static metot* demek ``self`` parametresi olmayan dolayısıyla belli bir nesnenin özniteliklerini kullanmayan ancak konu
+bakımından sınıfla ilişkili olan metot demektir.
+
+Python'da bir metodu static yapabilmek için metodun ``@staticmethod`` isimli bir dekoratörle dekore edilmesi gerekir.
+Dekoratörler konusu izleyen bölümlerde ele alınmaktadır. Bir dekoratör bir fonksiyonu, bir metodu ya da bir sınıfı
+dekore edebilir. Dekoratör kullanımının genel biçimi şöyledir:
+
+.. code-block:: python
+
+    @dekoratör_ismi
+
+Dekoratörler fonksiyonların metotların ve sınıfların hemen üstünde aynı girinti düzeyine sahip biçimde
+bulundurulmalıdır. Örneğin:
+
+.. code-block:: python
+
+    @xxx
+    def foo():
+        pass
+
+O halde ``isleap`` metodunu aşağıdaki gibi static bir metot haline getirebiliriz:
+
+.. code-block:: python
+
+    class Date:
+        def __init__(self, day, month, year):
+            self.day = day
+            self.month = month
+            self.year = year
+
+        def __repr__(self):
+            return f'{self.day:02d}/{self.month:02d}/{self.year:04d}'
+
+        @staticmethod
+        def isleap(year):
+            return year % 400 == 0 or year % 4 == 0 and year % 100 != 0
+
+Artık burada ``isleap`` metodunun ``year`` parametresi birinci parametre olmasına karşın ``self`` anlamında değildir.
+Yani metot artık ``self`` parametresine sahip değildir.
+
+Static metotlar nesnenin özniteliklerini kullanmadığına göre onların çağrılması için bir nesneye gereksinim de yoktur.
+İşte static metotlar sınıf ismi ve metot ismi belirtilerek çağrılırlar. Örneğin:
+
+.. code-block:: python
+
+    result = Date.isleap(2024)
+
+.. code-block:: python
+
+    class Date:
+        def __init__(self, day, month, year):
+            self.day = day
+            self.month = month
+            self.year = year
+
+        def __repr__(self):
+            return f'{self.day:02d}/{self.month:02d}/{self.year:04d}'
+
+        @staticmethod
+        def isleap(year):
+            return year % 400 == 0 or year % 4 == 0 and year % 100 != 0
+
+    result = Date.isleap(2024)
+
+    print('Artık yıl' if result else 'artık yıl değil')
+
+Peki biz bir metodun static olup olmaması gerektiğini nasıl anlayabiliriz? İşte eğer bir metot aslında metot olarak
+değil de global bir fonksiyon olarak da yazılabiliyorsa bu metot static bir metot olmaya adaydır. Metodun belli bir
+nesnenin özniteliklerini kullanıp kullanmadığına da bakabilirsiniz. Eğer metot bir nesnenin özniteliklerini
+kullanmıyorsa static metot yapılabilir.
+
+Örneğin ``Date`` sınıfına o anki tarih bilgisini bize bir ``Date`` nesnesi olarak veren ``today`` isimli bir metot
+eklemek isteyelim. Bu metot işletim sisteminden o günkü tarih bilgisini alıp onu bir ``Date`` nesnesi haline getirip bu
+``Date`` nesnesini bize verecektir. Söz konusu ``today`` metodu belli bir nesnenin özniteliklerini kullanmamaktadır.
+Bize yeni bir ``Date`` nesnesi vermektedir. O halde bu metot static bir metot yapılabilir. Aşağıdaki örneği inceleyiniz:
+
+.. code-block:: python
+
+    import datetime
+
+    class Date:
+        def __init__(self, day, month, year):
+            self.day = day
+            self.month = month
+            self.year = year
+
+        def __repr__(self):
+            return f'{self.day:02d}/{self.month:02d}/{self.year:04d}'
+
+        @staticmethod
+        def isleap(year):
+            return year % 400 == 0 or year % 4 == 0 and year % 100 != 0
+
+        @staticmethod
+        def today():
+            dt = datetime.date.today()
+            return Date(dt.day, dt.month, dt.year)
+
+Static metotların sınıf ismiyle kullanılabildiğine dikkat ediniz. Biz bu static metodu aşağıdaki gibi kullanabiliriz:
+
+.. code-block:: python
+
+    date = Date.today()
+    print(date)
+
+.. code-block:: python
+
+    import datetime
+
+    class Date:
+        def __init__(self, day, month, year):
+            self.day = day
+            self.month = month
+            self.year = year
+
+        def __repr__(self):
+            return f'{self.day:02d}/{self.month:02d}/{self.year:04d}'
+
+        @staticmethod
+        def isleap(year):
+            return year % 400 == 0 or year % 4 == 0 and year % 100 != 0
+
+        @staticmethod
+        def today():
+            dt = datetime.date.today()
+            return Date(dt.day, dt.month, dt.year)
+
+    date = Date.today()
+    print(date)
+
+Static metotların normal olarak sınıf ismiyle çağrılması gerekir. Çünkü onlar nesnenin veri özniteliklerini
+kullanmamaktadır. Ancak ek bir özellik olarak C++, Java ve Python gibi dillerde static metotların bir nesneyle (yani
+sınıf türünden bir değişkenle) çağrılabilmesine de izin verilmiştir. Ancak static metotlar bir değişkenle çağrılsa bile
+bu değişken metodun birinci parametresine (``self`` parametresine) aktarılmamaktadır. Bu değişkenden yalnızca sınıfın
+belirlenmesinde faydalanılmaktadır. Örneğin ``Date`` sınıfının ``isleap`` metodu normalde aşağıdaki gibi çağrılmalıdır:
+
+.. code-block:: python
+
+    result = Date.isleap(2024)
+
+Ancak elimizde ``Date`` sınıfı türünden bir nesne (değişken) varsa biz bu static metodu onunla da çağırabiliriz.
+Örneğin:
+
+.. code-block:: python
+
+    d = Date(5, 12, 2009)
+
+    result = d.isleap(2024)
+
+Aslında bu çağrı aşağıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    result = type(d).isleap(2024)
+
+Görüldüğü gibi static metotlar ilgili sınıf türünden değişkenlerle çağrılabiliyorsa da aslında bu değişkenler metot
+tarafından kullanılmamaktadır. Üstelik bu çağrı biçimi yanlış anlaşılmalara da zemin hazırlamaktadır. Örneğin:
+
+.. code-block:: python
+
+    result = d.isleap(2024)
+
+Böyle bir çağrıyı gören kişi ``isleap`` metodunun static metot olduğunu anlamayabilir. Bu durumda kodu yanlış
+anlamlandırabilir. Halbuki örneğin:
+
+.. code-block:: python
+
+    result = Date.isleap(2024)
+
+Burada metodun static bir metot olduğu anlaşılmaktadır.
+
+Sonuç olarak her ne kadar static metotlar ilgili sınıf türünden değişkenlerle çağrılabiliyorsa da bu iyi bir teknik
+değildir. Kodu inceleyenleri yanlış yönlendirebilmektedir. C++ ve Java'da da bu özellik vardır. Ancak C# bunun yanlış
+anlaşılmalara yol açabileceği nedeniyle bunu yasaklamıştır.
+
+Sınıf Metotları
+---------------
+
+Sınıfların statik metotlara benzer ismine *sınıf metotları (class methods)* denilen metotları da olabilmektedir. Sınıf
+metotları ile statik metotlar tamamen benzer amaçlarla kullanılırlar. Bunların kullanım gerekçeleri ve kullanım
+biçimleri tamamen aynıdır. Ancak sınıf metotlarının ekstra bir parametresi bulunmaktadır. Sınıf metotlarının birinci
+parametreleri metodun çağrılmasında kullanılan sınıfın ``type`` nesnesini almaktadır. Bu parametre geleneksel olarak
+*cls* biçiminde isimlendirilir. Sınıf metotları ``@classmethod`` isimli dekoratörle dekore edilirler. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        @staticmethod
+        def foo():
+            pass
+
+        @classmethod
+        def bar(cls):
+            pass
+
+        def tar(self):
+            pass
+
+Burada ``foo`` bir static metottur, ``bar`` ise bir sınıf metodudur. ``tar`` metodu normal bir metottur. ``bar``
+metodunun ``cls`` parametresi ``self`` anlamında değildir. Bu parametreye sınıfın ``type`` nesnesi geçirilmektedir.
+Örneğin:
+
+.. code-block:: python
+
+    Sample.bar()
+
+çağrısı yapıldığında ``cls`` parametresine ``Sample`` (yani ``Sample`` sınıfının ``type`` nesnesi) geçirilmektedir.
+
+Sınıf metotları da ilgili sınıf türünden bir değişkenle çağrılabilmektedir. Ancak bu çağrı yine yanlış anlaşılmalara yol
+açtığı için iyi bir teknik değildir.
+
+.. code-block:: python
+
+    class Sample:
+        @classmethod
+        def foo(cls):
+            print(cls)                  # <class '__main__.Sample'>
+            print(cls is Sample)        # True
+
+    Sample.foo()
+
+    s = Sample()
+    s.foo()
+
+Static metotlar varken sınıf metotlarına neden gereksinim duyulduğunu merak edebilirsiniz. Sınıf metotlarına static
+metotlardan daha seyrek gereksinim duyulmaktadır. Ancak static metotlar yerine sınıf metotlarının kullanılmasının
+gerektiği durumlar da vardır. Bir static metot türemiş sınıf ismiyle de çağrılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        @staticmethod
+        def foo():
+            pass
+
+    class B(A):
+        pass
+
+    A.foo()         # geçerli
+    B.foo()         # geçerli
+
+Taban sınıfta bir sınıf metodu bulunuyor olabilir. Bu sınıf metodu türemiş sınıf ismiyle çağrılırsa metodun ``cls``
+parametresine türemiş sınıfın ``type`` nesne referansı, taban sınıf ismiyle çağrılırsa taban sınıfın ``type`` nesne
+referansı geçirilecektir. Böylece biz bu metodun hangi sınıf ismi ile çağrıldığını anlayıp bazı durumlarda bu bilgiden
+faydalanabiliriz. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        @classmethod
+        def foo(cls):
+            print(cls)
+
+    class B(A):
+        pass
+
+    A.foo()
+    B.foo()
+
+Burada ``A`` sınıfındaki ``foo`` isimli sınıf metodu ``A`` ismiyle de ``B`` ismiyle de çağrılmıştır. Ancak ``foo``
+metodunun birinci parametresine metot hangi sınıf ismiyle çağrılmışsa o sınıfın ``type`` nesnesi geçirilmiştir. Böyle
+bir tespit static metotlarla yapılamaz. Tabii bu biçimdeki bir tespitin gerektiği yerler son derece kısıtlıdır. Bu
+nedenle siz özellikle gerekmedikçe sınıf metodu yerine static metodu tercih etmelisiniz.
+
+.. code-block:: python
+
+    class A:
+        @classmethod
+        def foo(cls):
+            print('A.foo')
+            cls.bar()
+
+        @staticmethod
+        def bar():
+            print('A.bar')
+
+    class B(A):
+        @staticmethod
+        def bar():
+            print('B.Bar')
+
+    A.foo()
+    print('-------------')
+    B.foo()
+
+Anımsanacağı gibi metotlarda alternatif bir çağrı biçimi de bulunmaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self, a, b):
+            pass
+
+Biz buradaki ``foo`` metodunu normal olarak ``Sample`` türünden bir değişkenle çağırırız:
+
+.. code-block:: python
+
+    s = Sample()
+
+    s.foo(10, 20)
+
+Burada ``s`` metodun ``self`` parametresine, ``10`` metodun ``a`` parametresine ``20`` de metodun ``b`` parametresine
+aktarılacaktır. Bu çağrının alternatifi şöyle de yapılabilirdi:
+
+.. code-block:: python
+
+    s = Sample()
+
+    Sample.foo(s, 10, 20)
+
+O halde static metotları ``@staticmethod`` ile dekore etmeden bu alternatif yöntemle çağıramaz mıyız? Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(a, b):
+            print(f'a = {a}, b = {b}')
+
+    Sample.foo(10, 20)
+
+Her ne kadar bu yöntem bu haliyle uygulanabilir bir yöntem gibi görünüyorsa da bu metot ``Sample`` sınıfı türünden bir
+değişkenle çağrıldığında sorun ortaya çıkacaktır. Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+    s.foo(10, 20)           # exception oluşur
+
+Çünkü ``foo`` static bir metot olmadığı için buradaki ``s`` ``self`` parametresine atanacaktır. ``self`` parametresinin
+ise isminin ``self`` olması gerekmemektedir. Fonksiyonun ``a`` parametresi ``self`` gibi ele alınacak ve exception
+oluşacaktır. Halbuki metodu ``staticmethod`` dekoratörü ile dekore edersek her iki durumda da sorun oluşmayacaktır:
+
+.. code-block:: python
+
+    class Sample:
+        @staticmethod
+        def foo(a, b):
+            print(f'a = {a}, b = {b}')
+
+    s = Sample()
+    s.foo(10, 20)           # sorun yok, s kullanılmayacak
+
+    Sample.foo(10, 20)      # sorun yok
+
+Dekoratörler
+------------
+
+NYPT'de *dekoratör (decorator)* denilen bir *tasarım kalıbı (design pattern)* vardır. Python'da bu tasarım kalıbı
+sentaks bakımından desteklenerek bir dil özelliği haline getirilmiştir. Bu sayede bazı tasarımlar daha özlü bir biçimde
+yapılabilmektedir. Python'da dekoratörler fonksiyonlara, metotlara ve sınıflara uygulanabilmektedir. Bir dekoratör bir
+fonksiyona ya da metoda uygulanmışsa bunlara *fonksiyon dekoratörleri*, bir sınıfa uygulanmışsa bunlara da *sınıf
+dekoratörleri* denilmektedir.
+
+Bir fonksiyonu, metodu ya da sınıfı dekora edebilmek için fonksiyonun, metodun ya da sınıfın üstüne aynı girinti
+düzeyine sahip olacak biçimde ``@dekoratör_ismi`` biçiminde bir sentaksın eklenmesi gerekir. Örneğin:
+
+.. code-block:: python
+
+    @foo
+    def bar():
+        pass
+
+Burada ``bar`` fonksiyonu dekore edilmiştir. Buradaki dekoratör ``foo``'dur. Örneğin:
+
+.. code-block:: python
+
+    @foo
+    class Sample:
+        pass
+
+Burada da ``Sample`` sınıfı dekore edilmiştir. Yine buradaki dekoratör ``foo``'dur.
+
+Bir dekorasyon yapılırken ``@`` sembolünün sağındaki ismin *çağrılabilen (callable)* bir nesne belirtmesi gerekir. Yani
+bu isim tipik olarak bir fonksiyon ismi olabilir ya da ``__call__`` metodu bulunan bir sınıf nesnesi olabilir. Ya da bir
+sınıf ismi de olabilir. (Sınıf isimlerinin de aslında çağrılabilen bir nesne gibi davrandığını anımsayınız. İlgili sınıf
+türünden nesneler fonksiyon çağırma sentaksı ile yaratılmaktadır.)
+
+Tabii buradaki çağrılabilen nesnenin bir parametresinin olması gerekmektedir. Eğer çağrılabilen (callable) nesne bir
+fonksiyon nesnesi ise fonksiyonun bir parametresi olmalıdır. Eğer çağrılabilen nesne bir sınıf nesnesi ise sınıfın
+``__call__`` metodunun ``self`` dışında bir parametresinin daha olması gerekir. Eğer çağrılabilen nesne bir sınıf ismi
+ise bu durumda sınıfın ``__init__`` metodunun ``self`` dışında bir parametresinin olması gerekir. Örneğin:
+
+.. code-block:: python
+
+    def foo(f):
+        pass
+
+    @foo
+    def bar():
+        pass
+
+Burada ``foo`` dekoratördür. ``foo`` fonksiyonunun bir parametresi vardır. O halde kullanım geçerlidir. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, f):
+            pass
+
+    @Sample
+    def bar():
+        pass
+
+Burada ``Sample`` sınıf ismi bir dekoratördür. Sınıfın ``__init__`` metodunun ``self`` dışında bir parametresi daha
+vardır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __call__(self, f):
+            pass
+
+    s = Sample()
+
+    @s
+    def bar():
+        pass
+
+Burada ``s`` bir dekoratördür. ``__call__`` metodunun ``self`` parametresi dışında ekstra bir parametresi daha vardır.
+
+Dekoratörler (Devam)
+====================
+
+Dekorasyonun Çalışma Mantığı
+----------------------------
+
+Aşağıdaki gibi dekore edilmiş bir fonksiyon olsun:
+
+.. code-block:: python
+
+    @foo
+    def bar():
+        pass
+
+Bu dekorasyonun eşdeğeri tamamen şöyledir.
+
+.. code-block:: python
+
+    def bar():
+        pass
+    bar = foo(bar)
+
+Yani ``@`` atomunun yanındaki isim bir fonksiyondur (genel olarak callable bir nesnedir). Dekore edilmiş fonksiyon bu
+fonksiyona parametre yapılıp geri dönüş değeri yeniden bu fonksiyon ismine atanmıştır. Bu durumda artık dekore edilmiş
+fonksiyonu çağıran birisi aslında dekoratör fonksiyonun geri döndürdüğü fonksiyonu çağırmış olacaktır. Yani örneğin:
+
+.. code-block:: python
+
+    @foo
+    def bar():
+        pass
+
+Burada artık ``bar`` ismi buradaki ``bar`` fonksiyonunu değil ``foo`` fonksiyonunun geri döndürdüğü fonksiyonu
+belirtmektedir. Biz bu dekoratör işleminden sonra ``bar`` fonksiyonunu çağırdığımızda artık ``bar`` fonksiyonunu
+çağırmış olmayacağız. ``foo`` fonksiyonunun geri döndürdüğü fonksiyonu çağırmış olacağız. Örneğin:
+
+.. code-block:: python
+
+    def foo(f):
+        print('foo')
+        return f
+
+    @foo
+    def bar():
+        print('bar')
+
+Bu işlemin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    def foo(f):
+        print('foo')
+        return f
+
+    def bar():
+        print('bar')
+
+    bar = foo(bar)
+
+Burada aslında ``foo`` fonksiyonu çağrılmış ``foo`` fonksiyonunun geri dönüş değeri yine ``bar`` değişkenine atanmıştır.
+``bar`` değişkeni yine ``bar`` fonksiyonunu belirtmektedir. Ancak ekranda *foo* yazısı gözükecektir.
+
+Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+
+    def bar(f):
+        return foo
+
+    @bar
+    def tar():
+        pass
+
+    tar()
+
+Bu örnekte dekoratör fonksiyonu olan ``bar`` fonksiyonu ``foo`` fonksiyonu ile geri dönmektedir. O halde burada aslında
+``tar`` fonksiyonu çağrıldığında ``foo`` fonksiyonu çağrılacaktır. Yukarıdaki kodun eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+
+    def bar(f):
+        return foo
+
+    def tar():
+        pass
+    tar = bar(tar)
+
+    tar()
+
+Dekoratör kalıbında programcı dekorasyon işleminden sonra dekore edilen fonksiyonu çağırmak istediğinde aslında başka
+bir fonksiyon çağrılabilmektedir.
+
+.. code-block:: python
+
+    def foo():
+        print('foo')
+
+    def bar(f):
+        print('bar')
+        return foo
+
+    @bar
+    def tar():
+        pass
+
+    tar()
+
+Araya Girme İşlemi
+------------------
+
+Dekoratörlerin en önemli kullanım nedeni *araya girme* işlemini gerçekleştirmektir. Yani biz bir fonksiyon çağırırken
+aslında başka bir fonksiyonu çağırırız, o fonksiyon da bir şeyler yaptıktan sonra asıl çağırmak istediğimiz fonksiyonu
+çağırır. Böylece biz fonksiyonu her çağırdığımızda aslında bir araya girme işlemi yapılmış olur. Bu araya girme işlemi
+iki biçimde gerçekleştirilmektedir:
+
+1) İç bir fonksiyon kullanılarak
+2) ``__call__`` metodu bulunan bir sınıf kullanılarak
+
+İç Fonksiyon Yoluyla Araya Girme
+--------------------------------
+
+Birinci yöntemde dekoratör fonksiyonu iç bir fonksiyon ile geri döner. Böylece asıl fonksiyon çağrıldığında aslında iç
+fonksiyon çağrılmış olur. İç fonksiyon dış fonksiyonun yerel değişkenlerini ve parametre değişkenlerini kullanabildiği
+için asıl fonksiyonu çağırabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(f):
+        def bar():
+            print('araya giren kod')
+            return f()
+        return bar
+
+    @foo
+    def tar():
+        print('tar')
+        return 100
+
+    result = tar()
+    print(result)
+    print('---------')
+    result = tar()
+    print(result)
+
+Burada aslında ``tar`` fonksiyonu çağrıldığında iç fonksiyon olan ``bar`` fonksiyonu çağrılacaktır. Ancak ``bar``
+fonksiyonu araya girme işlemini yaptıktan sonra asıl fonksiyon olan ``tar`` fonksiyonunu da çağırmaktadır. Böylece bu
+dekorasyondan sonra ``tar`` fonksiyonu çağrıldığında yine ``tar`` fonksiyonu çağrılacaktır. Ancak araya bir kod da
+girilmiş olacaktır. Tüm işlevi sağlamak için tek yapılan şey fonksiyonun yukarısına ``@foo`` dekoratörünün eklenmesidir.
+Burada ayrıca ``bar`` fonksiyonunun orijinal fonksiyonun geri dönüş değeri ile geri döndüğüne dikkat ediniz. Böylece
+örneğimizde ``tar`` fonksiyonu çağrıldığında yine ``tar`` fonksiyonunun geri dönüş değeri elde edilecektir.
+
+.. code-block:: python
+
+    def foo(f):
+        def bar():
+            print('araya giren kod')
+            return f()
+        return bar
+
+    @foo
+    def tar():
+        print('tar')
+
+    tar()
+    tar()
+
+Parametreli Fonksiyonlarda Araya Girme
+--------------------------------------
+
+Yukarıdaki araya girme işleminde bir sorun vardır. Burada dekore edilen fonksiyon (``tar`` fonksiyonu) parametreliyse
+sorun çıkacaktır. Çünkü bu fonksiyon ``bar`` içerisinde sanki parametresiz gibi çağrılmıştır. Bu sorunu engellemenin
+basit yolu ``bar`` fonksiyonunun ``*``'lı ve ``**``'lı parametrelerinin olması ve bu parametrelerin de ``*``'lı ve
+``**``'lı argümanlarla orijinal fonksiyona aktarılmasıdır. Bu işlemi daha önce *yönlendirme (forwarding)* olarak da
+nitelemiştik. Örneğin:
+
+.. code-block:: python
+
+    def foo(f):
+        def bar(*args, **kwargs):
+            print('araya giren kod')
+            return f(*args, **kwargs)
+        return bar
+
+    @foo
+    def tar(a, b, c):
+        print(f'tar: {a}, {b}, {c}')
+
+Burada ``tar`` çağrılırken girilen argümanlar aslında ``bar`` fonksiyonuna girilmiş gibi olacaktır. Çünkü yukarıdaki
+dekorasyonun eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    tar = foo(tar)
+
+O halde örneğin biz ``tar(10, 20, 30)`` gibi bir çağrı yaptığımızda aslında ``bar(10, 20, 30)`` gibi bir çağrı yapmış
+oluruz. Bu 10, 20, 30 parametreleri ``bar`` fonksiyonunun ``args`` parametresine bir demet olarak aktarılacaktır.
+``bar`` fonksiyonunun ``kwargs`` parametresi boş sözlükten oluşacaktır. ``bar`` fonksiyonu içerisinde
+``f(*args, **kwargs)`` çağrımı aslında ``tar`` fonksiyonunun 10, 20, 30 argümanlarıyla ve olmayan isimli argümanlarla
+çağrılması anlamına gelecektir.
+
+.. code-block:: python
+
+    def foo(f):
+        def bar(*args, **kwargs):
+            print('araya giren kod')
+            return f(*args, **kwargs)
+        return bar
+
+    @foo
+    def tar(a, b, c):
+        print(f'a = {a}, b = {b}, c = {c}')
+
+    tar(10, 20, 30)
+
+Sınıf Yoluyla Araya Girme
+-------------------------
+
+Araya girme işlemi yukarıda ikinci maddede de belirttiğimiz gibi ``__call__`` metodu uygun bir biçimde yazılmış olan bir
+sınıf yoluyla da yapılabilir. Sınıflar durumsal bilgiyi tutabildikleri için daha esnek kullanım sunmaktadır. Bu nedenle
+araya girme işlemi için daha çok bu yöntem tercih edilmektedir.
+
+.. code-block:: python
+
+    @foo
+    def bar(a, b, c):
+        print(f'a = {a}, b = {b}, c = {c}')
+
+Burada ``foo``'nun bir sınıf olduğunu düşünelim. Bu durumda yukarıdaki kodun eşdeğeri şöyle olur:
+
+.. code-block:: python
+
+    bar = foo(bar)
+
+Artık ``bar`` bir fonksiyon değil ``foo`` sınıfı türünden bir nesne belirtmektedir. O halde biz artık ``bar(...)``
+çağrısını yaptığımızda ``foo`` sınıfının ``__call__`` metodu çağrılacaktır.
+
+.. code-block:: python
+
+    class foo:
+        def __init__(self, f):
+            self.f = f
+
+        def __call__(self, *args, **kwargs):
+            print('araya girilen kod')
+            return self.f(*args, **kwargs)
+
+    @foo
+    def bar(a, b, c):
+        print(f'a = {a}, b = {b}, c = {c}')
+
+    bar(10, 20, 30)
+
+``foo`` sınıfının ``__init__`` metodu içerisinde alınan fonksiyonun nesnenin özniteliğinde saklandığına dikkat ediniz.
+Sonra bu fonksiyon ``__call__`` metodunda çağrılmıştır.
+
+.. code-block:: python
+
+    class foo:
+        def __init__(self, f):
+            self.f = f
+
+        def __call__(self, *args, **kwargs):
+            print('araya girilen kod')
+            return self.f(*args, **kwargs)
+
+    @foo
+    def bar(a, b, c):
+        print(f'a = {a}, b = {b}, c = {c}')
+
+    bar(10, 20, 30)
+    print('---------------')
+    bar(40, 50, 60)
+
+Dekoratör Kullanım Örnekleri
+----------------------------
+
+Peki dekoratörler araya girmeyi sağlıyorsa araya girmenin ne anlamı olabilir? İşte araya giren kod arka planda bizim
+için bazı faydalı işlemleri yapıyor olabilir. Örneğin araya giren kod bir log oluşturabilir ya da faydalı başka şeyleri
+yapıyor olabilir. Aşağıdaki örnekte ``counter`` isimli dekoratör sınıfı fonksiyon her çağrıldığında ``count`` sınıf
+değişkenini (class attribute) 1 artırmaktadır. Böylece ``counter.count`` ifadesi ile biz dekore edilen fonksiyonun
+program çalışırken kaç kere çağrılmış olduğunu anlayabiliriz. Örneğin:
+
+.. code-block:: python
+
+    class counter:
+        count = 0
+
+        def __init__(self, f):
+            self.f = f
+
+        def __call__(self, *args, **kwargs):
+            counter.count += 1
+            return self.f(*args, **kwargs)
+
+    @counter
+    def foo():
+        print('foo')
+
+    foo()
+    foo()
+    foo()
+    foo()
+    foo()
+
+    print(counter.count)        # 5
+
+Burada ``foo`` fonksiyonunu çağıracak kişinin tek yapacağı şey fonksiyonunu ``counter`` sınıfıyla dekore etmektir.
+
+.. code-block:: python
+
+    class counter:
+        count = 0
+
+        def __init__(self, f):
+            self.f = f
+
+        def __call__(self, *args, **kwargs):
+            counter.count += 1
+            return self.f(*args, **kwargs)
+
+    @counter
+    def bar():
+        print('bar')
+
+    bar()
+    bar()
+    bar()
+    bar()
+    bar()
+
+    print(counter.count)        # 5
+
+Dekoratör Sentaksı Kullanmadan Dekorasyon
+-----------------------------------------
+
+Tabii dekorasyonun ``@`` sentaksıyla yapılması da zorunlu değildir. Örneğin programcı kendisinin yazmadığı fonksiyonları
+ve sınıfları dekore ederken mecburen ``@`` sentaksı yerine açıkça fonksiyon çağırma sentaksını kullanır. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    class abs_decorator:
+        def __init__(self, f):
+            self.f = f
+
+        def __call__(self, val):
+            val = abs(val)
+            return self.f(val)
+
+    sqrt = abs_decorator(math.sqrt)
+
+    result = sqrt(10)
+    print(result)
+
+    result = sqrt(-10)
+    print(result)
+
+Burada ``sqrt`` ismi aslında ``abs_decorator`` sınıfı türünden bir nesneyi belirtmektedir. Bu nesneyle fonksiyon
+çağrıldığında sınıfın ``__call__`` metodu çağrılacak ve orijinal fonksiyon (burada ``math.sqrt``) pozitif parametreyle
+çağrılmış olacaktır.
+
+.. code-block:: python
+
+    import math
+
+    class abs_decorator:
+        def __init__(self, f):
+            self.f = f
+
+        def __call__(self, val):
+            val = abs(val)
+            return self.f(val)
+
+    sqrt = abs_decorator(math.sqrt)
+
+    result = sqrt(10)
+    print(result)
+
+    result = sqrt(-10)
+    print(result)
+
+Örneğin daha önce görmüş olduğumuz ``@staticmethod`` ve ``@classmethod`` dekoratörleri de aslında birer built-in
+çağrılabilir (callable) nesne belirtmektedir. Dolayısıyla biz bu dekoratörleri fonksiyon çağırma sentaksıyla da
+kullanabiliriz. Bu dekoratörler CPython yorumlayıcısında built-in birer sınıf biçiminde oluşturulmuştur.
+
+.. code-block:: python
+
+    class Sample:
+        @staticmethod
+        def foo():
+            print('foo')
+
+        def bar():
+            print('bar')
+        bar = staticmethod(bar)
+
+    Sample.foo()
+    Sample.bar()
+
+Görüldüğü gibi dekoratörler aslında arka planda birtakım işlemlerin pratik bir biçimde yapılması için bir araç
+oluşturmaktadır. Örneğin bir dekoratör, fonksiyonun çalışma zamanını ölçerek geri dönüş değeri biçiminde bize verebilir:
+
+.. code-block:: python
+
+    import time
+
+    class profiler:
+        def __init__(self, f):
+            self.f = f
+
+        def __call__(self, *args, **kwargs):
+            start = time.time()
+            result = self.f(*args, **kwargs)
+            stop = time.time()
+            return result, stop - start
+
+    def sum_numbers(n):
+        total = 0
+        for i in range(1, n + 1):
+            total += i
+        return total
+
+    sum_numbers = profiler(sum_numbers)
+
+    result, t = sum_numbers(1_000_000_000)
+    print(result, t)
+
+Burada herhangi bir fonksiyon ``profiler`` isimli dekoratörle dekore edildiğinde artık fonksiyon bir demete geri döner.
+Demetin birinci elemanı fonksiyonun geri dönüş değerini, ikinci elemanı ise çalışma zamanını belirtmektedir.
+
+.. code-block:: python
+
+    import time
+
+    class profiler:
+        def __init__(self, f):
+            self.f = f
+
+        def __call__(self, *args, **kwargs):
+            start = time.time()
+            result = self.f(*args, **kwargs)
+            stop = time.time()
+            return result, stop - start
+
+    def sum_numbers(n):
+        total = 0
+        for i in range(1, n + 1):
+            total += i
+        return total
+
+    sum_numbers = profiler(sum_numbers)
+
+    result, t = sum_numbers(1_000_000_000)
+    print(result, t)
+
+Sınıf Dekoratörleri
+-------------------
+
+Dekoratörler fonksiyonların yanı sıra sınıf tanımlamalarında da kullanılabilmektedir. Bunlara sınıf dekoratörleri
+denilmektedir. Sınıf dekoratörlerinin genel biçimi şöyledir:
+
+.. code-block:: python
+
+    @dekoratör_ismi
+    class sınıf_ismi:
+        pass
+
+Sınıf dekoratörlerinde de dekoratör yine bir fonksiyon ya da sınıf olabilir. Mekanizmanın çalışma biçimi aynıdır. Yani:
+
+.. code-block:: python
+
+    @foo
+    class bar:
+        pass
+
+işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    class bar:
+        pass
+
+    bar = foo(bar)
+
+Örneğin:
+
+.. code-block:: python
+
+    def foo(cls):
+        print('araya giren kod')
+        return cls
+
+    @foo
+    class Sample:
+        pass
+
+Buradaki kodun eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    def foo(cls):
+        print('araya giren kod')
+        return cls
+
+    class Sample:
+        pass
+
+    Sample = foo(Sample)
+
+Burada ``foo`` fonksiyonu çağrıldığında ekrana *araya giren kod* yazısı çıkacaktır. ``foo`` fonksiyonunun parametresiyle
+aldığı sınıfın aynısı ile geri döndüğüne dikkat ediniz.
+
+.. code-block:: python
+
+    def foo(cls):
+        print('araya giren kod')
+        return cls
+
+    @foo
+    class Sample:
+        pass
+
+Sınıf dekoratörleri sayesinde örneğin biz bir sınıf türünden nesne yaratıldığında araya girip bir şeyler yapabiliriz.
+Genellikle burada araya giren kodlar nesne üzerinde bazı öznitelikleri arka planda yaratarak nesneyi belli bir amaç için
+kullanıma hazırlamaktadır.
+
+Aşağıdaki örnekte ``Sample`` sınıfı türünden bir nesne yaratıldığında ``bar`` fonksiyonu çağrılmaktadır. ``Sample``
+nesnesi ise ``bar`` fonksiyonu tarafından yaratılmaktadır. Yani ``Sample(...)`` çağrısı aslında ``bar(...)`` çağrısı
+anlamına gelmektedir. Bu ``bar(...)`` çağrısı araya girme işlemini yapmaktadır.
+
+.. code-block:: python
+
+    def foo(cls):
+        def bar(*args, **kwargs):
+            obj = cls(*args, **kwargs)
+            print('araya giren kod')
+            return obj
+        return bar
+
+    @foo
+    class Sample:
+        def __init__(self, a, b):
+            self.a = a
+            self.b = b
+
+        def __repr__(self):
+            return f'a = {self.a}, b = {self.b}'
+
+    s = Sample(10, 20)
+    k = Sample(30, 40)
+
+    print(s)
+    print(k)
+
+.. code-block:: python
+
+    def foo(cls):
+
+        def bar(*args, **kwargs):
+            obj = cls(*args, **kwargs)
+            print('araya giren kod')
+            return obj
+        return bar
+
+    @foo
+    class Sample:
+        def __init__(self, a, b):
+            self.a = a
+            self.b = b
+
+        def __repr__(self):
+            return f'a = {self.a}, b = {self.b}'
+
+    s = Sample(10, 20)
+    k = Sample(30, 40)
+
+    print(s)
+    print(k)
+
+Tabii yukarıdaki örnekte dekoratör olarak iç fonksiyon kullanmak yerine bir sınıf da kullanılabilirdi. Yukarıda da
+belirttiğimiz gibi genellikle dekoratör olarak sınıfların kullanılması tercih edilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class foo:
+        def __init__(self, cls):
+            self.cls = cls
+
+        def __call__(self, *args, **kwargs):
+            obj = self.cls(*args, **kwargs)
+            print('araya giren kod')
+            return obj
+
+    @foo
+    class Sample:
+        def __init__(self, a, b):
+            self.a = a
+            self.b = b
+
+        def __repr__(self):
+            return f'a = {self.a}, b = {self.b}'
+
+Buradaki dekoratörün eşdeğeri aşağıdaki gibidir:
+
+.. code-block:: python
+
+    Sample = foo(Sample)
+
+Dolayısıyla ``Sample`` türünden nesne yaratan kişi aslında ``foo`` sınıfının ``__call__`` metodunu çağırmaktadır. Orada
+da ``Sample`` sınıfı türünden nesne yaratılıp araya girme işlemi yapılmıştır.
+
+.. code-block:: python
+
+    class foo:
+        def __init__(self, cls):
+            self.cls = cls
+
+        def __call__(self, *args, **kwargs):
+            obj = self.cls(*args, **kwargs)
+            print('araya giren kod')
+            return obj
+
+    @foo
+    class Sample:
+        def __init__(self, a, b):
+            self.a = a
+            self.b = b
+
+        def __repr__(self):
+            return f'a = {self.a}, b = {self.b}'
+
+    s = Sample(10, 20)
+    k = Sample(30, 40)
+
+    print(s)
+    print(k)
+
+Bu tür sınıf dekoratörleri bazı framework'ler tarafından bazı karmaşık işlemleri yapmak için kullanılabilmektedir.
+Örneğin bir dekoratörün sınıf içerisine gizlice bir metot eklemesi, sınıf türünden nesnelerin içerisine öznitelikle
+eklenmesi sık karşılaşılan durumlardandır. Örneğin biz bir sınıfa ``test`` isimli bir metot eklemek isteyelim ve sınıf
+türünden her nesneye de ``count`` isimli bir öznitelik eklemek isteyelim. Bunu şöyle yapabiliriz:
+
+.. code-block:: python
+
+    def test(self):
+        print('test')
+
+    class foo:
+        def __init__(self, cls):
+            self.cls = cls
+            cls.test = test
+
+        def __call__(self, *args, **kwargs):
+            obj = self.cls(*args, **kwargs)
+            print('araya giren kod')
+            return obj
+
+    @foo
+    class Sample:
+        pass
+
+    s = Sample()
+    s.test()
+
+Burada ``test`` fonksiyonunun bir parametresinin olduğuna dikkat ediniz. Okunabilirliği artırmak için biz bu parametreyi
+``self`` biçiminde isimlendirdik. Burada ``test`` fonksiyonu aslında ``Sample`` sınıfına bir metot gibi eklenmektedir.
+
+.. code-block:: python
+
+    def test(self):
+        print('test')
+
+    class foo:
+        def __init__(self, cls):
+            self.cls = cls
+            cls.test = test
+
+        def __call__(self, *args, **kwargs):
+            obj = self.cls(*args, **kwargs)
+            print('araya giren kod')
+            return obj
+
+    @foo
+    class Sample:
+        pass
+
+    s = Sample()
+    s.test()
+
+Dekorasyonun Gerçek Eşdeğeri
+----------------------------
+
+Burada ince fakat bazen önemli olabilecek bir ayrıntı üzerinde durmak istiyoruz. Aşağıdaki gibi bir dekorasyon söz
+konusu olsun:
+
+.. code-block:: python
+
+    @foo
+    def bar():
+        pass
+
+Biz (ve bizim gibi pek çok kaynak) kolay bir anlatım sağlayabilmek için bu dekorasyonun eşdeğerinin aşağıdaki gibi
+olduğunu söylemiştik:
+
+.. code-block:: python
+
+    def bar():
+        pass
+    bar = foo(bar)
+
+Aslında dekorasyonun tam eşdeğeri yukarıdaki gibi aşağıdaki gibidir:
+
+.. code-block:: python
+
+    def _bar_xxx():
+        pass
+    bar = foo(_bar_xxx)
+
+Burada ``_bar_xxx`` ``bar`` fonksiyonunun atandığı geçici değişkeni belirtiyor. Yani aslında yorumlayıcı önce ``bar``
+değişkenine fonksiyon nesnesini atayıp sonra dekore etmemektedir. Bir geçici değişken yoluyla fonksiyon nesnesini
+dekoratöre vermektedir. Benzer biçimde:
+
+.. code-block:: python
+
+    @foo
+    class bar:
+        pass
+
+Bu dekorasyonun eşdeğeri de aslında tam olarak aşağıdaki gibi değildir:
+
+.. code-block:: python
+
+    class bar:
+        pass
+    bar = foo(bar)
+
+Aşağıdaki gibidir:
+
+.. code-block:: python
+
+    class _bar_xxx:
+        pass
+    bar = foo(_bar_xxx)
+
+Burada ``_bar_xxx`` sınıf için oluşturulan ``type`` nesnesinin atandığı geçici değişkeni belirtiyor. Yani aslında
+yorumlayıcı önce ``bar`` değişkenini oluşturup onu ``foo`` dekoratörüne vermemektedir. Yorumlayıcı sınıfın ``type``
+nesnesini oluşturup onu geçici değişken yoluyla ``foo`` dekoratörüne vermektedir. İşte kolay anlaşılsın diye verilen
+eşdeğerlikle gerçek eşdeğer durum arasındaki fark bazı durumlarda önemli olabilmektedir. İleride ``property``'lerin
+anlatıldığı bölümde bu konuda açıklamalar yapacağız.
+
+Parametreli Dekoratörler ve Exception İşlemlerine Giriş
+=======================================================
+
+Meta Sınıflar Üzerine
+---------------------
+
+Yukarıdaki örnekler bu tür temalarla ilk kez karşılaşanlara kavramsal olarak karmaşık ve biraz da soyut gelmektedir. Bu
+konuyla ilgili olan diğer ileri bir konu da *meta sınıflar (meta classes)* konusudur. Biz bu *meta sınıf* konusunu
+*Python Uygulamaları* kursunda göreceğiz. Nispeten soyut olan bu konunun kişiler tarafından anlaşılması bazı konuları
+gördükten ve bazı uygulamaları yaptıktan sonra daha kolay olacaktır.
+
+Parametreli Dekoratörler
+------------------------
+
+Dekoratörler parametre de alabilmektedir. Örneğin ``log`` isimli bir dekoratör olsun. Bu dekoratör bir fonksiyon
+çağrıldığında çağrılma zamanını, fonksiyonun çalışma zamanını bir log dosyasına yazıyor olsun. Ama onun yazacağı dosyayı
+biz belirleyecek olalım. İşte bu tür durumlarda dekoratörlerin parametre alması gerekebilmektedir. Örneğin:
+
+.. code-block:: python
+
+    @log('test.log')
+    def foo():
+        pass
+
+Parametreli dekoratörler aslında çağrılabilir (callable) bir nesnenin çağrısı sonucunda elde edilen çağrılabilir nesneyi
+dekoratör olarak kullanmaktadır. Başka bir deyişle örneğin:
+
+.. code-block:: python
+
+    @foo(a, b, c)
+    def bar():
+        pass
+
+Tanımlamasının eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    bar = foo(a, b, c)(bar)
+
+Burada aslında ``foo`` nesnesi çağrılmış bunun geri dönüş değeri yeniden çağrılmıştır. Yani parametreli bir dekoratörün
+çağrılması sonucunda yine bir çağrılabilir nesne elde edilmelidir. Elde edilen bu çağrılabilir nesne de dekoratör
+görevini yapabiliyor olmalıdır. Buradaki işlemi adım adım yeniden çözümleyelim:
+
+1) Burada önce ``foo`` nesnesi ile çağırma yapılmıştır:
+
+   .. code-block:: python
+
+       temp1 = foo(a, b, c)
+
+2) Bu çağrının sonucunda çağrılabilir bir nesne elde edilmelidir. Bu çağrılabilir nesneye ``bar`` argüman yapılarak
+   çağrılmıştır:
+
+   .. code-block:: python
+
+       temp2 = temp1(bar)
+
+3) Bu nesne yeniden ``bar`` değişkenine atanmıştır:
+
+   .. code-block:: python
+
+       bar = temp2
+
+Dolayısıyla burada artık ``bar`` fonksiyonunu çağırdığını sanan kişi aslında ``foo`` çağrısı sonucunda elde edilen
+nesnenin çağrısı sonucunda elde edilen çağrılabilir nesneyi çağırmaktadır.
+
+İç Fonksiyonlarla Parametreli Dekoratörler
+------------------------------------------
+
+Parametreli dekoratör yine iç fonksiyonlar yoluyla ya da sınıflar yoluyla gerçekleştirilebilir. İç fonksiyon yoluyla
+gerçekleştirim yapılacaksa iç içe üç fonksiyon kullanılmalıdır. Örneğin:
+
+.. code-block:: python
+
+    @foo(a, b, c)
+    def bar():
+        pass
+
+Buradaki ``foo`` fonksiyonu şöyle tanımlanabilir:
+
+.. code-block:: python
+
+    def foo(x, y, z):
+        def wrapper1(f):
+            def wrapper2(*args, **kwargs):
+                return f(*args, **kwargs)
+            return wrapper2
+        return wrapper1
+
+Aşağıdaki örnekte parametreli ``foo`` isimli dekoratör fonksiyonu iç fonksiyonlar kullanılarak yazılmıştır. Kodu
+çalıştırdıktan sonra ekranda şu yazıları göreceksiniz:
+
+.. code-block:: text
+
+    foo called
+    wrapper1
+    wrapper2: 10, 20, 30
+    bar
+    wrapper2: 10, 20, 30
+    bar
+
+Örneğimizde aşağıdaki gibi bir dekorasyon yapılmıştır:
+
+.. code-block:: python
+
+    @foo(10, 20, 30)
+    def bar():
+        print('bar')
+
+Bu dekorasyonun tamamen eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    def bar():
+        print('bar')
+
+    bar = foo(10, 20, 30)(bar)
+
+Burada önce ``foo`` fonksiyonu 10, 20, 30 argümanlarıyla çağrılmıştır. Bu çağrı ekrana *foo called* yazısını basacaktır.
+Bu çağrıdan ``wrapper1`` fonksiyonu ile geri dönülmüştür. Dolayısıyla bu geri döndürülen fonksiyon ``bar`` argümanıyla
+çağrılmıştır. Şimdi ekrana *wrapper1* yazısı da basılacaktır. Bu fonksiyon da ``wrapper2`` fonksiyonuyla geri
+döndürülmüş ve nihayetinde ``wrapper2`` fonksiyonu ``bar`` değişkenine atanmıştır. Artık ``bar`` fonksiyonunu
+çağırdığını sanan kişi aslında ``wrapper2`` fonksiyonunu çağırmış olmaktadır. İki kez ``bar`` çağrıldığından dolayı
+ekrana şunlar basılacaktır:
+
+.. code-block:: text
+
+    foo called
+    wrapper1
+    wrapper2: 10, 20, 30
+    bar
+    wrapper2: 10, 20, 30
+    bar
+
+.. code-block:: python
+
+    def foo(x, y, z):
+        print('foo called')
+        def wrapper1(f):
+            print('wrapper1')
+            def wrapper2(*args, **kwargs):
+                print(f'wrapper2: {x}, {y}, {z}')
+                return f(*args, **kwargs)
+            return wrapper2
+        return wrapper1
+
+    @foo(10, 20, 30)
+    def bar():
+        print('bar')
+
+    """
+    Eşdeğeri
+    foo = foo(10, 20, 30)(bar)
+    """
+
+    bar()
+    bar()
+
+Aşağıdaki örnekte ``msg`` isimli parametreli bir dekoratör iç fonksiyonlar yoluyla yazılmıştır. ``msg`` fonksiyonu
+parametre olarak bir yazı almaktadır. Asıl fonksiyon ne zaman çağrılsa önce bu yazı ekrana basılacaktır:
+
+.. code-block:: python
+
+    def msg(text):
+        def msg_decorator(f):
+            def msg_decorator_proc(*args, **kwargs):
+                print(text)
+                return f(*args, **kwargs)
+            return msg_decorator_proc
+        return msg_decorator
+
+Burada ``msg`` fonksiyonunun ``msg_decorator`` fonksiyonuna geri döndüğüne, ``msg_decorator`` fonksiyonunun da
+``msg_decorator_proc`` fonksiyonuna geri döndüğüne dikkat ediniz. Dekorasyon aşağıdaki gibi yapılabilir:
+
+.. code-block:: python
+
+    @msg('foo called')
+    def foo():
+        print('foo')
+
+Bu dekorasyon aşağıdaki ile eşdeğerdir:
+
+.. code-block:: python
+
+    foo = msg('foo called')(foo)
+
+Şimdi ``foo`` fonksiyonu çağrıldığında aslında ``msg_decorator_proc`` fonksiyonu çağrılacaktır.
+
+.. code-block:: python
+
+    def msg(text):
+        def msg_decorator(f):
+            def msg_decorator_proc(*args, **kwargs):
+                print(text)
+                return f(*args, **kwargs)
+            return msg_decorator_proc
+        return msg_decorator
+
+    @msg('foo called')
+    def foo():
+        print('foo')
+        return
+
+    foo()
+
+Aşağıdaki örnekte her ne kadar henüz dosya işlemlerini görmemiş olsak da fonksiyon çağrıldıkça bir dosyaya log
+bilgilerini yazan parametreli bir dekoratör örneği verilmiştir. Örnekte henüz görmediğimiz bazı modülleri ve
+fonksiyonları kullandık. Burada log bilgisi olarak fonksiyonun çağrılma zamanı ve çalışma süresi kaydedilmektedir.
+
+.. code-block:: python
+
+    import datetime
+    import time
+
+    def log(path):
+        def wrapper1(f):
+            def wrapper2(*args, **kwargs):
+                file = open(path, 'a+', encoding='utf-8')
+                now = datetime.datetime.now()
+                file.write(f'Call time: {now}' + '\n')
+
+                start = time.time()
+                retval = f(*args, **kwargs)
+                stop = time.time()
+
+                file.write(f'Execution time: {stop - start}' + '\n')
+                file.write('-----------------------------------\n')
+                file.close()
+                return retval
+            return wrapper2
+        return wrapper1
+
+    @log('log.txt')
+    def bar():
+        for i in range(100000000):
+            pass
+
+    bar()
+    time.sleep(2)
+    bar()
+
+Sınıflarla Parametreli Dekoratörler
+-----------------------------------
+
+Parametreli dekoratörler de sınıf biçiminde yazılabilirler. Bu durumda dekoratör bir sınıf olur. Dolayısıyla dekorasyon
+işlemi bir sınıf türünden nesnenin yaratılmasına yol açacaktır. İlgili sınıf çağrılabilir (callable) bir sınıf
+olmalıdır. Dolayısıyla elde edilen nesneyle çağrı uygulandığında aslında sınıfın ``__call__`` metodu çağrılmış olur. Bu
+metot da bize bir metot verir. Böylece asıl fonksiyonu çağırdığını sanan kişi aslında söz konusu sınıfın bir metodunu
+çağırmış olacaktır. Örneğin:
+
+.. code-block:: python
+
+    @foo(10, 20, 30)
+    def bar():
+        pass
+
+Bu dekorasyonun eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    def bar():
+        pass
+    bar = foo(10, 20, 30)(bar)
+
+Burada şu açıklamaları yapabiliriz:
+
+1) Eğer ``foo`` bir sınıf ise ``foo(10, 20, 30)`` çağrısı ile aslında ``foo`` sınıfı türünden bir nesne yaratılacaktır.
+   Dolayısıyla 10, 20 ve 30 ``foo`` sınıfının ``__init__`` metoduna parametre olarak aktarılacaktır. Sınıf bu
+   parametreleri nesnenin özniteliklerinde saklayabilir.
+
+   .. code-block:: python
+
+       class foo:
+           def __init__(self, x, y, z):
+               self.x = x
+               self.y = y
+               self.z = z
+
+2) Elde edilen ``foo`` nesnesi ile ``foo(10, 20, 30)(bar)`` çağrısı yapılmıştır. Bu durumda sınıfın ``__call__`` metodu
+   çağrılacaktır:
+
+   .. code-block:: python
+
+       class foo:
+           def __init__(self, x, y, z):
+               self.x = x
+               self.y = y
+               self.z = z
+
+           def __call__(self, f):
+               self.f = f
+               return self._decorator_proc
+
+   Görüldüğü gibi burada biz ``bar`` fonksiyonunu da nesnenin içerisinde saklayabildik. ``__call__`` metodunun da
+   sınıfın bir metodu ile geri döndüğüne dikkat ediniz.
+
+3) ``foo(10, 20, 30)(bar)`` çağrısı sonucunda geri döndürülen metot yine ``bar`` değişkenine atanmıştır. Artık ``bar``
+   çağrıldığında aslında yaratılmış olan ``foo`` nesnesi ile sınıfın ``_decorator_proc`` metodu çağrılacaktır. Böylece
+   artık biz ``bar`` fonksiyonunu çağırdığımızda bu fonksiyon kaydedilen bütün bilgilere ``self`` yoluyla
+   erişebilecektir:
+
+   .. code-block:: python
+
+       class foo:
+           def __init__(self, x, y, z):
+               self.x = x
+               self.y = y
+               self.z = z
+
+           def __call__(self, f):
+               self.f = f
+               return self._decorator_proc
+
+           def _decorator_proc(self, *args, **kwargs):
+               print(f'Araya giren kod: {self.x}, {self.y}, {self.z}')
+               return self.f(*args, **kwargs)
+
+Örnek bir bütün olarak aşağıda verilmiştir.
+
+.. code-block:: python
+
+    class foo:
+        def __init__(self, x, y, z):
+            self.x = x
+            self.y = y
+            self.z = z
+
+        def __call__(self, f):
+            self.f = f
+            return self._decorator_proc
+
+        def _decorator_proc(self, *args, **kwargs):
+            print(f'Araya giren kod: {self.x}, {self.y}, {self.z}')
+            return self.f(*args, **kwargs)
+
+    @foo(10, 20, 30)
+    def bar():
+        print('bar')
+
+    bar()
+    bar()
+
+Aşağıda daha önce iç fonksiyonlar yoluyla yapılmış olan ``msg`` dekoratörü bu kez sınıflar yoluyla yapılmıştır.
+
+.. code-block:: python
+
+    class msg:
+        def __init__(self, text):
+            self.text = text
+
+        def __call__(self, f):
+            self.f = f
+            return self._decorator_proc
+
+        def _decorator_proc(self, *args, **kwargs):
+            print(self.text)
+            return self.f(*args, **kwargs)
+
+    @msg('foo called')
+    def foo():
+        print('foo')
+
+    foo()
+
+Dekoratör olarak sınıf kullanarak yukarıdaki ``log`` örneğini de aşağıdaki gibi yapabiliriz.
+
+.. code-block:: python
+
+    import datetime
+
+    class log:
+        def __init__(self, file):
+            self.file = file
+
+        def __call__(self, f):
+            self.f = f
+            return self.decorator_proc
+
+        def decorator_proc(self, *args, **kwargs):
+            now = datetime.datetime.now()
+            self.file.write(f'Call time: {now}' + '\n')
+
+            start = time.time()
+            retval = self.f(*args, **kwargs)
+            stop = time.time()
+
+            self.file.write(f'Execution time: {stop - start}' + '\n')
+            self.file.write('-----------------------------------\n')
+            return retval
+
+    f = open('log.txt', 'w')
+    @log(f)
+    def foo():
+        print('foo')
+
+    import time
+
+    foo()
+    time.sleep(1)
+    foo()
+
+    f.close()
+
+Dekoratörler Hakkında Sonuç
+---------------------------
+
+Sonuç olarak biz bir fonksiyonun dekore edildiğini gördüğümüzde şunu düşünmeliyiz: *Bu fonksiyonu çağırdığımda aslında
+ben muhtemelen başka bir fonksiyonu çağırmış olacağım. Ama o fonksiyon da benim fonksiyonumu çağıracak. Fakat bu arada
+benim faydama bazı şeyler de arka planda yapılmış olacak*. Benzer biçimde bir sınıf dekoratörünü gördüğümüzde de şunu
+düşünmeliyiz: *Bu sınıfa benim eklediklerimden başka şeyler de ekleniyor olabilir. Ben bu sınıf türünden nesne
+yarattığımda arka planda başka şeyler de yapılıyor olabilir. Örneğin yarattığım nesneye bazı öznitelikler de ekleniyor
+olabilir.*
+
+Exception İşlemleri
+===================
+
+Kursumuzun bu bölümünde Python'da exception işlemlerini ele alacağız.
+
+Exception Kavramı
+-----------------
+
+İngilizce *exception* sözcüğü *istisna* anlamına gelmektedir. Ancak bu sözcük yazılımda *programın çalışması sırasında
+oluşan problemli durumları* anlatmak için kullanılmaktadır. Exception mekanizması genel olarak nesne yönelimli
+programlama dillerinde bulunur. Prosedürel dillerin çoğunda bu mekanizma yoktur. Exception programın çalışma zamanına
+ilişkin bir kavramdır. Etimolojik kökeni donanımsal sorunlara dayanmaktadır.
+
+Bir exception oluştuğunda exception'ın ele alınması (handle edilmesi) gerekir. Eğer exception ele alınmazsa program
+çöker. Python'da exception'ların birer sınıf ismi vardır. Exception sınıfları ``XXXError`` biçiminde isimlendirilmiştir.
+(örneğin ``TypeError``, ``IndexError``, ``ValueError`` gibi). Biz şimdiye kadar çeşitli konularda exception'larla zaten
+karşılaşmıştık. Örneğin:
+
+.. code-block:: pycon
+
+    >>> int('ali')
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    ValueError: invalid literal for int() with base 10: 'ali'
+    >>> 10 + 'ali'
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    TypeError: unsupported operand type(s) for +: 'int' and 'str'
+    >>> a = [1, 2, 3]
+    >>> a[10]
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    IndexError: list index out of range
+
+Bir exception oluştuğunda programın çökmemesi için exception'ın ele alınması (handle edilmesi) gerekir. Böylece hatalı
+bir durum oluştuğunda programcı akışı başka bir biçimde devam ettirebilir ya da hatayı düzeltip programın normal devam
+etmesini sağlayabilir. Programcı exception'ı yakaladığında bunlardan hiçbirini yapamıyor olsa bile programını düzgün bir
+biçimde birtakım geri alım işlemlerini yaparak sonlandırabilir.
+
+Bir exception oluştuğunda programcının devreye girmesine *exception'ın yakalanması* da denilmektedir. Dillerin çoğunda
+exception'ın ortaya çıkmasına *exception'ın fırlatılması (throwing)* denilmektedir. Python'da bu bağlamda *fırlatma
+(throw)* yerine *raise etme* terimi kullanılmaktadır.
+
+Exception Mekanizması ve try Deyimi
+-----------------------------------
+
+Python'da exception'ların ele alınması için *try*, *except*, *else*, *finally* ve *raise* anahtar sözcükleri
+kullanılmaktadır. ``try`` deyiminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+    try: <suit>
+
+``try`` deyimi tek başına bulundurulamaz. ``try`` deyimini ``except`` blokları ya da ``finally`` bloğu izlemek
+zorundadır. ``except`` ve ``finally`` bloklarının genel biçimi şöyledir:
+
+.. code-block:: text
+
+    except [<exception sınıf bildirimleri> [as <değişken_ismi>]]: <suit>
+    finally: <suit>
+
+``try`` bloğunu bir ya da birden fazla ``except`` bloğu izleyebilir. Ya da ``try`` bloğunu hiç ``except`` bloğu olmadan
+``finally`` bloğu da izleyebilir. Eğer ``try`` bloğunu ``except`` bloğu izliyorsa ``finally`` bloğu isteğe bağlı olarak
+``except`` bloklarının sonuna yerleştirilebilir. ``except`` anahtar sözcüğünün yanında bir exception sınıf ismi bulunur.
+Eğer birden fazla exception sınıf ismi bulundurulacaksa parantezler içerisinde demet sentaksıyla bu sınıfların
+belirtilmesi gerekir. Exception sınıf isimlerinden sonra isteğe bağlı olarak *as* anahtar sözcüğü ve değişken ismi
+getirilebilir. ``except`` bloklarından sonra istenirse bir ``else`` bloğu da bulundurulabilmektedir. Bu durumda ``try``
+blokları şu biçimlerde oluşturulabilir:
+
+1) ``try`` bloğundan sonra bir grup ``except`` bloğu bulunabilir.
+2) ``try`` bloğundan sonra bir grup ``except`` bloğu ve en sonunda ``finally`` bloğu bulunabilir.
+3) ``try`` bloğundan sonra ``except`` bloğu olmadan hemen ``finally`` bloğu bulunabilir.
+4) ``try`` bloğundan sonra ve ``except`` bloklarından sonra ancak ``finally`` bloğundan önce bir ``else`` bloğu da
+   bulunabilir.
+
+``try`` anahtar sözcüğünü, ``except`` cümleciğini, ``else`` anahtar sözcüğünü ve ``finally`` anahtar sözcüğünü bir
+*suit* izlemek zorundadır. Biz burada *suit* yerine *blok* terimini kullanacağız. Örneğin *try bloğu* dediğimizde *try*
+anahtar sözcüğü ve bir *suit* anlaşılmalıdır. Örneğin *except bloğu* dediğimizde ``except`` anahtar sözcüğü ve bir
+*suit* anlaşılmalıdır.
+
+``except`` blokları oluşturulurken beş seçenek söz konusudur:
+
+1) ``except`` anahtar sözcüğünü bir exception sınıf ismi izleyebilir. Örneğin:
+
+   .. code-block:: python
+
+       except ValueError:
+           <suit>
+
+2) ``except`` anahtar sözcüğünü bir exception sınıf ismi ve *as* anahtar sözcüğü ile bir değişken ismi izleyebilir.
+   Örneğin:
+
+   .. code-block:: python
+
+       except ValueError as e:
+           <suit>
+
+3) ``except`` anahtar sözcüğünü parantezler içerisinde (yani demet sentaksıyla) bir ya da birden fazla exception sınıf
+   ismi izleyebilir. Örneğin:
+
+   .. code-block:: python
+
+       except (ValueError, TypeError):
+           <suite>
+
+4) ``except`` anahtar sözcüğünü parantezler içerisinde (yani demet sentaksıyla) bir ya da birden fazla exception sınıf
+   ismi izleyebilir. Bunu da ``as`` anahtar sözcüğü ile bir değişken ismi izleyebilir. Örneğin:
+
+   .. code-block:: python
+
+       except (ValueError, TypeError) as e:
+           <suite>
+
+5) ``except`` anahtar sözcüğünü bir şey izlemeyebilir. Örneğin:
+
+   .. code-block:: python
+
+       except:
+           <suite>
+
+Yukarıda da belirttiğimiz gibi ``finally`` bloğu bulundurulacaksa her zaman en sonda bulundurulmak zorundadır. Örneğin:
+
+.. code-block:: python
+
+    try:
+        pass
+    except IndexError:
+        pass
+    except ValueError:
+        pass
+    finally:
+        pass
+
+``try`` bloğunu ``except`` olmadan ``finally`` bloğu da izleyebilir. Örneğin:
+
+.. code-block:: python
+
+    try:
+        pass
+    finally:
+        pass
+
+Tabii ``finally`` bloğu da bulunmak zorunda değildir:
+
+.. code-block:: python
+
+    try:
+        pass
+    except IndexError:
+        pass
+
+Ancak yalnızca ``try`` bloğu bulunamaz. ``except`` bloklarını bir ``else`` bloğu da izleyebilmektedir. Örneğin:
+
+.. code-block:: python
+
+    try:
+        pass
+    except IndexError:
+        pass
+    except ValueError:
+        pass
+    else:
+        pass
+    finally:
+        pass
+
+``else`` bloğunun ``except`` bloklarından sonra ancak varsa ``finally`` bloğundan önce bulundurulduğuna dikkat ediniz.
+
+Exception Mekanizması ve raise Deyimi
+=====================================
+
+Exception Mekanizmasının Çalışması
+----------------------------------
+
+Exception mekanizması şöyle çalışmaktadır: Programın akışı ``try`` bloğuna girdikten sonra bir exception kontrolü
+uygulanır. Akış ``try`` bloğuna girdikten sonra herhangi bir yerde exception oluşursa akış bir goto işlemi gibi oluşan
+exception'ın türüne uygun olan ``except`` bloğuna aktarılır. İlgili ``except`` bloğu çalıştırılır, diğer ``except``
+blokları atlanır. Akış ``except`` bloklarının sonundan devam eder. Eğer programın akışı ``try`` bloğuna girdikten sonra
+hiç exception oluşmazsa akış ``try`` bloğunun sonuna geldiğinde ``except`` blokları atlanır ve akış ``except``
+bloklarının sonundan devam eder. Yani ``except`` blokları *exception oluşursa çalıştırılmaktadır*. Exception oluşmazsa
+onların bir işlevi kalmaz. Bir exception oluştuğunda akış o exception ile aynı türden ``except`` bloğuna
+aktarılmaktadır. ``except`` bloklarının yalnızca bir tanesinin çalıştırıldığına dikkat ediniz. (Yani bunlar adeta
+``match``/``case`` gibi işlem görmektedir). Exception nerede oluşursa oluşsun akış ``except`` bloğuna aktarıldıktan
+sonra bir daha geri dönmez. ``except`` bloklarının sonundan devam eder. ``finally`` bloğu ve parametresiz ``except``
+bloğu daha ileride ele alınacaktır. Bir exception oluştuğunda bu exception'ın türüne uygun bir ``except`` bloğunun
+bulunuyor olması gerekir. Aksi takdirde yine program çökecektir. Yani exception'ın yakalanması için akışın ``try``
+bloğuna girmesi ve o ``try`` bloğunun oluşan exception'ı yakalayabilecek bir ``except`` bloğunun olması gerekir.
+
+.. code-block:: python
+
+    def tar():
+        print('tar başladı')
+        int('xxxxx')                # ValueError oluşacak
+        print('tar bitti')
+
+    def bar():
+        print('bar başladı')
+        tar()
+        print('bar bitti')
+
+    def foo():
+        print('foo başladı')
+        bar()
+        print('foo bitti')
+
+    try:
+        foo()
+    except ValueError:
+        print('ValueError yakalandı')
+    print('program devam ediyor')
+
+Sık Karşılaşılan Exception Sınıfları
+------------------------------------
+
+Python'da en çok karşılaşılan exception sınıfları şunlardır: ``ValueError``, ``TypeError``, ``IndexError``,
+``KeyError``, ``NameError`` ve ``AttributeError``. Bir fonksiyonun ya da metodun parametresi uygun girilmemişse genel
+olarak ``ValueError`` oluşmaktadır. Ancak bir fonksiyona argüman olarak yanlış bir tür verilmişse ya da bir işlemde
+türler uygunsuz ise ``TypeError`` oluşmaktadır. Örneğin ``int('xxx')`` işlemi ``ValueError`` oluşturur. Çünkü burada
+``int`` fonksiyonu ``str`` türünden bir argüman alabilir. Ama aldığı argümanın içeriği hatalıdır. Fakat örneğin ``z``
+bir ``complex`` nesnesi olmak üzere ``int(z)`` gibi bir işlem ``TypeError`` oluşturur. Çünkü ``int`` fonksiyonu argüman
+olarak ``complex`` türünden bir nesne alamaz. Yani tür uygun ancak içerik uygun değilse ``ValueError``, tür uygun
+değilse ``TypeError`` oluşmaktadır. Liste, demet, ``str`` gibi indekslenebilir türden nesnelerde indeksin uygun bir
+değer belirtmemesi durumunda (örneğin 10 elemanlı bir listede 20'inci elemana erişmek istediğimiz bir durumda)
+``IndexError`` oluşmaktadır. Sözlük tarzı bir veri yapısında köşeli parantezler içerisinde anahtar verildiğinde böyle
+bir anahtar bulunamadıysa ``KeyError`` oluşur. Bir değişken kullanıldığında henüz o değişken yaratılmamışsa
+``NameError`` oluşmaktadır. Bir sınıf türünden değişken nokta operatörüyle kullanıldığında o değişken yaratılmış
+olabilir ama nokta operatörünün sağındaki öznitelik yaratılmamış olabilir. Bu durumda ise ``AttributeError`` exception'ı
+oluşmaktadır. Yani ``a.b`` gibi bir ifadede ``a`` yoksa ``NameError`` ancak ``a`` var fakat ``b`` yoksa
+``AttributeError`` oluşmaktadır. Tüm exception sınıfları built-in sınıflardır. Yani hiçbir şeyi import etmeden bu
+exception sınıflarını kullanabiliriz.
+
+Aşağıdaki örnekte klavyeden bir sayı okunmak istenmiştir. Kullanıcı sayı olarak yanlış bir giriş yapmışsa sayı yeniden
+istenmiştir.
+
+.. code-block:: python
+
+    while True:
+        try:
+            val = int(input('Bir sayı giriniz:'))
+            print(val * val)
+            break
+        except ValueError:
+            print('Girdiğiniz sayı geçersiz!')
+
+Exception Oluşturma: raise Deyimi
+---------------------------------
+
+Şimdiye kadar biz hep başkaları tarafından oluşturulan exception'ları yakalamaya çalıştık. Aslında biz de exception
+oluşturabiliriz.
+
+Exception'ı oluşturan asıl deyim ``raise`` deyimidir. Exception'lar kendiliğinde oluşmaz. Exception'ı oluşturmak için
+``raise`` anahtar sözcüğünü kullanmak gerekir. ``raise`` deyiminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+    raise <exception sınıf nesnesi>
+
+``raise`` anahtar sözcüğünün yanında bir exception nesnesi bulunmalıdır. Bir problem ortaya çıktığında programcı bir
+exception nesnesi oluşturur. Probleme ilişkin bazı bilgileri eğer gerekiyorsa o nesnenin örnek özniteliklerine
+yerleştirir ve o nesneyle ``raise`` işlemi yapar. C++ gibi bazı programlama dillerinde bu tür işlemlerde herhangi türden
+nesneler kullanılabilmektedir. Ancak Java gibi, C# gibi, Python gibi dillerde exception nesneleri özel sınıflardan
+türetilmiş olan sınıflar türünden olmak zorundadır. İzleyen paragraflarda bunun ayrıntıları ele alınacaktır.
+
+Daha önce sözünü ettiğimiz ``ValueError``, ``TypeError``, ``IndexError`` gibi exception sınıflarının ``__init__``
+metotları bizden tipik olarak bir yazıyı parametre olarak almaktadır. Eğer exception yakalanmazsa program çökerken bu
+yazı da ekrana bastırılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    ve = ValueError('değer negatif olamaz')
+    raise ve
+
+Burada ``ValueError`` türünden bir nesne ile ``raise`` işlemi yapılmıştır. Tabii bu işlem aslında tek bir satırla da
+yapılabilirdi:
+
+.. code-block:: python
+
+    raise ValueError('değer negatif olamaz')
+
+Aşağıdaki örnekte ``foo`` fonksiyonu negatif parametreleri kabul etmemektedir. Eğer fonksiyon negatif bir değerle
+çağrılırsa exception oluşturmaktadır.
+
+.. code-block:: python
+
+    def foo(a):
+        print('foo başladı')
+        if a < 0:
+            raise ValueError('parametre negatif olamaz')
+        print('foo bitti')
+
+    try:
+        foo(1)
+        print('her şey yolunda')
+    except ValueError:
+        print('hata oluştu')
+    print('program bitiyor')
+
+Aslında ``ValueError``, ``TypeError``, ``IndexError`` gibi sınıfların ``__init__`` metotları ``*``'lı parametre
+almıştır. Dolayısıyla biz bu sınıflar türünden nesneler yaratırken parantez içerisine istediğimiz kadar argüman
+girebiliriz. Bu argümanlar da aslında herhangi türden olabilir. Yani bu nesneler yaratılırken biz onlara yazı vermek
+zorunda değiliz. Örneğin:
+
+.. code-block:: python
+
+    if a < 0:
+        raise ValueError('parametre negatif olamaz', a)
+
+Verilen parametreler nesnenin ``args`` isimli demet özniteliğinde saklanmaktadır. Örneğin:
+
+.. code-block:: python
+
+    ve = ValueError(10, 20, 30)
+    print(ve.args)                  # 10, 20, 30
+
+Bu sınıfların ``__str__`` metotları (bu konudaki ayrıntılar izleyen paragraflarda ele alınmaktadır) aslında ``args``
+özniteliğindeki demeti yazı olarak vermektedir. Ancak eğer bu nesne yaratılırken tek bir argüman girilmişse bu durumda
+``__str__`` metotları bu argümanı parantezler olmadan tek bir yazı biçiminde vermektedir. Örneğin:
+
+.. code-block:: python
+
+    ve = ValueError(10, 20, 30)
+    print(ve)                   # (10, 20, 30)
+
+    ve = ValueError(10)
+    print(ve)                   # 10
+
+    ve = ValueError('parametre negatif olamaz')
+    print(ve)                   # parametre negatif olamaz
+
+Örneğin parametresiyle aldığı sayının karekökünü ekrana yazdıran bir ``disp_sqrt`` isimli bir fonksiyon yazmak
+isteyelim. Bu fonksiyon negatif değerleri kabul etmemelidir. Çünkü negatif değerlerin gerçek kökleri yoktur. O halde biz
+fonksiyonun parametresini kontrol edip eğer değer negatif ise ``ValueError`` ile ``raise`` işlemi yapabiliriz. Benzer
+biçimde bu fonksiyonun parametresinin ``float`` ya da ``int`` türünden olması anlamlıdır. Biz bu fonksiyon içerisinde
+parametrenin türünü de ``isinstance`` fonksiyonu ile kontrol edip duruma göre ``TypeError`` türünden bir nesne ile
+``raise`` işlemi yapabiliriz.
+
+.. code-block:: python
+
+    def disp_sqrt(val):
+        if not isinstance(val, float|int):
+            raise TypeError('parameter must be float or int')
+        if val < 0:
+            raise ValueError('value must not be negative')
+        print(val ** 0.5)
+
+    try:
+        disp_sqrt(10)
+        disp_sqrt(100)
+        disp_sqrt('ali')
+    except ValueError:
+        print('fonksiyon yanlışlıkla negatif bir değerle çağrıldı')
+
+    print('son...')
+
+``raise`` deyiminde yalnızca exception sınıfının ismi de yazılabilir. Bu durumda yorumlayıcı bu sınıf türünden nesneyi
+yaratıp o nesne ile ``raise`` işlemi yapmaktadır. Yani örneğin:
+
+.. code-block:: python
+
+    raise ValueError
+
+ile
+
+.. code-block:: python
+
+    raise ValueError()
+
+tamamen aynı anlamdadır. ``raise`` anahtar sözcüğünün yanında exception sınıf ismi görürseniz şaşırmayınız.
+
+Exception Sınıf Hiyerarşisi
+---------------------------
+
+Python'daki ``ValueError`` gibi, ``TypeError`` gibi, ``IndexError`` gibi standart ``Exception`` sınıflarının hepsi
+doğrudan ya da dolaylı olarak ``Exception`` isimli bir sınıftan türetilmiş durumdadır. Bu ``Exception`` sınıfı da
+``BaseException`` isimli bir sınıftan türetilmiştir. Yani Python'daki exception sınıf hiyerarşisi tipik olarak şöyledir:
+
+.. image:: _static/exception-sinif-hiyerarsisi.png
+   :align: center
+   :alt: BaseException, Exception, ValueError, TypeError, AttributeError ve LookupError sınıf hiyerarşisi
+
+Tüm bu built-in exception sınıflarının hepsinin ``__init__`` metodu ``*args`` parametrelidir. Bunlar kullanıcıdan
+aldıkları argümanları taban sınıfın ``__init__`` metodu yoluyla taban sınıfa ilettirler. En tepedeki ``BaseException``
+sınıfı da bu argümanları ``args`` isimli örnek özniteliğinde saklamaktadır. Yani bu sınıfların ``__init__`` metotları
+aşağıdaki gibi yazılmış durumdadır:
+
+.. code-block:: python
+
+    class BaseException:
+        def __init__(self, *args):
+            self.args = args
+
+    class Exception(BaseException):
+        def __init__(self, *args):
+            super().__init__(*args)
+
+    class ValueError(Exception):
+        def __init__(self, *args):
+            super().__init__(*args)
+
+Örneğin:
+
+.. code-block:: pycon
+
+    >>> ve = ValueError('Parameter cannot be negative', 123, 456)
+    >>> ve.args
+    ('Parameter cannot be negative', 123, 456)
+
+Programcılar bir exception nesnesi ile ``raise`` işlemi yaparken en azından bu exception nesnesine hatanın nedeni
+hakkında bir fikir veren bir yazıyı da argüman olarak geçirirler. Örneğin:
+
+.. code-block:: python
+
+    def foo(a):
+        if a < 0:
+            raise ValueError('parameter may not be negative')
+        ...
+
+BaseException Sınıfının __str__ ve __repr__ Metotları
+-----------------------------------------------------
+
+``BaseException`` sınıfının ``__str__`` ve ``__repr__`` metotları vardır. Bu metotlar eğer exception nesnesine tek
+argüman girilmişse o argümanı bir yazı olarak verirler. Örneğin:
+
+.. code-block:: pycon
+
+    >>> ve = ValueError('Parameter cannot be negative')
+    >>> str(ve)
+    'Parameter cannot be negative'
+    >>> print(ve)
+    Parameter cannot be negative
+
+Ancak eğer exception nesnesi birden fazla argümanla yaratılmışsa bu ``BaseException`` sınıfının ``__str__`` metodu bu
+argümanları bir yazı biçiminde (demet biçiminde değil) vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> ve = ValueError('Parameter cannot be negative', 123, 456)
+    >>> str(ve)
+    "('Parameter cannot be negative', 123, 456)"
+    >>> print(ve)
+    ('Parameter cannot be negative', 123, 456)
+
+``BaseException`` sınıfının ``__repr__`` metodu biraz daha aşağı seviyeli biçimde sınıf ismini de belirterek argümanlara
+ilişkin yazıları vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> ve = ValueError('Parameter cannot be negative')
+    >>> repr(ve)
+    "ValueError('Parameter cannot be negative')"
+    >>> ve
+    ValueError('Parameter cannot be negative')
+    >>> print(repr(ve))
+    ValueError('Parameter cannot be negative')
+    >>> ve = ValueError('Parameter cannot be negative', 123, 456)
+    >>> repr(ve)
+    "ValueError('Parameter cannot be negative', 123, 456)"
+    >>> ve
+    ValueError('Parameter cannot be negative', 123, 456)
+    >>> print(repr(ve))
+    ValueError('Parameter cannot be negative', 123, 456)
+
+Görüldüğü gibi aslında ``args`` özniteliği ``BaseException`` sınıfında yaratılmaktadır. ``__str__`` ve ``__repr__``
+metotları da taban sınıf olan ``BaseException`` sınıfından gelmektedir.
+
+Built-in Exception Sınıfları Hiyerarşisi
+----------------------------------------
+
+Aşağıda Python'daki built-in exception sınıfları hiyerarşik biçimde gösterilmiştir:
+
+.. image:: _static/built-in-exception-hiyerarsisi.png
+   :align: center
+   :alt: BaseException kökünden başlayan Python built-in exception sınıfları hiyerarşisi
+
+as Cümleciği ile Exception Nesnesini Elde Etme
+----------------------------------------------
+
+``except`` bloklarında ``except`` anahtar sözcüğü ve exception sınıf isminden sonra ``as`` anahtar sözcüğü ile bir
+değişken de belirtilebilir. Örneğin:
+
+.. code-block:: python
+
+    except ValueError as e:
+        pass
+
+Bu durumda ``raise`` ile fırlatılan exception'daki exception nesnesi (yani onun adresi) ``as`` ile belirtilen değişkene
+atanmaktadır. Böylece bir exception fırlatıldığında programcı o exception'ı yakalayarak oradan exception'ın
+argümanlarına erişebilir. Örneğin:
+
+.. code-block:: python
+
+    def disp_sqrt(val):
+        if not isinstance(val, float|int):
+            raise TypeError('parameter must be float or int')
+        if val < 0:
+            raise ValueError('value must not be negative')
+        print(val ** 0.5)
+
+    try:
+        disp_sqrt(-10)
+    except ValueError as e:
+        print(e)
+
+Bu örnekte programcı fırlatılan exception nesnesini ``as`` cümleciği ile elde etmiş ve onun argümanlarını yazdırmıştır.
+
+Anımsanacağı gibi değişik türlere ilişkin exception'lar demet sentaksıyla tek bir ``except`` bloğu tarafından
+yakalanabiliyordu. Örneğin:
+
+.. code-block:: python
+
+    except (TypeError, ValueError):
+        pass
+
+Burada bu ``except`` bloğu hem ``TypeError`` hem de ``ValueError`` exception'larını yakalayabilmektedir. Peki bu sentaks
+ile aynı zamanda ``as`` ile bir değişken ismi belirtirsek bu durumda ne olmaktadır? Örneğin:
+
+.. code-block:: python
+
+    except (TypeError, ValueError) as e:
+        pass
+
+İşte böylesi bir durumda hangi exception oluşursa (örneğimizde ``TypeError`` ya da ``ValueError``) o exception nesnesi
+``as`` ile belirtilen değişkene atanacaktır. Yani burada ``TypeError`` oluşursa ``e`` değişkeni ``TypeError`` nesnesini,
+``ValueError`` oluşursa ``e`` değişkeni ``ValueError`` nesnesini tutacaktır.
+
+.. code-block:: python
+
+    def disp_sqrt(val):
+        if not isinstance(val, float|int):
+            raise TypeError('parameter must be float or int')
+        if val < 0:
+            raise ValueError('value must not be negative')
+        print(val ** 0.5)
+
+    try:
+        disp_sqrt('xxx')
+    except (ValueError, TypeError) as e:
+        print(e)
+
+    print('son...')
+
+Kendi Exception Sınıflarımızı Yazmak
+------------------------------------
+
+Programcı kendi exception sınıflarını yazabilir ve onları kullanabilir. Bir sınıf ile ``raise`` işleminin yapılabilmesi
+için ve o sınıfın ``except`` anahtar sözcüğünün yanında kullanılabilmesi için ``BaseException`` sınıfından türetilmiş
+olması gerekir. Ancak *Python Standart Library Reference* programcının kendi exception sınıflarının doğrudan
+``BaseException`` sınıfından değil bu sınıftan türetilmiş olan ``Exception`` sınıfından türetilmesini tavsiye
+etmektedir. Tabii biz istersek zaten var olan exception sınıflarından da türetme yapabiliriz. Örneğin:
+
+.. code-block:: python
+
+    class NegativeError(ValueError):
+        pass
+
+    def disp_sqrt(val):
+        if val < 0:
+            raise NegativeError('value must not be negative')
+        print(val ** 0.5)
+
+    try:
+        disp_sqrt(-10)
+    except NegativeError as e:
+        print(e)
+
+Bu örnekte biz Python Standart Kütüphanesinde olmayan ``NegativeError`` isimli bir exception sınıfı yazdık. Bu
+sınıfımızı ``ValueError`` sınıfından türettik. Sınıfımız için ``__init__`` metodu yazmadık. Bu durumda taban sınıfın
+``__init__`` metodu devreye girecektir. Exception yakalarken yine ``except`` anahtar sözcüğünün yanına kendi exception
+sınıf ismini yazdığımıza dikkat ediniz.
+
+Peki hazır pek çok built-in exception sınıfı varken programcının kendi exception sınıflarını oluşturmasına gerek var
+mıdır? Exception'lar bir grup olarak yakalanacaksa böyle bir çabaya gerek olabilmektedir. Bazı kütüphanelerde bazı
+konulara ilişkin exception'lar standart exception sınıflarıyla mantıksal olarak ifade edilemeyebilirler. Bu tür
+durumlarda programcılar kendi exception sınıflarını yazabilmektedir. Gerçekten de standart kütüphanenin çeşitli
+modüllerinde o konuya ilişkin özel exception sınıfları bulunmaktadır.
+
+.. code-block:: python
+
+    class NegativeError(ValueError):
+        pass
+
+    def disp_sqrt(val):
+        if val < 0:
+            raise NegativeError('value must not be negative')
+        print(val ** 0.5)
+
+    try:
+        disp_sqrt(-10)
+    except NegativeError as e:
+        print(e)
+
+    print('son...')
+
+Taban Sınıf ve Türemiş Sınıf Exception'ları
+-------------------------------------------
+
+Türemiş sınıf türünden oluşan bir exception taban sınıf türünden bir ``except`` bloğu tarafından yakalanabilir. Başka
+bir deyişle bir ``except`` bloğu yalnızca o sınıf türünden exception'ları değil aynı zamanda o sınıftan türetilmiş olan
+exception'ları da yakalayabilmektedir. Örneğin biz ``NegativeError`` isimli exception sınıfını ``ValueError`` sınıfından
+türetmiştik. O halde biz bu ``NegativeError`` exception'ını istersek ``ValueError`` ``except`` bloğu ile de
+yakalayabiliriz. Örneğin:
+
+.. code-block:: python
+
+    class NegativeError(ValueError):
+        pass
+
+    def disp_sqrt(val):
+        if val < 0:
+            raise NegativeError('value must not be negative')
+        print(val ** 0.5)
+
+    try:
+        disp_sqrt(-10)
+    except ValueError as e:
+        print(e)
+
+Burada ``NegativeError`` exception'ı ``NegativeError`` içeren ``except`` bloğu tarafından da yakalanabilir,
+``ValueError`` içeren ``except`` bloğu tarafından da yakalanabilir.
+
+Bu sayede farklı exception'lar eğer aynı taban sınıftan türetilmişlerse taban sınıf belirtilerek tek bir ``except``
+bloğu tarafından yakalanabilmektedir. Bu özellik yalnızca Python'da değil C++, Java ve C# gibi dillerde de benzer
+biçimde bulunmaktadır.
+
+.. code-block:: python
+
+    class NegativeError(ValueError):
+          pass
+
+    def disp_sqrt(val):
+        if val < 0:
+            raise NegativeError('value must not be negative')
+        print(val ** 0.5)
+
+    try:
+        disp_sqrt(-10)
+    except ValueError as e:
+        print(e)
+
+Bütün exception sınıfları taban ``Exception`` sınıfından türetildiğine göre biz aslında bütün exception'ları
+``Exception`` parametreli ya da ``BaseException`` parametreli bir ``except`` bloğu ile yakalayabiliriz. Örneğin:
+
+.. code-block:: python
+
+    try:
+        do_something()
+    except Exception as e:
+        print(e)
+
+Tabii bu biçimde farklı exception'ları tek bir ``except`` bloğu ile yakalamak pratik olsa da bazen değişik exception'lar
+için değişik ele alım işlemlerinin yapılması gerekebilmektedir. Bu tür durumlarda farklı ``except`` bloklarının
+oluşturulması gerekir.
+
+Aşağıdaki örnekte klavye okuması sırasında oluşan hatalar doğrudan ``Exception`` sınıfı ile yakalanmıştır.
+
+.. code-block:: python
+
+    try:
+        val = int(input('Bir sayı giriniz:'))
+        print(val * val)
+    except Exception as e:
+        print(e)
+
+except Bloklarının Sırası
+-------------------------
+
+Peki exception ele alınırken hem taban sınıfa hem de türemiş sınıfa ilişkin ``except`` blokları bir arada bulundurulursa
+ne olur? Python'da exception oluştuğunda yorumlayıcı ``except`` bloklarına yukarıdan aşağıya doğru sırasıyla
+bakmaktadır. Eğer bu tür durumlarda taban sınıfa ilişkin ``except`` bloğu türemiş sınıfa ilişkin ``except`` bloğunun
+yukarısında bulundurulursa taban sınıfa ilişkin ``except`` bloğu türemiş sınıfa ilişkin exception'ı da yakalayacağı için
+anlamsız bir durum oluşur. Bu tür durumlarda türemiş sınıfa ilişkin ``except`` bloğunun taban sınıfa ilişkin ``except``
+bloğunun yukarısında bulundurulması anlamlıdır. (C++, Java ve C# gibi derleyicilerin kullanıldığı dillerde zaten taban
+sınıfa ilişkin ``catch`` bloklarının türemiş sınıfa ilişkin ``catch`` bloklarının yukarısında bulundurulması derleme
+zamanında error oluşmasına yol açmaktadır.) Örneğin:
+
+.. code-block:: python
+
+    try:
+        do_something()
+    except ValueError as e:
+        pass
+    except Exception as e:
+        pass
+
+Burada ``ValueError`` oluşursa bunu ``ValueError`` parametreli ``except`` bloğu yakalayacaktır. Ancak diğer tüm
+exception'ları ``Exception`` parametreli ``except`` bloğu yakalayacaktır. Bu durum anlamlıdır. Bu örnekte programcı
+``ValueError`` için özel bir işlem uygulamak, diğer bütün exception'lar için aynı işlemleri uygulamak istemiş olabilir.
+Ancak buradaki sıra ters olsaydı kod anlamsız olurdu:
+
+.. code-block:: python
+
+    try:
+        do_something()
+    except Exception as e:
+        pass
+    except ValueError as e:
+        pass
+
+Burada tüm exception'lar zaten ``Exception`` parametreli ``except`` bloğu tarafından yakalanacağı için ``ValueError``
+parametreli ``except`` bloğu boşuna yerleştirilmiştir. Yukarıda da belirttiğimiz gibi bu tür durumlarda türemiş sınıfa
+ilişkin ``except`` blokları taban sınıfa ilişkin ``except`` bloklarının yukarısında bulundurulmalıdır.
+
