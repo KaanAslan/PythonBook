@@ -23529,3 +23529,4581 @@ da ``pt1`` ile ``pt2`` arasındaki uzaklığa geri dönecektir.
 
    dist = pt1.distance(pt2)
    print(dist)
+
+=======================================
+Sınıflar ve Nesne Yönelimli Programlama
+=======================================
+
+Standart Kütüphanedeki Sınıflar
+===============================
+
+Python'un standart kütüphanesindeki modüller içerisinde hem fonksiyonlar hem de sınıflar vardır. Örneğin ``datetime``
+modülünün içerisindeki ``date`` sınıfı tarih bilgisini temsil etmektedir. Biz bir ``date`` nesnesini yıl, ay, gün
+değerlerini vererek yaratırız. Sonra da bu tarih bilgisi üzerinde çeşitli işlemler yaparız. Örneğin sınıfın ``weekday``
+isimli metodu bizim verdiğimiz tarihin hangi gün olduğunu bize bir sayı olarak verir (0 = Pazartesi, 1 = Salı, 2 =
+Çarşamba, ...). Örneğin:
+
+.. code-block:: python
+
+    import datetime
+
+    d = datetime.date(1920, 4, 23)
+    days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
+    print(days[d.weekday()])        # Cuma
+
+Biz ``date`` nesnesinin içerisindeki tarih bileşenlerini nesnenin ``day``, ``month`` ve ``year`` özniteliklerinden
+istersek geri alabiliriz. Örneğin:
+
+.. code-block:: python
+
+    d = datetime.date(1920, 4, 23)
+
+    print(d.day, d.month, d.year)
+
+.. code-block:: python
+
+    import datetime
+
+    d = datetime.date(2022, 9, 14)
+
+    print(d)
+    print(d.day, d.month, d.year)
+
+    days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
+    print(days[d.weekday()])
+
+Complex Sınıfına add, sub ve multiply Metotlarının Eklenmesi
+============================================================
+
+Şimdi karmaşık sayıyı temsil eden ``Complex`` sınıfına ``add``, ``sub`` ve ``multiply`` metotlarını ekleyelim. İki
+karmaşık sayı toplanırken ve çıkartılırken gerçek kısımlar kendi aralarında, sanal kısımlar da kendi aralarında toplanıp
+çıkartılmaktadır. Çarpma işleminde de iki gerçek sayının bileşenleri birbirleriyle çarpılmaktadır.
+
+.. code-block:: python
+
+    class Complex:
+        def __init__(self, real, imag):
+            self.real = real
+            self.imag = imag
+
+        def disp(self):
+            print(f'{self.real}+{self.imag}i')
+
+        def add(self, z):
+            result = Complex(0, 0)
+            result.real = self.real + z.real
+            result.imag = self.imag + z.imag
+            return result
+
+        def sub(self, z):
+            result = Complex(0, 0)
+            result.real = self.real - z.real
+            result.imag = self.imag - z.imag
+            return result
+
+        def multiply(self, z):
+            result = Complex(0, 0)
+            result.real = self.real * z.real - self.imag * z.imag
+            result.imag = self.real * z.imag + self.imag * z.real
+            return result
+
+    x = Complex(3, 2)
+    y = Complex(2, 1)
+
+    z = x.add(y)
+    z.disp()
+
+    z = x.sub(y)
+    z.disp()
+
+    z = x.multiply(y)
+    z.disp()
+
+list, tuple, set ve dict Sınıfları
+==================================
+
+Yukarıda da belirttiğimiz gibi aslında daha önce görmüş olduğumuz ``list``, ``tuple``, ``set``, ``dict`` birer sınıftır.
+Zaten biz daha önce bu sınıflar türünden nesneler yaratıp onların metotlarını çağırarak faydalı işlemler yapmıştık.
+Örneğin ``sort`` metodu ``list`` sınıfının içerisindedir. Biz de bir listeyi sıraya dizmek için ``sort`` metodunu
+``list`` türünden bir değişkenle çağırırız. Örneğin:
+
+.. code-block:: python
+
+    a = [19, 12, 8, 40, 43]
+    a.sort()
+    print(a)
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+
+    print(a)
+
+    a.pop(2)
+    print(a)
+
+    a.append(100)
+    print(a)
+
+Bir Metodun Bir Nesneyle Çağrılmasının Anlamı
+=============================================
+
+Peki bir metodun ilgili sınıf türünden bir değişkenle çağrılmasının anlamı nedir? İşte örneğin ``x.foo()`` gibi bir
+çağrı ``foo`` metodunun ``x`` değişkeninin gösterdiği yerdeki nesne üzerinde (kısaca buna ``x`` nesnesi üzerinde
+diyebiliriz) işlem yapacağı anlamına gelir. Yani metotlar spesifik bir nesne üzerinde işlem yaparlar. Bu nedenle bir
+nesne ile çağrılırlar. Biz bir metodu hangi nesneyle çağırırsak o metot aslında o nesnenin elemanları yani öznitelikleri
+üzerinde işlem yapar. Örneğin:
+
+.. code-block:: python
+
+    a.append(10)
+
+Burada ``append`` metodu ``a`` listesine eleman eklemektedir. Fakat örneğin:
+
+.. code-block:: python
+
+    b.append(10)
+
+Burada ``append`` metodu ``b`` listesine eleman eklemektedir. Örneğin:
+
+.. code-block:: python
+
+    val = d.get(10)
+
+Burada ``get`` metodu ``d`` isimli sözlük nesnesinin içerisindeki 10 anahtarına karşı gelen değeri bize vermektedir.
+Halbuki örneğin:
+
+.. code-block:: python
+
+    val = k.get(10)
+
+Burada ``get`` metodu ``k`` sözlüğünün içerisindeki 10 anahtarına karşı gelen değeri vermektedir.
+
+O halde metotlar *bir kavrama ilişkin bir nesne (örnek) üzerinde* belli işlemleri yapan fonksiyonlardır.
+
+Method Overloading ve Default Argümanlar
+========================================
+
+Daha önceden de fonksiyonlar konusunda belirttiğimiz gibi Python'da diğer bazı nesne yönelimli dillerde bulunan
+*function overloading* ya da *method overloading* denilen özellik yoktur. Yani Python'da aynı isimli tek bir fonksiyon
+ya da metot bulunabilir. Fakat istersek metotlarımızın parametre değişkenlerine default değerler verebiliriz. Bu sayede
+diğer dillerdeki *method overloading* benzeri bir durumu oluşturmuş oluruz. Örneğin C++, Java ve C# gibi dillerde
+sınıfın *yapıcı fonksiyonu (constructor)* overload edilebilmektedir. Böylece nesne farklı biçimlerde
+yaratılabilmektedir. Halbuki Python'da sınıf içerisinde yalnızca bir tane ``__init__`` metodu bulunabilir. Farklı
+parametrelerle nesnenin yaratılması ancak default argümanlarla yapılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class Complex:
+        def __init__(self, real = 0, imag = 0):
+            self.real = real
+            self.imag = imag
+
+Burada biz ``Complex`` nesnesini aşağıdaki gibi farklı parametrelerle yaratabiliriz:
+
+.. code-block:: python
+
+    x = Complex()
+    y = Complex(10)
+    z = Complex(10, 20)
+
+.. code-block:: python
+
+    class Complex:
+        def __init__(self, real = 0, imag = 0):
+            self.real = real
+            self.imag = imag
+
+        def disp(self):
+            print(f'{self.real}', end='')
+            if self.imag != 0:
+                print(f' + {self.imag}i')
+            else:
+                print()
+
+    x = Complex(6, 5)
+    y = Complex(6)
+    z = Complex()
+
+    x.disp()            # 6+5i
+    y.disp()            # 6
+    z.disp()            # 0
+
+Sınıfların Değiştirilebilir (Mutable) Olması
+============================================
+
+Sınıflar *değiştirilebilir (mutable)* türlerdir. Yani bir sınıfın örnek özniteliklerini biz değiştirebiliriz. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a, b):
+            self.a = a
+            self.b = b
+
+    s = Sample(10, 20)
+
+Burada ``s`` değişkeni ``Sample`` nesnesinin adresini tutmaktadır. Tabii nesnenin ``a`` ve ``b`` öznitelikleri de
+aslında adres tutar. Yani nesne yaratıldığında bellekte şöyle bir durum oluşacaktır:
+
+.. image:: _static/sinif-nesnesi-1.png
+   :align: center
+   :alt: s değişkeni, a özniteliği 10 ve b özniteliği 20 olan Sample nesnesini göstermektedir
+
+Sınıf nesnelerinin değiştirilebilir olması demek nesnenin özniteliklerine başka nesnelerin adreslerinin atanabilmesi
+demektir. Örneğin:
+
+.. code-block:: python
+
+    s = Sample(10, 20)
+    s.a = 30
+
+Burada artık nesnenin ``a`` özniteliği 30 değerinin adresini göstermektedir:
+
+.. image:: _static/sinif-nesnesi-2.png
+   :align: center
+   :alt: s değişkeni, a özniteliği 30 ve b özniteliği 20 olan Sample nesnesini göstermektedir
+
+Metotların Sınıf İsmiyle Çağrılması
+===================================
+
+Sınıfların metotları alternatif biçimde sınıf ismi ile de çağrılabilmektedir:
+
+.. code-block:: text
+
+    <sınıf_ismi>.<metot_ismi>(değişken, ...)
+
+Ancak bu çağrı biçiminde ``self`` parametresini açıkça argüman olarak geçirmek gerekir. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            pass
+
+        def bar(self, a):
+            pass
+
+    s = Sample()
+
+    s.foo()
+    s.bar(10)
+
+    Sample.foo(s)
+    Sample.bar(s, 10)
+
+Burada örneğin ``s.foo()`` çağrısı ile ``Sample.foo(s)`` çağrısı tamamen eşdeğerdir. Ancak birinci çağrı yani
+``s.foo()`` çağrısı tercih edilmelidir.
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            print('foo')
+
+        def bar(self, a):
+            print(f'bar: {a}')
+
+    s = Sample()
+
+    s.foo()
+    s.bar(10)
+
+    Sample.foo(s)
+    Sample.bar(s, 10)
+
+Tabii alternatif sentaksı biz diğer built-in sınıflarda da kullanabiliriz.
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+    print(a)
+
+    list.append(a, 10)      # a.append(10)
+    list.append(a, 20)      # a.append(20)
+
+    print(a)
+
+Sınıf Tanımlamasının Deyim Statüsünde Olması
+============================================
+
+Aslında sınıflar da Python'da deyim statüsündedir. Yorumlayıcı bir sınıf tanımlaması ile karşılaştığında onun
+içerisindeki deyimleri de çalıştırmaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        print('one')
+
+        def foo(self):
+            pass
+
+        print('two')
+
+        def bar(self):
+            pass
+
+        print('three')
+
+Biz bu sınıf türünden hiçbir nesne yaratmasak bile yorumlayıcı yine de sınıfın içerisindeki kodları çalıştırmaktadır.
+Biz bu programı çalıştırdığımızda aşağıdaki yazıları ekranda göreceğiz:
+
+.. code-block:: text
+
+    one
+    two
+    three
+
+Sınıf Öznitelikleri (Sınıf Değişkenleri)
+========================================
+
+Biz *bir nesnenin özniteliği* demekle nesnenin elemanlarını kastetmekteyiz. *Nesnenin özniteliği* ile *sınıfın örnek
+özniteliği* aynı anlamdadır. Nesnenin özniteliklerine İngilizce *instance attributes* denilmektedir. Ancak Python'da bir
+de *sınıf öznitelikleri (class attribute)* denilen bir kavram vardır. Biz *sınıf özniteliği* yerine bazen *sınıf
+değişkenleri* de diyeceğiz. Peki sınıf öznitelikleri nasıl yaratılmaktadır ve nasıl kullanılmaktadır?
+
+Anımsanacağı gibi bir değişken tüm fonksiyonların dışında yaratılmışsa ona *global değişken* diyorduk. Bir fonksiyonun
+ya da metodun içerisinde yaratılmışsa ona *yerel değişken* diyorduk. Fonksiyonların parametre parantezleri içerisindeki
+değişkenlere de *parametreler* ya da *parametre değişkenleri* diyorduk. İşte bir değişken bir sınıfın içerisinde de
+yaratılabilir. Bunlara da *sınıfın öznitelikleri ya da sınıf değişkenleri* denilmektedir. Örneğin:
+
+.. code-block:: python
+
+    x = 10                  # x global bir değişken
+
+    def foo():
+        y = 20              # y yerel bir değişken
+
+    class Sample:
+        z = 30              # sınıfın özniteliği (sınıf değişkeni)
+
+        def bar(self):
+            k = 40          # k yerel değişken
+
+    s = Sample()
+    s.a = 10            # a örnek özniteliği
+
+Yukarıdaki örnekte ``z`` değişkeninin sınıf içerisinde yaratıldığını görüyorsunuz. Bu değişken sınıfın bir
+özniteliğidir.
+
+Sınıf Özniteliklerinin Kullanımı
+================================
+
+Bir sınıfın öznitelikleri sınıfın içerisinde doğrudan ismiyle kullanılabilir. Ancak sınıfın dışından ve sınıfın
+metotları içerisinden sınıf ismi ve nokta operatörü ile niteliklendirilerek kullanılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        x = 10
+
+        def foo():
+            print(Sample.x)     # metot içerisinden x'i doğrudan kullanamayız, sınıf ismiyle kullanmalıyız
+
+        print(x)                # doğrudan kullanılabilir
+
+    print(Sample.x)             # dışarıdan x'i doğrudan kullanamayız sınıf ismiyle kullanmalıyız
+
+Fonksiyon Tanımlamasının Deyim Statüsünde Olması
+================================================
+
+Anımsanacağı gibi fonksiyon tanımlama işlemi de aslında Python'da bir deyim statüsündeydi. Yorumlayıcı bir fonksiyonun
+tanımlandığını gördüğünde bir fonksiyon nesnesi yaratıyordu, fonksiyonun iç kodlarını o nesnenin içerisine
+yerleştiriyordu. Sonra da bu nesnenin adresini fonksiyon ismi olan değişkene atıyordu. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        pass
+
+Burada aslında ``foo`` sıradan bir değişkendir. İçerisinde bir fonksiyon nesnesinin adresi vardır. Python'da ``(...)``
+operatörü *operand olan değişkenin içerisindeki adresteki fonksiyon nesnesinin içerisinde kodu çalıştır* anlamına
+gelmektedir. Örneğin:
+
+.. code-block:: python
+
+    foo()
+
+Bu işlem aslında *foo değişkeninin içerisindeki adreste bulunan fonksiyon nesnesinin içerisindeki kodun çalıştırılacağı*
+anlamına gelmektedir. Dolayısıyla anımsanacağı gibi Python'da *fonksiyonlar birinci sınıf vatandaştır*. Örneğin:
+
+.. code-block:: python
+
+    bar = foo
+    bar()
+
+Metotların Deyim Statüsünde Olması
+==================================
+
+Aslında sınıfın metotları da deyim statüsündedir. Bir fonksiyon için yapılanların aynısı metotlar için de yapılır. Bu
+durumda metot isimleri aslında sınıf değişkenleri gibidir. Başka bir deyişle sınıfın özniteliği durumundadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        x = 10
+
+        def foo(self):
+            pass
+
+Burada teknik olarak ``x`` de ``foo`` da bu sınıfın birer değişkenidir. Biz sınıf değişkenlerini dışarıdan sınıf ismi
+ile kullanabiliyorduk. İşte zaten metodun alternatif çağrımı bu yüzden geçerlidir. Örneğin:
+
+.. code-block:: python
+
+    Sample.x = 20           # geçerli
+
+    s = Sample()
+    Sample.foo(s)           # geçerli
+
+.. code-block:: python
+
+    class Sample:
+        x = 10
+
+        def foo(self):
+            pass
+
+    print(type(Sample.x))       # <class 'int'>
+    print(type(Sample.foo))     # <class 'function'>
+
+Metot İsimlerinin Başka Bir Sınıf Değişkenine Atanması
+======================================================
+
+Mademki metot isimleri aslında fonksiyon nesnelerini gösteren birer sınıf değişkenidir. O halde bir metot ismini biz
+başka bir sınıf değişkenine atayabiliriz. Bu durumda her iki sınıf değişkeni de aslında aynı fonksiyon nesnesini
+gösterir durumda olur. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            print('foo')
+
+        x = foo
+
+Burada ``foo`` da ``x`` de aslında ``Sample`` sınıfının bir değişkeni yani özniteliğidir. Dolayısıyla ``foo`` ismiyle
+yapabileceğimiz her şeyi ``x`` ismiyle de yapabiliriz. Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+
+    s.foo()
+    s.x()               # foo çağrılacak
+
+    Sample.foo(s)
+    Sample.x(s)         # foo çağrılacak
+
+Sınıf Özniteliklerinin Sınıf Türünden Değişkenlerle Kullanılması
+================================================================
+
+Aslında Python'da sınıfın öznitelikleri (yani sınıf değişkenleri) dışarıdan sınıf ismiyle kullanılabildiği gibi o sınıf
+türünden bir değişkenle de kullanılabilmektedir. Ancak sınıf değişkenlerinin sınıf türünden değişkenlerle kullanılması
+yanlış anlaşılmalara yol açtığı için pek tavsiye edilmemektedir. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        x = 10
+
+        def foo(self):
+            pass
+
+    s = Sample()
+
+    print(s.x)              # geçerli ama yanlış anlaşılabilir!
+    print(Sample.x)         # tavsiye edilen biçim
+
+Nesnenin ve Sınıfın Aynı İsimli Öznitelikleri
+=============================================
+
+Hem nesnenin hem de sınıfın aynı isimli öznitelikleri olabilir. Bu durumda sınıf türünden değişkenlerle nokta operatörü
+kullanılarak bu değişkene erişildiğinde nesnenin özniteliği anlaşılır. (Tabii nesnenin özniteliği olmasaydı sınıfın
+özniteliği anlaşılacaktı.) Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            self.x = 100
+
+        x = 10
+
+    s = Sample()
+
+    print(s.x)              # 100
+    print(Sample.x)         # 10
+
+Sınıfın öznitelikleri C++, Java ve C# gibi dillerdeki sınıfın static elemanlarına benzemektedir. Ancak o dillerde
+sınıfın metotları içerisinde sınıfın static elemanları doğrudan kullanılabilir. Oysa Python'da sınıf öznitelikleri bir
+metot içerisinde doğrudan kullanılamaz. Sınıf öznitelikleri ya sınıf ismiyle ya da ``self`` parametresi yoluyla
+kullanılmak zorundadır.
+
+Metotların Sınıfın Öznitelikleri Olması
+=======================================
+
+Metotlar aslında sınıfın öznitelikleridir. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            pass
+
+        def bar(self):
+            pass
+
+Burada aslında yorumlayıcı ``foo`` ve ``bar`` metotlarını gördüğünde birer fonksiyon nesnesi yaratır, bu fonksiyon
+nesnelerinin adreslerini ``foo`` ve ``bar`` değişkenlerine yerleştirir. ``foo`` ve ``bar`` değişkenleri sınıfın
+içerisinde olduğu için birer sınıf özniteliğidir. Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+
+    s.foo()
+    Sample.foo(s)
+
+Biz sınıf özniteliklerini ilgili sınıf türünden değişkenlerle kullanabiliyorduk. İşte ``s.foo`` yapabilmemizin nedeni
+budur. Tabii metot ile aynı isimli nesnede bir öznitelik oluşturulursa bu durumda artık biz metodu sınıf türünden
+değişken ile çağıramayız. Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+
+    s.foo = 100
+    s.foo()             # error! foo int türden, çağırma işlemi yapılamaz
+    Sample.foo(s)       # geçerli
+
+Bir Metodun Başka Bir Metodu Çağırması
+======================================
+
+Sınıfın bir metodu başka bir metodunu çağırabilir. Bu tür durumlarla sık karşılaşılmaktadır. Metotlar sınıf değişkeni
+olduğuna göre ve sınıf değişkenleri metotlar içerisinde doğrudan kullanılamadığına göre bu çağrı ya sınıf ismiyle ya da
+``self`` parametresi yoluyla yapılabilir. Örneğin ``Sample`` sınıfının ``foo`` metodunun ``bar`` metodunu çağırmak
+istediğini düşünelim. Bunu ``foo`` metodu içerisinde iki biçimde yapabiliriz:
+
+.. code-block:: python
+
+    self.bar()
+    Sample.bar(self)
+
+Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            self.bar()
+            Sample.bar(self)
+
+        def bar(self):
+            print('bar')
+
+    s = Sample()
+    s.foo()
+
+Burada sınıfın ``foo`` metodu aynı sınıfın ``bar`` metodunu iki biçimde de çağırmıştır.
+
+Yukarıda da belirttiğimiz gibi C++, Java ve C# gibi dillerde sınıfın bir metodu (C++'ta sınıfın içerisindeki
+fonksiyonlara *metot* değil *üye fonksiyon* denilmektedir) diğer metodunu doğrudan çağırabilmektedir.
+
+.. code-block:: python
+
+    class Sample:
+        def setval(self, x):
+            self.x = x
+            Sample.dispval(self)        # geçerli
+            self.dispval()              # geçerli
+
+        def dispval(self):
+            print(self.x)
+
+    s = Sample()
+    s.setval(10)
+
+Sınıf Türünden Nesne Yaratma İfadesi
+====================================
+
+Bir sınıf türünden bir nesnenin yaratılma ifadesi bir fonksiyon çağrısına benzemektedir. Örneğin:
+
+.. code-block:: python
+
+    class foo:
+        def __init__(self):
+            pass
+
+    x = foo()
+
+Burada aslında ``foo`` fonksiyonu çağrılmamıştır, ``foo`` sınıfı türünden bir nesne yaratılmıştır. Örneğin:
+
+.. code-block:: python
+
+    a = list('ankara')
+
+Burada aslında ``list`` fonksiyonu çağrılmamıştır. ``list`` sınıfı türünden bir nesne yaratılmıştır. Python'da bazen
+anlatımı kolaylaştırmak için ``(...)`` operatörü ile kullanılabilen ifadelerin hepsine *fonksiyon* da denilebilmektedir.
+Yani örneğin bir kaynakta ``list(...)`` gibi bir ifade için *list fonksiyonu* denebilmektedir. Gerçekten de Python'un
+Standart Kütüphanesindeki *Built-in Functions* başlığı altında pek çok sınıf sanki bir fonksiyon gibi ele alınmıştır.
+
+Bir Metodun Adresinin Bir Değişkene Atanması
+============================================
+
+Python'da fonksiyonlar birinci sınıf vatandaş olduğuna göre ve metotlar da aslında birer fonksiyon olduğuna göre biz bir
+metodun adresini bir değişkene nasıl atayabiliriz? Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            pass
+
+Burada ``foo`` değişkeninin adresini ``bar`` değişkenine atamak isteyelim. Bunu aşağıdaki gibi yapamayız:
+
+.. code-block:: python
+
+    bar = foo
+
+Çünkü ``foo`` ``Sample`` sınıfının bir özniteliğidir (yani ``Sample`` sınıfının bir sınıf değişkenidir). Mademki ``foo``
+``Sample`` sınıfının bir özniteliğidir o halde ona sınıf ismiyle erişmemiz gerekir:
+
+.. code-block:: python
+
+    f = Sample.foo
+
+Şimdi biz ``f`` değişkeni ile çağrı yaptığımızda ``foo`` metodu çağrılacaktır. Tabii bu durumda ``self`` parametresi
+için artık bizim argüman girmemiz gerekir. Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+    f(s)
+
+Tabii biz ``foo`` metodunu ``s.f()`` biçiminde çağıramayız. Çünkü ``s.bar()`` ifadesinde ``bar`` ismi önce ``s``
+nesnesinin özniteliği olarak sonra da sınıfın özniteliği olarak aranmaktadır. Başka da bir yerde aranmamaktadır.
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            print('foo')
+
+    f = Sample.foo
+
+    s = Sample()
+    f(s)
+
+Sınıf İçerisinde Metot Adresinin Başka Bir Değişkene Atanması
+=============================================================
+
+Metotlar sınıfın özniteliği durumunda olduğuna göre biz bir metodun adresini sınıf içerisinde sınıfın başka bir
+değişkenine atayabiliriz. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            print('foo')
+
+        f = foo
+
+Burada artık ``foo`` da ``f`` de sınıfın bir özniteliğidir. Biz ``f`` değişkenini ``foo`` gibi de kullanabiliriz.
+Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+
+    s.foo()                 # geçerli
+    s.f()                   # geçerli
+
+    Sample.foo(s)           # geçerli
+    Sample.f(s)             # geçerli
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            print('foo')
+
+        f = foo
+
+    s = Sample()
+
+    s.foo()                 # geçerli
+    s.f()                   # geçerli
+
+    Sample.foo(s)           # geçerli
+    Sample.f(s)             # geçerli
+
+Nesne ile Metodun Birlikte Tutulması (Metot Nesnesi)
+====================================================
+
+Bir metodun adresinin bir değişkene atanmasının alternatif bir biçimi de vardır. Bir sınıf türünden değişken ile nokta
+operatörü kullanılarak bir ifade oluşturulursa bunun için yorumlayıcı *içerisinde nesneyi ve fonksiyonu tutan (yani
+nesnenin ve fonksiyonun adresini tutan)* bir metot nesnesi oluşturmaktadır. Bu nesne doğrudan ``(...)`` operatörü ile
+kullanıldığında saklanmış olan sınıf nesnesi ile metot çağrılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            print('foo')
+
+    s = Sample()
+    f = s.foo
+    f()
+
+Burada ``f`` değişkeni bir metot nesnesini gösterir. Onun içerisinde de ``s`` ve ``foo`` birlikte bulunmaktadır.
+Dolayısıyla ``f`` çağrıldığında sanki ``s.foo`` çağrılmış gibi olmaktadır.
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            print('foo')
+
+    s = Sample()
+    f = s.foo
+    f()
+
+list Sınıfının append Metodunun Adresinin Tutulması
+===================================================
+
+Aşağıdaki örnekte ``list`` sınıfının ``append`` metodunun adresi ``f`` değişkeninde tutulup metot çağrılmıştır. Daha
+sonra da aynı işlem ``list`` nesnesi ile metot birlikte tutularak yapılmıştır:
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+
+    f = list.append
+
+    f(a, 10)
+    print(a)
+
+    f = a.append
+    f(20)
+    print(a)
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+
+    f = list.append
+
+    f(a, 10)
+    print(a)
+
+    f = a.append
+    f(20)
+    print(a)
+
+Sınıfların type Türünden Nesneler Olarak Temsil Edilmesi
+========================================================
+
+Sınıfların birer deyim statüsünde olduğunu daha önce belirtmiştik. Python yorumlayıcısı bir sınıf ile karşılaştığında
+``type`` isimli bir sınıf türünden nesne yaratır. Sınıfın bilgilerini bu nesnenin içerisine yerleştirir. Bu nesnenin
+adresini de sınıf ismi ile belirtilen değişkene atar. Yani sınıf isimleri aslında sıradan birer değişkendir. Sınıf
+isimleri ``type`` türünden bir nesneyi gösterirler. Bu nesnenin içerisinde de sınıfın bilgileri vardır. Ancak sınıflar
+türünden de nesneler yaratılabilmektedir. Sınıflar türünden yaratılan nesneler o sınıf türünden olur. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+    print(type(Sample))     # <class 'type'>
+
+    s = Sample()
+    print(type(s))          # <class '__main__.Sample'>
+
+Burada ``Sample`` değişkeninin türü ``type``, ``s`` değişkeninin türü ise ``Sample`` biçimindedir.
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+    print(type(Sample))     # <class 'type'>
+
+    s = Sample()
+    print(type(s))          # <class '__main__.Sample'>
+
+Meta Kavramı ve Meta Sınıflar
+=============================
+
+Meta sözcüğü (Türkçeye *üst* biçiminde de çevrilmektedir) *bir kavramın kendisine yönelik onu tanımlayan kavramlar için
+kullanılan* bir sözcüktür. Örneğin bir byte yığını bir veridir. Ancak o byte yığınının neresinin ne anlam ifade ettiğine
+yönelik bir byte yığını varsa bu byte yığını meta veridir. Örneğin bir dili betimleyen dile *meta dil (meta language)*
+denilmektedir. İşte Python'da da ``type`` sınıfı gibi sınıfların bilgilerini tutan sınıflara da *meta sınıflar (meta
+classes)* denilmektedir. ``type`` bir meta sınıftır. Aslında Python'da bir sınıfın meta sınıfı da
+değiştirilebilmektedir. Bu konu kursumuzun son bölümlerinde ele alınacaktır.
+
+type Fonksiyonunun Ne Verdiği
+=============================
+
+Biz bir değişkenin türünü ``type`` isimli built-in fonksiyon ile ekrana yazdırmıştık. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> type(a)
+    <class 'int'>
+
+Peki ``type`` fonksiyonu aslında bize ne vermektedir? ``type`` fonksiyonu aslında bize değişkenin gösterdiği yerdeki
+nesneye ilişkin sınıfın bilgilerinin bulunduğu ``type`` türünden nesneyi (yani onun adresini) vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> type(a)
+    <class 'int'>
+
+Burada biz aslında *int* isimli sınıfın bilgilerinin bulunduğu ``type`` nesnesini elde etmekteyiz. Yani burada aslında
+``type(a)`` ile ``int`` tamamen aynı anlamdadır:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> type(a) is int
+    True
+    >>> id(type(a))
+    140722824288272
+    >>> id(int)
+    140722824288272
+
+``type`` türünden bir nesneyi ``print`` fonksiyonu ile yazdırdığımızda ya da komut satırında ismini yazıp ENTER tuşuna
+bastığımızda o ``type`` nesnesinin içerisinde hangi sınıf türünden bilgiler bulunuyorsa o sınıfın ismi ekrana
+yazdırılır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> t = type(a)
+    >>> print(t)
+    <class 'int'>
+
+Burada ``t`` aslında ``int`` sınıfının bilgilerini tutan ``type`` nesnesini göstermektedir. Biz bu ``t`` değişkenini
+yazdırmak istediğimizde ``t`` değişkeninin gösterdiği yerdeki ``type`` nesnesi ``int`` isimli sınıfın bilgilerini
+tuttuğu için ekranda ``int`` yazısını görürüz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> class Sample:
+    ...     pass
+    ...
+    >>> s = Sample()
+    >>> t = type(s)
+    >>> Sample is t
+    True
+
+Peki ``type`` bir sınıf olduğuna göre onu betimleyen de bir nesne yok mu? İşte ``type`` sınıfının kendi bilgileri de
+``type`` sınıfı türünden bir nesnenin içerisinde saklanmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 10
+    >>> t = type(a)
+    >>> k = type(int)
+    >>> t
+    <class 'int'>
+    >>> k
+    <class 'type'>
+
+Burada biz ``type(a)`` işlemi yaptığımızda aslında ``int`` sınıfının bilgilerinin bulunduğu ``type`` nesnesinin adresini
+elde ederiz. ``type(int)`` işlemini yaptığımızda ``type`` sınıfının bilgilerinin bulunduğu ``type`` nesnesinin adresini
+elde etmiş oluruz. Bu nedenle biz ``t``'yi yazdırdığımızda *<class 'int'>* yazısını ``k``'yı yazdırdığımızda *<class
+'type'>* görmekteyiz. Burada ``k`` değişkeni ile ``type`` değişkeni aynı nesneyi göstermektedir:
+
+.. code-block:: pycon
+
+    >>> k is type
+    True
+
+type Nesnesi Kullanılarak Nesne Yaratılması
+===========================================
+
+Mademki ``type`` fonksiyonu aslında bize değişkenin göstermiş olduğu nesnenin ilişkin olduğu sınıfın ``type`` nesnesini
+vermektedir, o halde biz bu ``type`` nesnesini kullanarak aynı sınıf türünden nesneler yaratabiliriz. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+    s = Sample()
+    t = type(s)
+
+    k = t()
+
+Biz burada ``t()`` işlemi ile aslında ``Sample`` sınıfı türünden nesne yaratmış olduk. Tabii ``Sample`` bir değişken
+olduğuna göre ``Sample`` değişkenini başka bir değişkene de atayabiliriz:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+    Mample = Sample
+
+Şimdi artık biz ``Mample()`` yaptığımızda ``Sample`` nesnesi yaratılacaktır.
+
+class Bildirimi Yapmadan Sınıf Yaratılması
+==========================================
+
+Mademki sınıfların tüm bilgileri aslında ``type`` sınıfı türünden nesnelerin içerisinde bulunuyor o halde biz hiç
+``class`` bildirimi yapmadan da doğrudan ``type`` türünden nesne yaratarak bir sınıf oluşturabiliriz. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+Bu işlemin tamamen eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    Sample = type('Sample', (), {})
+
+``type`` sınıfının ``__init__`` metodunun birinci parametresi yaratılacak sınıfın ismini belirtir. İkinci parametresi
+sınıfın taban sınıflarının ``type`` nesnelerini belirtmektedir. Buraya boş bir demet geçebiliriz. Üçüncü parametresi ise
+sınıfın içerisindeki değişkenler yani sınıfın özniteliklerini belirtmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(self):
+        print('foo')
+
+    Sample = type('Sample', (), {'x': 100, 'foo': foo})
+
+    s = Sample()
+    s.foo()
+    print(Sample.x)
+
+Burada biz hiç ``class`` bildirimi yapmadan ``type`` sınıfı türünden nesne yaratarak bir sınıf oluşturmuş olduk.
+Sınıfımız içerisinde bir tane ``x`` isimli öznitelik bir tane de ``foo`` isimli öznitelik vardır.
+
+Bu örnekten de gördüğünüz gibi aslında metotlar sıradan bir fonksiyondur. Ancak bunların isimleri sınıf özniteliği
+biçiminde oluşturulduğundan bunlara metot demekteyiz.
+
+Aslında bir değişkenin türünü elde etmek için kullandığımız ``type`` fonksiyonu da aynı fonksiyondur. ``type``
+fonksiyonunun tek parametreli özel kullanımı yeni bir ``type`` nesnesi yaratmaz bize değişkenin ilişkin olduğu sınıfın
+``type`` nesnesini verir.
+
+Sınıf Türünden Nesnenin Yaratılması ve Çağrı Metodu
+===================================================
+
+Aslında bir sınıf türünden nesne ``type`` sınıfının ``__call__`` metodu yoluyla yaratılmaktadır. Şöyle ki:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+Burada ``Sample`` değişkeni bu sınıfın bilgilerinin tutulduğu ``type`` türünden bir nesnenin adresini göstermektedir.
+Biz ``Sample(...)`` yaptığımızda aslında ``type`` sınıfının ``__call__`` metodu çağrılmaktadır. ``Sample`` nesnesini bu
+metot yaratıp bize vermektedir. Tabii bu durumu anlayabilmek için *operatör metotları konusunun* biliniyor olması
+gerekir. Biz operatör metotlarını ileride başka bir bölümde ele alacağız.
+
+Meta Sınıflar Kavramına Genel Bakış
+===================================
+
+Meta sınıflar (meta classes) kavramı Python'da biraz zor anlaşılan bir kavramdır. İleride bu konuya yeniden döneceğiz.
+Ancak konu şöyle özetlenebilir: Biz bir sınıf tanımladığımızda aslında başka bir sınıf türünden (``type`` sınıfı
+türünden) bir nesne yaratmış oluruz. Buradaki ``type`` sınıfına *meta sınıf* denilmektedir. Python'da default meta sınıf
+olan ``type`` sınıfı değiştirilerek de nesneler yaratılabilir. Bu durumda ilginç sonuçlar oluşabilmektedir. Yani
+Python'da bir sınıf tanımlanması demek aslında ``type`` türünden bir sınıf nesnesi oluşturulup o sınıfın bilgilerinin bu
+nesnenin içerisine yerleştirilmesi demektir. İşte biz bir sınıf tanımladığımızda ``type`` sınıfı yerine başka bir sınıf
+türünden de nesne yaratılmasını sağlayabiliriz. Burada ilginç birtakım sonuçlar ortaya çıkmaktadır.
+
+Sınıf Nedir?
+============
+
+O halde bir sınıf nedir? Bir sınıf *belli bir konuda işlemler yapan metotlardan ve bu metotların ortak kullandığı
+verilerden (bu veriler nesnenin öznitelikleridir) oluşan bir veri yapısıdır.* Sınıflar sayesinde birbirlerinden kopuk
+izlenim veren fonksiyonlar mantıksal bir bağ içerisinde bir araya getirilmiş ve algısal kolaylıklar sağlanmıştır.
+Prosedürel teknikte her şey fonksiyonlarla yapılmaktadır. Bu teknikte elimizde sanki birbirlerinden bağımsız olan pek
+çok fonksiyon var gibidir. Nesne yönelimli teknikte ise bir konuya ilişkin fonksiyonlar metot adı altında bir sınıfın
+içerisine yerleştirilir. Böylece *çok fazla fonksiyon var* algısı yerine *şu sınıf bunu yapar, bu sınıf şunu yapar*
+biçiminde bir algısal kolaylık sağlanmış olur. Örneğin bir kitaplıkta yüzlerce farklı kitap karışık bir biçimde
+bulunuyor olsun. Biz bu kitapları konulara ilişkin raflara yerleştirirsek artık durum bize daha az karmaşık gözükür.
+Çünkü kitaplar birbirleriyle ilişkili biçimde birbirlerinin yakınlarında bulunmaktadır.
+
+Tabii Python *multiparadigm* bir programlama dilidir. Programcı isterse Python'un sınıf özelliklerini hiç kullanmadan
+prosedürel teknikle program yazabilir. Ya da isterse sınıflar oluşturarak programını sınıflar kullanarak yazabilir. Ya
+da her iki tekniği bir arada da kullanabilir. Daha önceden de belirttiğimiz gibi Python'un standart kütüphanesinde hem
+fonksiyonlar hem de sınıflar bulunmaktadır.
+
+Java ve C# gibi bazı diller *pure object oriented* biçimdedir. Bu diller prosedürel tekniğin kullanılmasına izin
+vermemektedir. Çünkü bu dillerde dışarıda fonksiyon yazılamamaktadır. Tüm fonksiyonlar sınıfların içerisinde bulunmak
+zorundadır. Bu diller adeta nesne yönelimli tekniğin kullanılması yönünde programcıyı zorlamaktadır.
+
+Python'da Sınıfların Minimalist Tasarımı
+========================================
+
+Aslında Python'da sınıflar minimalist biçimde tasarlanmıştır. Yani C++, Java ve C# gibi dillere kıyasla Python'daki
+sınıflar konusunda çok detay ve ayrıntı yoktur. Bu nedenle Python'daki sınıfsal özellikleri C++, Java ve C# gibi
+dillerle karşılaştırmamak gerekir.
+
+dir Fonksiyonu
+==============
+
+Built-in ``dir`` isimli fonksiyon bir sınıfın ya da bir nesnenin özniteliklerini elde etmek için kullanılmaktadır.
+``dir`` fonksiyonu parametre olarak bir sınıf ismini (yani ``type`` türünden bir değişkeni) ya da bir sınıf türünden
+değişkeni alabilmektedir. ``dir`` fonksiyonu o sınıf ismi ile ya da o sınıf türünden değişken ile kullanılabilecek bütün
+isimleri string'lerden oluşan bir liste biçiminde bize vermektedir. Python programcıları bir sınıfın elemanlarını
+hatırlamak istediklerinde bu fonksiyonu sıkça kullanmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> class Sample:
+    ...     x = 10
+    ...
+    >>> s = Sample()
+    >>> s.y = 20
+    >>> dir(Sample)
+    ['__class__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__',
+    '__getattribute__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__', '__module__',
+    '__ne__', '__new__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__sizeof__', '__str__',
+    '__subclasshook__', '__weakref__', 'x']
+    >>> dir(s)
+    ['__class__', '__delattr__', '__dict__', '__dir__', '__doc__', '__eq__', '__format__', '__ge__',
+    '__getattribute__', '__gt__', '__hash__', '__init__', '__init_subclass__', '__le__', '__lt__', '__module__',
+    '__ne__', '__new__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__sizeof__', '__str__',
+    '__subclasshook__', '__weakref__', 'x', 'y']
+
+Burada ``Sample`` sınıfının ve ``s`` nesnesinin öznitelikleri olmayan çeşitli isimler görüyorsunuz. Bu isimler aslında
+``object`` sınıfından gelmektedir. ``object`` sınıfı ileride ele alınacaktır.
+
+Bir modül ``import`` edildiğinde modüle ilişkin bütün bilgilerin ``module`` isimli bir sınıf türünden nesnenin
+içerisinde tutulduğunu modül isminin de bu nesneyi gösterdiğini anımsayınız. İşte ``dir`` fonksiyonuna bir modül
+türünden değişkeni verirsek fonksiyon bize o modülün içerisindeki elemanları bir liste biçiminde verir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> import math
+    >>> dir(math)
+    ['__doc__', '__loader__', '__name__', '__package__', '__spec__', 'acos', 'acosh', 'asin', 'asinh', 'atan',
+    'atan2', 'atanh', 'cbrt', 'ceil', 'comb', 'copysign', 'cos', 'cosh', 'degrees', 'dist', 'e', 'erf', 'erfc',
+    'exp', 'exp2', 'expm1', 'fabs', 'factorial', 'floor', 'fmod', 'frexp', 'fsum', 'gamma', 'gcd', 'hypot',
+    'inf', 'isclose', 'isfinite', 'isinf', 'isnan', 'isqrt', 'lcm', 'ldexp', 'lgamma', 'log', 'log10', 'log1p',
+    'log2', 'modf', 'nan', 'nextafter', 'perm', 'pi', 'pow', 'prod', 'radians', 'remainder', 'sin', 'sinh',
+    'sqrt', 'sumprod', 'tan', 'tanh', 'tau', 'trunc', 'ulp']
+
+Sınıflar Arasındaki İlişkiler
+=============================
+
+Bir proje NYPT bağlamında modellenirken proje içerisinde tüm kavramların sınıflarla temsil edildiğini ve projedeki
+gerçek nesneler için bu sınıflar türünden nesneler yaratıldığını belirtmiştik. Ancak projedeki kavramlar birbirleriyle
+ilişkili olabilmektedir. Örneğin bir hastane otomasyonunda Hastane ile Doktor arasında, Doktor ile Hasta arasında
+kavramsal bir ilişki vardır. Bu kavramlar sınıflarla temsil edildiğine göre bu kavramları temsil eden sınıflar arasında
+da bir ilişki olacaktır. Şimdi biz sınıflar arasındaki bu kavramsal ilişkiler üzerinde duracağız.
+
+NYPT'de sınıflar arasındaki ilişkiler dört başlıkta ele alınmaktadır:
+
+1) İçerme İlişkisi (Composition)
+2) Birleşme İlişkisi (Aggregation)
+3) Kalıtım İlişkisi (Inheritance)
+4) Çağrışım İlişkisi (Association)
+
+Tabii iki sınıf arasında hiçbir ilişki de olmayabilir. Eğer ilişki olmamasını da bir ilişki biçimi olarak ele alırsak o
+zaman beşinci maddeyi *ilişki yok* biçiminde de oluşturabiliriz.
+
+İçerme İlişkisi (Composition)
+=============================
+
+Bir sınıf türünden bir nesne başka bir sınıf türünden bir nesnenin bir parçasını oluşturuyorsa bu iki sınıf arasında
+*içerme (composition)* ilişkisi vardır. Örneğin *insan* ile *karaciğer* sınıfları arasında, *araba* ile *motor*
+sınıfları arasında bu biçimde içerme ilişkisi vardır. İki sınıf arasında içerme ilişkisi olması için aşağıdaki iki
+özelliğin ikisinin de sağlanması gerekir:
+
+1) İçeren nesneyle içerilen nesnenin ömürleri aynı olmalıdır.
+2) İçerilen nesne tek bir nesne tarafından içerilmelidir.
+
+Bu durumda örneğin *hastane* sınıfı ile *doktor* sınıfı arasında içerme ilişkisi yoktur. Çünkü bunların ömürleri aynı
+değildir. Ayrıca bir doktor aynı anda birden fazla hastanede de çalışabilmektedir. Ancak insan ile karaciğer arasında,
+arabayla motor arasında, *saat* ile *akrep* arasında, *dünya* ile *kıtalar* arasında, *cep telefonu* ile *işlemcisi*
+arasında içerme ilişkisi vardır. *Oda* ile *duvar* arasında içerme ilişkisi yoktur. Her ne kadar oda ile duvar aynı ömre
+sahipse de duvar aynı zamanda yan odanın da duvarıdır. Tabii yukarıda belirttiğimiz iki özellik *tipik durumlar* dikkate
+alınarak değerlendirilmelidir. İnsan öldükten sonra karaciğeri organ nakli yoluyla yaşayabilir. Yapışık ikizler bazı
+organları ortak kullanıyor da olabilir. Ancak bu durumlar tipik değil istisnai durumlardır.
+
+UML (Unified Modeling Language) bir projeyi nesne yönelimli olarak modellemek için kullanılan diyagramlardan oluşan bir
+dildir. UML diyagramlarından biri de *sınıf diyagramları (class diagrams)* denilen diyagramlardır. Burada projedeki
+sınıflar ve onların arasındaki ilişkiler betimlenmektedir. UML sınıf diyagramlarında içerme ilişkisi *içeren sınıf
+tarafında içi dolu bir baklavacık (diamond)* ile temsil edilmektedir.
+
+İçerme ilişkisine İngilizce *has a* ilişkisi de denilmektedir. İçerme ilişkisi 1'e 1 olabileceği gibi 1'e N de olabilir.
+Örneğin *insan* sınıfı ile *böbrek* sınıfı arasında içerme ilişkisi vardır. Ancak bu ilişki 1'e 2'dir. Yani bir insan
+iki böbreğe sahiptir. UML sınıf diyagramlarında bu durum da belirtilmektedir. Satranç tahtası ile tahtanın kareleri
+arasında 1'e 64 olan bir içerme ilişkisi vardır.
+
+Python'da İçerme İlişkisi
+=========================
+
+Python'da içerme ilişkisi tipik olarak içeren sınıfın ``__init__`` metodunda içerilen nesnenin yaratılarak içeren
+nesnenin özniteliğinde tutulması yoluyla sağlanmaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Motor:
+        pass
+
+    class Araba:
+        def __init__(self):
+            self.motor = Motor()
+
+    a = Araba()
+
+Burada ``Araba`` sınıfı türünden nesne yaratıldığında ``Araba`` sınıfının ``__init__`` metodu çağrılacak ve ``Motor``
+nesnesi de yaratılmış olacaktır. Böylece araba nesnesi motor nesnesine sahip olmaktadır (has a ilişkisi). Henüz görmemiş
+olsak da *çöp toplayıcı (garbage collector)* mekanizması ``Araba`` nesnesini yok ettiğinde motor nesnesi de yok
+olacaktır.
+
+Bir satranç tahtasının kendisi ``Board`` isimli bir sınıfla temsil edilmiş olsun. Satranç tahtasında 64 tane kare
+vardır. (Tahta 8x8'lik karelerden oluşan bir matris gibidir.) Satranç tahtası ile bu kareler arasındaki ilişki *içerme*
+ilişkisidir. Bu içerme ilişkisi şöyle oluşturulabilir:
+
+.. code-block:: python
+
+    class Square:
+        pass
+
+    class Board:
+        def __init__(self):
+            self.squares = [[Square() for _ in range(8)] for _ in range(8)]
+
+    board = Board()
+
+Burada ``Board`` sınıfı ``Square`` sınıfını içermektedir. Ancak 1 ``Board`` nesnesi 64 tane (8x8) ``Square`` nesnesini
+içerir.
+
+Birleşme İlişkisi (Aggregation)
+===============================
+
+Birleşme ilişkisinde (aggregation) bir sınıf türünden nesne başka bir sınıf türünden nesneyi bünyesine katarak
+kullanmaktadır. Ancak kullanılan nesne tek bir nesne tarafından kullanılmak zorunda değildir. Kullanan nesneyle
+kullanılan nesnenin ömürleri de aynı olmak zorunda değildir. İşte bu durumda bu nesnelerin sınıfları arasında *birleşme*
+ilişkisi vardır. Aslında çoğu zaman *içerme* ilişkisine benzeyen ancak içerme ilişkisi olmayan ilişkiler *birleşme*
+ilişkisidir. Örneğin *hastane* ile *doktor* sınıfları arasında, *bilgisayar* ile *fare* sınıfları arasında *oda* ile
+*duvar* sınıfları arasında içerme ilişkisi yoktur, birleşme ilişkisi vardır.
+
+UML sınıf diyagramlarında birleşme ilişkisi *kullanan sınıf tarafında içi boş bir baklavacık (diamond)* ile temsil
+edilmektedir. Yine birleşme ilişkisi 1'e 1 olabileceği gibi 1'e N olabilmektedir. Birleşme ilişkisine İngilizce *holds
+a* ilişkisi de denilmektedir.
+
+Python'da Birleşme İlişkisi
+===========================
+
+Python'da birleşme ilişkisi kullanan sınıfta kullanılan nesneyi geçici olarak tutma yoluyla sağlanabilir. Yani birleşme
+ilişkisinde kullanılacak nesnenin kullanan nesneye dahil edilmesi ve çıkartılması gibi işlemler söz konusu olmaktadır.
+Örneğin ``Hospital`` sınıfı ``Doctor`` nesneleri tutan bir liste özniteliğine sahip olabilir. ``Hospital`` nesnesine
+``Doctor`` eklemek için ve bu nesneden ``Doctor`` silebilmek için ``add_doctor`` ve ``remove_doctor`` gibi metotlar
+bulunabilir:
+
+.. code-block:: python
+
+    class Doctor:
+        def __init__(self, name, specialty):
+            self.name = name
+            self.specialty = specialty
+
+    class Hospital:
+        def __init__(self, name):
+            self.name = name
+            self.doctors = []
+
+        def add_doctor(self, doctor):
+            self.doctors.append(doctor)
+
+        def remove_doctor(self, name):
+            self.doctors.remove(name)
+
+        def another_methods(self):
+            print('self.doctors is using...')
+
+    hospital1 = Hospital('Yaşam')
+    doctor1 = Doctor('Ali Serçe', 'Kalp Damar')
+    hospital1.add_doctor(doctor1)
+    doctor2 = Doctor('Mehmet Güneş', 'Kulak Burun Boğaz')
+    hospital1.add_doctor(doctor2)
+
+    hospital2 = Hospital('Gelecek')
+    hospital2.add_doctor(doctor1)
+
+Burada bir ``Hospital`` nesnesi birden fazla ``Doctor`` nesnesini kullanabildiği gibi bir ``Doctor`` nesnesi de birden
+fazla ``Hospital`` nesnesi tarafından kullanılabilmektedir. ``Hospital`` nesnesinin ve ``Doctor`` nesnelerinin
+ömürlerinin farklı olabildiğine dikkat ediniz.
+
+Satranç Tahtası Örneği
+======================
+
+Bir satranç tahtası uygulamasında tahtanın kendisi ``Board`` isimli sınıfla, kareler ``Square`` isimli sınıfla ve taşlar
+da ``Figure`` isimli sınıfla temsil edilebilir. ``Board`` sınıfı ile ``Square`` sınıfı arasında içerme ilişkisi,
+``Square`` sınıfı ile ``Figure`` sınıfı arasında birleşme ilişkisi vardır.
+
+Bir satranç taşının iki önemli özniteliği bulunmaktadır: Taşın cinsi ve taşın rengi. Bu durumda ``Figure`` sınıfı
+aşağıdaki gibi olabilir:
+
+.. code-block:: python
+
+    class Figure:
+        def __init__(self, ftype, fcolor):
+            self.ftype = ftype
+            self.fcolor = fcolor
+        #...
+
+Bir satranç karesinin de rengi vardır. Bir karede 0 tane ya da 1 tane taş olabilir. Bu durumda ``Square`` sınıfını şöyle
+temsil edebiliriz:
+
+.. code-block:: python
+
+    class Square:
+        def __init__(self, scolor, figure=None):
+            self.scolor = scolor
+            self.figure = figure
+
+        def attach_figure(self, figure):
+            self.figure = figure
+
+        def detach_figure(self):
+            figure = self.figure
+            self.figure = None
+            return figure
+        #...
+
+Tahtada 64 tane 8x8'lik kare bulunmaktadır:
+
+.. code-block:: python
+
+    class Board:
+        def __init__(self):
+            self.squares = [[Square('Black' if (col + row) % 2 == 0 else 'White') for col in range(8)]
+                            for row in range(8)]
+            # ....
+
+==============================
+Kalıtım, Türetme ve Kapsülleme
+==============================
+
+Kalıtım (Türetme) İlişkisi
+==========================
+
+Sınıflar arasındaki diğer bir ilişki biçimi de *kalıtım (inheritance)* ilişkisidir. Buna türetme ilişkisi de
+denilmektedir. Kalıtım ilişkisi türetme yoluyla sağlanmaktadır. Türetme mevcut bir sınıfa dokunmadan onu genişletme
+anlamına gelmektedir. Burada asıl sınıfa (yani mevcut sınıfa) *taban sınıf (base class)*, genişletilmiş olan sınıfa da
+*türemiş sınıf (derived class)* denilmektedir. Türetmede türemiş sınıf tamamen taban sınıf gibi de işlem görür ancak
+fazlalıkları da vardır. Yani biz türemiş sınıfı taban sınıf gibi de kullanabiliriz. Ancak türemiş sınıfın
+fazlalıklarından da faydalanabiliriz.
+
+UML sınıf diyagramlarında türetme ilişkisi türemiş sınıftan taban sınıfa doğru çekilen içi boş bir okla
+gösterilmektedir. Biz text ekranda ok çizemediğimiz için yalnızca sınıfların isimlerini alt alta yazacağız. Örneğin:
+
+.. image:: _static/turetme-b-a.png
+   :align: center
+   :alt: B sınıfı A sınıfından türetilmiştir
+
+Burada ``B`` sınıfı ``A`` sınıfından türetilmiştir. Yani ``B`` sınıfı türünden bir nesne ile hem ``B`` sınıfının
+elemanlarını hem de ``A`` sınıfının elemanlarını kullanabiliriz.
+
+Türemiş sınıftan yeniden türetme yapılabilir. Böylece bir dizi türetme söz konusu olabilir. Örneğin:
+
+.. image:: _static/turetme-zinciri-3.png
+   :align: center
+   :alt: C sınıfı B sınıfından, B sınıfı A sınıfından türetilmiştir
+
+Burada ``C`` sınıfı ``B`` sınıfından, ``B`` sınıfı da ``A`` sınıfından türetilmiştir. ``C`` sınıfı türünden bir nesneyle
+biz hem ``C``'nin hem ``B``'nin hem de ``A``'nın elemanlarını kullanabiliriz.
+
+Bir Sınıfın Birden Fazla Sınıfın Taban Sınıfı Olması
+====================================================
+
+Bir sınıf birden fazla sınıfın taban sınıfı durumunda olabilir. Bu gayet normal bir durumdur. Örneğin:
+
+.. image:: _static/turetme-iki-kol.png
+   :align: center
+   :alt: B ve C sınıfları A sınıfından türetilmiştir
+
+Burada ``B`` de ``C`` de ``A`` sınıfından türetilmiştir. ``B`` ile ``C`` arasında bir ilişki yoktur. Ancak ``A``
+ikisinin de taban sınıfıdır.
+
+Türetmenin Faydası: Tekrarın Engellenmesi
+=========================================
+
+Türetme işleminin en önemli faydası tekrarı engellemektir. Prosedürel teknikte tekrarın engellenmesi için tekrar eden
+kodun fonksiyon biçiminde ifade edilmesi gerekir. Ancak nesne yönelimli teknikte tekrar eden metotlar ortak taban
+sınıflarda bulundurularak tekrar engellenmektedir. Örneğin ``B`` sınıfında ``foo``, ``bar`` ve ``tar`` metotları
+bulunuyor olsun. ``C`` sınıfında da ``foo``, ``bar`` ve ``zar`` metotlarının bulunduğunu kabul edelim. Burada ``foo`` ve
+``bar`` ortak metotlardır ve tekrar etmektedir. İşte biz ``foo`` ve ``bar`` metotlarını ``A`` gibi bir taban sınıfta
+toplayıp ``B``'yi ve ``C``'yi ``A``'dan türetebiliriz. Böylece ``B``'de yalnızca ``tar``, ``C``'de de yalnızca ``zar``
+bulunmuş olur.
+
+.. image:: _static/turetme-ortak-metot.png
+   :align: center
+   :alt: A sınıfında foo ve bar, B sınıfında tar, C sınıfında zar metotları bulunmaktadır
+
+Sınıf kütüphanelerinde bir dizi türetmelerle bir türetme şeması oluşabilir. Bu tür türetme şemalarında türemiş sınıflar
+taban sınıfların işlevlerine de sahip olurlar.
+
+Türetme Zincirleri ve Genelleşme-Özelleşme
+==========================================
+
+Türemiş sınıftan yeniden türetme yapılabilir. Bu durumda türemiş sınıf onun tüm taban sınıflarının işlevselliklerine
+sahip olur. Örneğin:
+
+.. image:: _static/turetme-zinciri-3-metot.png
+   :align: center
+   :alt: A (foo, bar), B (tar) ve C (zar) sınıflarından oluşan türetme zinciri
+
+Burada ``A`` sınıfında ``foo`` ve ``bar`` metotlarının, ``B`` sınıfında ``tar`` metodunun ve ``C`` sınıfında da ``zar``
+metodunun bulunduğunu varsayalım. ``A`` sınıfı türünden bir nesne yaratmış olalım:
+
+.. code-block:: python
+
+    a = A()
+
+Biz bu ``a`` nesnesi ile yalnızca ``foo`` ve ``bar`` metotlarını çağırabiliriz. Şimdi ``B`` sınıfı türünden bir nesne
+yaratalım:
+
+.. code-block:: python
+
+    b = B()
+
+Biz bu ``b`` sınıfı türünden nesne ile ``foo``, ``bar`` ve ``tar`` metotlarını çağırabiliriz. Şimdi de ``C`` sınıfı
+türünden bir nesne yaratmış olalım:
+
+.. code-block:: python
+
+    c = C()
+
+Burada biz ``c`` nesnesi ile artık ``foo``, ``bar``, ``tar`` ve ``zar`` metotlarını çağırabiliriz.
+
+Bir türetme şemasında yukarıya çıktıkça genelleşme, aşağıya indikçe özelleşme olur. Yani yukarıdaki sınıflar diğer
+sınıflarda olan ortak özellikleri barındırır. NYPT'de türetme ilişkisine İngilizce *is a* ilişkisi de denilmektedir.
+Örneğin *işçi bir çalışandır*. O zaman İşçi sınıfı Çalışan sınıfından türetilebilir. Ya da örneğin *kamyon bir
+taşıttır*, *otomobil bir taşıttır*, *motosiklet bir taşıttır*. O halde Kamyon sınıfı, Otomobil sınıfı ve Motosiklet
+sınıfı Taşıt sınıfından türetilebilir:
+
+.. image:: _static/turetme-tasit.png
+   :align: center
+   :alt: Kamyon, Otomobil ve Motosiklet sınıfları Taşıt sınıfından türetilmiştir
+
+Burada tüm taşıtların ortak özellikleri Taşıt sınıfında bulundurulabilir. Kamyon bir taşıttır. Taşıtların olması gereken
+özelliklerine sahiptir. Ancak kamyonun kamyon olmasından kaynaklanan ek özellikleri de vardır. Benzer biçimde Otomobil
+de bir taşıttır, Motosiklet de bir taşıttır. Bunlar diğer taşıtların özelliklerini barındırırlar ancak kendilerine özgü
+başka özelliklere de sahiptirler.
+
+Çoklu Türetme (Multiple Inheritance)
+====================================
+
+Bir sınıfın birden fazla sınıfa taban sınıflık yapması tamamen normal bir durumdur. Örneğin:
+
+.. image:: _static/turetme-iki-kol.png
+   :align: center
+   :alt: A sınıfı hem B hem de C sınıfının taban sınıfıdır
+
+Burada ``A`` hem ``B``'nin hem de ``C``'nin taban sınıfı durumundadır. Ancak bir sınıfın birden fazla taban sınıfa sahip
+olması durumu özel bir durumdur. Buna NYPT'de *çoklu türetme (multiple inheritance)* denilmektedir. Doğada çoklu türetme
+az olmasına karşın karşılaşılmaktadır. Örneğin:
+
+.. image:: _static/coklu-turetme-iki-taban.png
+   :align: center
+   :alt: C sınıfı A ve B sınıflarından çoklu türetilmiştir
+
+Burada ``C``'nin iki taban sınıfı vardır. ``C`` sınıfı ``A`` ve ``B`` sınıflarından çoklu türetilmiştir. Örneğin hava
+taşıtlarının ortak özellikleri bir sınıfla, deniz taşıtlarının ortak özellikleri başka bir sınıfla temsil edilmiş olsun.
+Hem havada hem de denizde giden bir taşıt bu iki sınıftan çoklu türetme yapılarak oluşturulabilir. Örneğin ``istream``
+sınıfı bir dosyadan okuma yapmak için, ``ostream`` sınıfı ise bir dosyaya yazma yapmak için oluşturulmuş olsun. Dosyadan
+hem okuma hem de yazma yapan bir sınıf bu iki sınıftan çoklu türetilerek oluşturulabilir.
+
+Bazı programlama dillerinde çoklu türetme yoktur. Örneğin Java ve C# dillerinde bir sınıf yalnızca tek bir sınıftan
+türetilebilir. Ancak C++, Python gibi bazı dillerde çoklu türetme bulunmaktadır.
+
+Türetme Örnekleri
+=================
+
+Şimdi türetme işlemlerine bazı örnekler vermek istiyoruz:
+
+- Bir personel takip programında iş yerinde çalışanlar görevlerine göre sınıflarla temsil ediliyor olsun. Tüm
+  çalışanların ortak birtakım özellikleri vardır. Örneğin çalışan hangi görevde olursa olsun onun bir ismi, telefon
+  numarası, sigorta bilgileri, departmanı gibi bilgileri vardır. İşte tüm bu ortak bilgiler tepedeki ``Employee`` isimli
+  bir taban sınıfta toplanabilir:
+
+  .. image:: _static/turetme-employee.png
+     :align: center
+     :alt: Employee sınıfından türeyen Worker, SalesPerson ve Manager; Manager sınıfından türeyen Executive
+
+  Burada işçi de, satış elemanı da yönetici de bir çalışandır. Öte yandan üst düzey yönetici (``Executive``) de bir
+  çeşit yöneticidir.
+
+- Bir satranç programında satranç taşları farklı sınıflarla temsil edilebilir. Ancak her taşın rengi gibi üzerine
+  oluşturduğu kare gibi diğerleriyle ortak özellikleri de vardır. İşte biz bu ortak özellikleri ``Figure`` isimli bir
+  sınıfta toplayabiliriz. Taş sınıflarını da bu ``Figure`` sınıfından türetebiliriz. Örneğin:
+
+  .. image:: _static/turetme-figure.png
+     :align: center
+     :alt: Pawn, Knight, Bishop, Rook, Queen ve King sınıfları Figure sınıfından türetilmiştir
+
+- Power Point benzeri bir program yazacak olalım. Bu programda birtakım şekiller oluşturulup sonra seçilerek işlem
+  yapılıyor olsun. Programda çeşitli şekiller kullanılıyor olabilir. Tüm bu şekillerin ortak birtakım özellikleri
+  vardır. Örneğin tüm şekillerin sınır çizgi renkleri, tüm şekillerin zemin renkleri, tüm şekillerin çizgi kalınlıkları
+  vardır. İşte bu şekillerin ortak özellikleri ``Shape`` isimli bir sınıfta toplanmış olabilir. Biz de diğer şekil
+  sınıflarını bu sınıftan türeterek oluşturabiliriz.
+
+  .. image:: _static/turetme-shape.png
+     :align: center
+     :alt: RectangleShape, EllipseShape ve LineShape sınıfları Shape sınıfından türetilmiştir
+
+- Pencereli programlar (GUI uygulamaları) yazmak için GUI kütüphaneleri (ya da framework'leri) kullanılmaktadır. GUI
+  uygulamalarında ekrandaki bağımsız kontrol edilebilen öğelere *pencere (window)* ya da *widget* denilmektedir. Her GUI
+  eleman bir penceredir. Dolayısıyla onların pencere olmasından kaynaklanan ortak özellikleri vardır. Örneğin pencere
+  hangi türden olursa olsun her pencerenin bir konuma, büyüklüğe, zemin rengine, bir yazıya ve başka çeşitli bilgilere
+  sahiptir. İşte GUI kütüphanelerinde çeşitli GUI elemanlar sınıflarla temsil edilmiştir. Ancak bu GUI elemanların ortak
+  özellikleri taban sınıflarda toplanmıştır. Örneğin .NET Forms isimli GUI kütüphanesinde tüm pencerelerin ortak
+  özellikleri ``Control`` isimli bir sınıfta toplanmıştır. Bazı GUI elemanları da birbirine benzemektedir. Yani onların
+  da ortak birtakım özellikleri ortaktır. İşte GUI kütüphanelerinde tipik olarak GUI elemanlara ilişkin sınıflar bir
+  türetme şeması biçiminde oluşturulurlar. Örneğin:
+
+  .. image:: _static/turetme-control.png
+     :align: center
+     :alt: Control, ButtonBase, ListControl ve alt sınıflarından oluşan GUI türetme şeması
+
+  Görüldüğü gibi ``Button`` (push button), ``CheckBox`` ve ``RadioButton`` GUI elemanlarının ortak özellikleri
+  ``ButtonBase`` sınıfında, ``ListBox`` ve ``ComboBox`` sınıflarının ortak özellikleri ise ``ListControl`` sınıfında
+  toplanmıştır. Tüm GUI elemanlarının ortak özellikleri ise en tepedeki ``Control`` sınıfında tutulmuştur. Tabii aslında
+  bu kütüphanede yukarıdakinden çok daha fazla sayıda GUI eleman ve dolayısıyla sınıf bulunmaktadır. Biz yalnızca
+  yukarıda bir fikir versin diye kütüphanenin küçük bir bölümünün temsilini verdik.
+
+Türetme Şemalarının Öğrenilmesi
+===============================
+
+Peki bir türetme şeması ile karşılaştığımızda oradaki sınıfları nereden başlayarak öğrenmeliyiz? En makul başlangıç yeri
+en tepedeki taban sınıf olabilir. Bu sınıf ne de olsa tüm türemiş sınıflardaki ortak özellikleri yansıtmaktadır.
+Genelden özele giderek kütüphaneyi öğrenmek daha uygun olabilmektedir.
+
+Çağrışım İlişkisi (Association)
+===============================
+
+Sınıflararası son ilişki biçimine *çağrışım ilişkisi (association)* denilmektedir. Çağrışım ilişkisinde bir sınıf
+nesnesi başka bir nesneyi kullanır. Ancak bu kullanma yüzeyseldir. Bünyesine katarak bir kullanma değildir. Örneğin
+Taksi sınıfı Müşteri sınıfını kullanır. Ancak Taksi ile Şoför arasındaki ilişki birleşme ilişkisiyken Taksi ile Müşteri
+arasındaki ilişki çağrışım ilişkisidir. Çağrışım ilişkisi yüzeysel bir ilişkidir. Örneğin bir sınıf diğer sınıfı
+yalnızca bir metodunda kullanıyorsa, bünyesine katarak kullanmıyorsa burada bir çağrışım ilişkisinden bahsedilebilir.
+Örneğin Hastane sınıfı reklam yapılacağı zaman ReklamŞirketi sınıfını kullanıyor olabilir.
+
+Çağrışım ilişkisi UML sınıf diyagramlarında kullanan sınıftan kullanılan sınıfa çekilen ince bir ok ile temsil
+edilmektedir.
+
+Türetme İlişkisinin Python'da Oluşturulması
+===========================================
+
+İçerme ilişkisi, birleşme ilişkisi ve çağrışım ilişkisi şimdiye kadar görmüş olduğumuz bilgilerle oluşturulabilmektedir.
+Ancak türetme ilişkisi ayrı bir sentaks ile oluşturulmaktadır. Biz de şimdi Python'da türetme ilişkisinin oluşturulması
+ve kullanılması üzerinde duracağız.
+
+Python'da Türetme Sentaksı
+==========================
+
+Python'da türetme sentaksının genel biçimi şöyledir:
+
+.. code-block:: text
+
+    class <türemiş_sınıf_ismi>(<taban_sınıf_listesi>):
+        pass
+
+Genel biçimden de görüldüğü gibi sınıf tanımlamasında sınıf isminden sonra parantezler içerisinde taban sınıflar
+belirtilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        pass
+
+    class B(A):
+        pass
+
+Burada ``B`` sınıfı ``A`` sınıfından türetilmiş durumdadır. Python çoklu türetmeyi desteklediği için bir sınıf birden
+fazla sınıftan türetilebilir. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        pass
+
+    class B:
+        pass
+
+    class C(A, B):
+        pass
+
+Burada ``C`` sınıfı hem ``A`` sınıfından hem de ``B`` sınıfından türetilmiştir.
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+        def bar(self):
+            print('A.bar')
+
+    class B(A):
+        def tar(self):
+            print('B.tar')
+
+    b = B()
+
+    b.foo()
+    b.bar()
+    b.tar()
+
+Türetmede Kod Tekrarının Elimine Edilmesi
+=========================================
+
+Türetme ilişkisinde türemiş sınıf taban sınıfı kullanmaktadır. Taban sınıf türemiş sınıfı kullanmamaktadır. Aşağıdaki
+örnekte ``B`` ve ``C`` sınıflarının ortak elemanları ``A`` taban sınıfında toplanmış ve kod tekrarı bu sayede elimine
+edilmiştir. Bu türetmeyi şöyle gösterebiliriz:
+
+.. image:: _static/turetme-iki-kol.png
+   :align: center
+   :alt: B ve C sınıfları A sınıfından türetilmiştir
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('foo')
+
+    class B(A):
+        def bar(self):
+            print('tar')
+
+    class C(A):
+        def tar(self):
+            print('tar')
+
+Burada biz ``B`` sınıfı türünden bir nesneyle ``A``'nın ve ``B``'nin metotlarını çağırabiliriz. ``C`` sınıfı türünden
+bir nesneyle de ``C``'nin ve ``A``'nın metotlarını çağırabiliriz. Örneğin:
+
+.. code-block:: python
+
+    b = B()
+
+    b.foo()
+    b.bar()
+
+    c = C()
+
+    c.foo()
+    c.tar()
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('foo')
+
+    class B(A):
+        def bar(self):
+            print('tar')
+
+    class C(A):
+        def tar(self):
+            print('tar')
+
+    b = B()
+
+    b.foo()
+    b.bar()
+
+    c = C()
+
+    c.foo()
+    c.tar()
+
+Türetmede init Metodunun Çağrılması
+===================================
+
+Anımsanacağı gibi nesnelerin öznitelikleri tipik olarak ``__init__`` metotlarında yaratılmaktadır. Türemiş sınıf
+türünden bir nesne yaratıldığında eğer türemiş sınıfın ``__init__`` metodu yazılmışsa türemiş sınıfın ``__init__``
+metodu otomatik çağrılır. Ancak türemiş sınıfın ``__init__`` metodu yazılmamışsa bu durumda taban sınıfın ``__init__``
+metodu çağrılmaktadır. Türemiş sınıfın ``__init__`` metodunun türetmeyi yapan programcı tarafından yazılmış olduğunu
+varsayalım. Bu durumda türemiş sınıf türünden bir nesne yaratıldığında türemiş sınıfın ``__init__`` metodu
+çağrılacaktır. Taban sınıfın ``__init__`` metodu çağrılmayacaktır. Oysa taban sınıfın ``__init__`` metodunun içerisinde
+taban sınıf için gerekebilecek birtakım şeyler yapılmış olabilir. İşte türemiş sınıf türünden nesne yaratıldığında
+türemiş sınıfın ``__init__`` metodunun çağrılması ancak taban sınıfın ``__init__`` metodunun çağrılmaması önemli
+sorunlara yol açabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            self.x = 10
+
+        def dispA(self):
+            print(self.x)
+
+    class B(A):
+        def __init__(self):
+            self.y = 20
+
+        def dispB(self):
+            print(self.y)
+
+
+    a = A()
+    a.dispA()           # sorun yok! nesnenin x özniteliği yaratılmış durumda
+
+    b = B()
+    b.dispA()           # dikkat! nesnenin bir x örnek özniteliği yaratılmamış!
+    b.dispB()
+
+Burada ``A`` sınıfı türünden nesne yaratıldığında ``A`` sınıfının ``__init__`` metodu çağrılmaktadır. Bu metotta nesne
+içerisinde ``x`` isimli bir özniteliğin yaratıldığını görüyorsunuz. ``dispA`` metodu da bu özniteliği kullanmaktadır.
+Ancak ``B`` nesnesi yaratıldığında yalnızca ``B`` sınıfının ``__init__`` metodu çağrılır. Ancak türemiş sınıf nesnesi
+taban sınıf gibi de kullanılabildiğine göre bu ``B`` nesnesi ile ``A`` sınıfının ``dispA`` metodu çağrıldığında sorun
+ortaya çıkacaktır. Çünkü ``A`` sınıfının ``__init__`` metodu çağrılmadığı için ``x`` özniteliği nesnede yaratılmamıştır.
+
+Yukarıdaki sorun tam olarak neden kaynaklanmaktadır? Eğer türemiş sınıfın ``__init__`` metodu taban sınıfın ``__init__``
+metodunu çağırsaydı böyle bir sorun oluşmayacaktı. Çünkü bu durumda yorumlayıcı türemiş sınıfın ``__init__`` metodunu
+otomatik çağıracaktı. Türemiş sınıfın ``__init__`` metodu da taban sınıfın ``__init__`` metodunu çağırdığı için sorun
+oluşmayacaktı. Daha önceden de belirttiğimiz gibi Python'daki ``__init__`` metodu C++, Java ve C# gibi dillerdeki
+*constructor* metotlarına karşılık gelmektedir. Ancak bu dillerde türemiş sınıfların *constructor* metotları taban
+sınıfın *constructor* metotlarını zaten otomatik çağırmaktadır. Böylece bu dillerde yukarıdaki sorun ortaya
+çıkmamaktadır. Ancak Python'da böyle bir otomatik çağırma yoktur. Yani Python'da programcı türemiş sınıfın ``__init__``
+metodu içerisinde taban sınıfın ``__init__`` metodunu kendisi açıkça çağırmalıdır. Peki bu nasıl yapılacaktır? Çağrı
+aşağıdaki gibi yapılamaz:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            self.a = 10
+
+        def dispA(self):
+            print(self.a)
+
+    class B(A):
+        def __init__(self):
+            self.__init__()         # dikkat metot kendi kendisini çağırıyor!
+            self.b = 20
+
+    b = B()
+    b.dispA()
+
+Burada ``B`` sınıfının ``__init__`` metodu yine kendisini çağırmaktadır. Bir fonksiyonun ya da metodun kendisi
+çağırmasına *özyineleme (recursion)* denilmektedir. Çağırmanın açıkça taban sınıf ismi belirtilerek alternatif yöntemle
+yapılması gerekir:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            self.a = 10
+
+        def dispA(self):
+            print(self.a)
+
+    class B(A):
+        def __init__(self):
+            A.__init__(self)        # açıkça A'nın __init__ metodunun çağrıldığı anlaşılıyor
+            self.b = 20
+
+    b = B()
+    b.dispA()       # geçerli, sorun yok
+
+Peki türemiş sınıfın ``__init__`` metodu taban sınıfın ``__init__`` metodunu nerede çağırmalıdır? İşte en normal olan ve
+uygun durum türemiş sınıfın ``__init__`` metodunun taban sınıfın ``__init__`` metodunu hemen türemiş sınıfın
+``__init__`` metodunun başında çağırmasıdır. Çünkü önce nesnenin taban sınıf kısmının ilkdeğer alması normal olan
+durumdur. Ne de olsa türemiş sınıf taban sınıfı kullanabilmektedir.
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            self.a = 10
+
+        def dispA(self):
+            print(self.a)
+
+    class B(A):
+        def __init__(self):
+            A.__init__(self)
+            self.b = 20
+
+        def dispB(self):
+            print(self.b)
+
+    b = B()
+    b.dispA()
+    b.dispB()
+
+Doğrudan ve Dolaylı Taban Sınıflar
+==================================
+
+Bir sınıfın *taban sınıfları (base classes)* denildiğinde onun yukarıya doğru tüm taban sınıfları anlaşılmalıdır. Ancak
+sınıfın *doğrudan taban sınıfları (direct base classes)* denildiğinde sınıfın hemen bir yukarısındaki taban sınıflar
+anlaşılmalıdır. Sınıfın *dolaylı taban sınıfları (indirect base classes)* ise sınıfın doğrudan taban sınıflarının taban
+sınıflarıdır. Örneğin aşağıdaki gibi bir türetme şeması olsun:
+
+.. image:: _static/turetme-zinciri-4.png
+   :align: center
+   :alt: D sınıfı C sınıfından, C sınıfı B sınıfından, B sınıfı A sınıfından türetilmiştir
+
+Burada ``D``'nin taban sınıfları ``C``, ``B`` ve ``A``'dır. ``D``'nin doğrudan taban sınıfı ``C``'dir. ``D``'nin dolaylı
+taban sınıfları ``A`` ve ``B``'dir.
+
+Yalnızca Doğrudan Taban Sınıfların init Metotlarının Çağrılması
+===============================================================
+
+Python'da türemiş sınıfın taban sınıfın ``__init__`` metodunu çağırması gerektiğini belirtmiştik. İşte türemiş sınıflar
+tüm taban sınıfların ``__init__`` metotlarını çağırmamalıdır. Yalnızca doğrudan taban sınıflarının ``__init__``
+metotlarını çağırmalıdır. Zaten her sınıf kendi doğrudan taban sınıflarının ``__init__`` metotlarını çağırınca tüm taban
+sınıfların ``__init__`` metotları çağrılmış olur. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            pass
+
+    class B(A):
+        def __init__(self):
+            A.__init__(self)
+            pass
+
+    class C(B):
+        def __init__(self):
+            B.__init__(self)
+            pass
+
+    c = C()
+
+Burada ``C`` sınıfı türünden bir nesne yaratıldığında aslında ``A``, ``B``, ``C`` sırasına göre sınıfların ``__init__``
+metotları çağrılacaktır. Ancak çoklu türetmeler söz konusu olduğunda dikkat edilmesi gereken başka noktalar da vardır.
+İzleyen paragraflarda MRO (Member Resolution Order) sırası hakkında bilgiler vereceğiz.
+
+Taban Sınıfla Türemiş Sınıfın Aynı İsimli Metotları
+===================================================
+
+Taban sınıfla türemiş sınıf aynı isimli metotlara sahip olabilir. Bu durumda bu metotlar hangi sınıf türünden nesneyle
+çağrılmışsa o sınıfın aynı isimli metodu çağrılmış olur. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+
+Burada hem ``A`` sınıfının hem de ``B`` sınıfının ``foo`` isimli metotları vardır. Biz ``B`` sınıfı türünden bir
+nesneyle ``foo`` metodunu çağırırsak ``B`` sınıfının ``foo`` metodu, ``A`` sınıfı türünden bir nesneyle ``foo`` metodunu
+çağırırsak ``A`` sınıfının ``foo`` metodu çağrılacaktır. Taban sınıfın türemiş sınıfı kullanamadığına, türemiş sınıfın
+taban sınıfı kullanabildiğine dikkat ediniz.
+
+.. code-block:: python
+
+    b = B()
+    b.foo()     # b nesnesi B sınıfı türünden olduğu için B.foo çağrılır
+
+    a = A()
+    a.foo()     # A.foo çağrılır, zaten taban sınıf türemiş sınıfa erişemez!
+
+Eğer biz türemiş sınıf türünden bir değişkenle türemiş sınıfın değil de taban sınıfın aynı isimli metodunu çağırmak
+istersek alternatif çağırma biçimini kullanmalıyız. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+
+    b = B()
+
+    b.foo()     # türemiş sınıftaki foo metodu çağrılır
+    A.foo(b)    # taban sınıftaki foo metodu çağrılır
+
+Override ve Augmentation
+========================
+
+Taban sınıftaki bir metodun türemiş sınıfta aynı isimle yeniden yazılmasına NYPT'de *taban sınıftaki metodun override
+edilmesi* denilmektedir. Override terimi pek çok dilde *çokbiçimli (polymorphic)* mekanizma için kullanılmaktadır.
+
+Bazen programcı kasten taban sınıftaki metot ile aynı isimli metodu türemiş sınıfta yazmak isteyebilir. Böylece türemiş
+sınıf türünden bir değişkenle bu metot çağrıldığında türemiş sınıfın metodu çağrılır. İşte türemiş sınıfın metodu
+içerisinde de programcı taban sınıfın aynı isimli metodunu çağırabilmektedir. Böylece asıl işlevselliği taban sınıftaki
+metot yapar. Ancak programcı bunu türemiş sınıfta genişletilmiş olur. Buna NYPT'te de *augmentation (artırma)*
+denilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print("B.foo araya girerek A.foo'ya eklemeler yapıyor")
+            A.foo(self)
+
+    b = B()
+
+    b.foo()
+
+Python'da Çoklu Türetme
+=======================
+
+Yukarıda da belirtildiği gibi Python'da çoklu türetme vardır. Ancak Java ve C# gibi bazı dillerde çoklu türetme
+yapılamamaktadır. Fakat örneğin C++'ta ve Object Pascal'da da çoklu türetme bulunmaktadır. Çoklu türetmede türemiş sınıf
+türünden bir değişkenle hem türemiş sınıf metotları hem de onun tüm taban sınıf metotları çağrılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B:
+        def bar(self):
+            print('B.bar')
+
+    class C(A, B):
+        def tar(self):
+            print('C.tar')
+
+    c = C()
+
+    c.tar()
+    c.bar()
+    c.foo()
+
+Burada ``C`` sınıfı türünden bir değişkenle hem ``C``'nin hem ``A``'nın hem de ``B``'nin metotları çağrılabilmektedir.
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B:
+        def bar(self):
+            print('B.bar')
+
+    class C(A, B):
+        def tar(self):
+            print('C.tar')
+
+    c = C()
+
+    c.foo()
+    c.bar()
+    c.tar()
+
+Çoklu Türetmede init Metotlarının Çağrılması
+============================================
+
+Anımsanacağı gibi türemiş sınıfın ``__init__`` metodunun kendi doğrudan taban sınıflarının ``__init__`` metotlarını
+çağırması gerekiyordu. İşte çoklu türetmede türemiş sınıf bütün doğrudan taban sınıflarının ``__init__`` metotlarını
+çağırmalıdır. Örneğin aşağıdaki gibi bir türetme söz konusu olsun:
+
+.. image:: _static/coklu-turetme-iki-taban.png
+   :align: center
+   :alt: C sınıfı A ve B sınıflarından çoklu türetilmiştir
+
+Burada ``C`` sınıfının ``__init__`` metodunun hem ``A`` sınıfının hem de ``B`` sınıfının ``__init__`` metotlarını
+çağırması gerekir. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            self.x = 10
+            print('A.__init__')
+
+        def dispA(self):
+            print(self.x)
+
+    class B:
+        def __init__(self):
+            self.y = 20
+            print('B.__init__')
+
+        def dispB(self):
+            print(self.y)
+
+    class C(A, B):
+        def __init__(self):
+            A.__init__(self)
+            B.__init__(self)
+            self.c = 30
+            print('C.__init__')
+
+        def dispC(self):
+            print(self.c)
+
+    c = C()
+
+    c.dispA()
+    c.dispB()
+    c.dispC()
+
+Çoklu Türetmede İsim Araması
+============================
+
+Peki çoklu türetmede isim araması hangi sıraya göre yapılmaktadır? Örneğin aşağıdaki gibi bir türetme söz konusu olsun:
+
+.. image:: _static/coklu-turetme-iki-taban.png
+   :align: center
+   :alt: C sınıfı A ve B sınıflarından çoklu türetilmiştir
+
+Burada ``C`` sınıfı ``A`` ve ``B``'den çoklu türetilmiştir. Şimdi ``A`` ve ``B`` sınıflarında ``foo`` metodunun
+bulunduğunu ancak ``C`` sınıfında ``foo`` metodunun bulunmadığını varsayalım. Bu durumda ``C`` sınıfı türünden bir
+değişkenle ``foo`` metodu çağrıldığında hangi ``foo`` metodu çağrılacaktır? Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B:
+        def foo(self):
+            print('B.foo')
+
+    class C(A, B):
+        pass
+
+    c = C()
+
+    c.foo()     # hangi foo metodu çağrılır?
+
+Python'da genel olarak bu tür durumlarda çoklu türetmede belirtilen sıra önemli olmaktadır. Yani yorumlayıcı türetme
+parantezinde belirtilen sırada taban sınıflarda arama yapar. Yukarıdaki örnekte ``A`` sınıfının ``foo`` metodu
+çağrılacaktır. Ancak bu konunun bazı ayrıntıları vardır. İzleyen paragraflarda bu ayrıntılar üzerinde duracağız.
+
+Baklava Tarzı Türetme ve MRO
+============================
+
+Türetme şemaları bazen oldukça karışık olabilmektedir. Özellikle baklava (diamond) tarzı türetmeler kişilerin kafalarını
+karıştırabilmektedir. Baklava tarzı türetme iki koldan ilerlenip birleşerek devam eden türetme şemalarına denilmektedir.
+Örneğin:
+
+.. image:: _static/baklava-turetme.png
+   :align: center
+   :alt: Baklava biçiminde türetme şeması: B ve C sınıfları A sınıfından, D sınıfı B ve C sınıflarından türetilmiştir
+
+Bu tür karmaşık türetme şemalarında metotların aranma sırasına Python'da MRO (Member Resolution Order) denilmektedir.
+
+MRO Sırasına Bir Örnek
+======================
+
+Aşağıdaki gibi bir türetme şeması söz konusu olsun. Bu şemadaki bazı sınıflarda ``foo`` isimli metotların bulunuyor
+olduğunu varsayalım:
+
+.. image:: _static/karmasik-turetme.png
+   :align: center
+   :alt: A ve B kollarından E sınıfına inen türetme şeması; A, B ve D sınıflarında foo metodu bulunmaktadır
+
+Burada ``E`` sınıfı türünden bir değişkenle ``foo`` metodunun çağrıldığını düşünelim:
+
+.. code-block:: python
+
+    e = E()
+
+    e.foo()
+
+Hangi sınıfın ``foo`` metodu çağrılacaktır? İşte kaba kural taban sınıf kollarından sırasıyla aşağıdan yukarıya doğru
+arama yapılmasıdır. Yani arama ``E``, ``C``, ``A``, ``D``, ``B`` sırasına göre yapılacaktır. Başka bir deyişle ``E``
+sınıfı için MRO sırası bu biçimdedir. Örneğimizde ``foo`` metodunun ilk bulunduğu sınıf ``A``'dır. Bu nedenle ``A``
+sınıfının ``foo`` metodu çağrılacaktır. Bu örnekte ``E`` sınıfında taban sınıflar önce ``E`` sonra ``C`` biçiminde
+belirtilmiş olsaydı ``E`` sınıfının ``foo`` metodu çağrılırdı.
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B:
+        def foo(self):
+            print('B.foo')
+
+    class C(A):
+        pass
+
+    class E(B):
+        def foo(self):
+            print('E.foo')
+
+    class D(C, E):
+        pass
+
+    d = D()
+    d.foo()
+
+Baklava Biçiminde Türetmede init Sorunu
+=======================================
+
+Baklava (diamond) biçimindeki çoklu türetme şemasında her sınıfın kendi doğrudan taban sınıflarının ``__init__``
+metotlarını çağırması önemli bir soruna yol açmaktadır. Aşağıda baklava biçiminde bir türetme şeması görüyorsunuz:
+
+.. image:: _static/baklava-turetme.png
+   :align: center
+   :alt: Baklava biçiminde türetme şeması: B ve C sınıfları A sınıfından, D sınıfı B ve C sınıflarından türetilmiştir
+
+Burada her sınıfın ``__init__`` metodu kendi doğrudan taban sınıfının ``__init__`` metodunu çağırdığında ``A`` sınıfının
+``__init__`` metodu iki kez çağrılmış olur. Bir sınıfın ``__init__`` metodunun iki kez çağrılması bazen sorunlara yol
+açmayabilir ancak bazen sorunlara yol açabilir. Bunun bir biçimde engellenmesi gerekir. C++'ta bu problem *virtual base
+class* denilen bir kavramla çözülmeye çalışılmıştır. Python'da bu problemin nasıl çözüldüğü izleyen paragraflarda ele
+alınmaktadır.
+
+Buradaki belirttiğimiz soruna ilişkin örnek aşağıda verilmiştir. Bu programı çalıştırarak ``A`` sınıfının ``__init__``
+metodunun iki kez çağrıldığını gözlemleyiniz.
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            print('A.__init__')
+
+    class B(A):
+        def __init__(self):
+            A.__init__(self)
+            print('B.__init__')
+
+    class C(A):
+        def __init__(self):
+            A.__init__(self)
+            print('C.__init__')
+
+    class D(B, C):
+        def __init__(self):
+            B.__init__(self)
+            C.__init__(self)
+            print('D.__init__')
+
+    d = D()
+
+MRO Sırasının Belirlenmesi
+==========================
+
+Yukarıda da belirttiğimiz gibi türetme durumlarında taban sınıflarda aynı isimli metotlar varsa isim araması kabaca
+aşağıdan yukarıya doğru yapılmaktadır. Ancak çoklu türetme söz konusu olduğunda taban sınıfların belirtilme sırasına
+göre kollarda aşağıdan yukarıya doğru arama yapılır. Örneğin:
+
+.. image:: _static/turetme-mro-d-c.png
+   :align: center
+   :alt: C sınıfı A ve B sınıflarından, D sınıfı C sınıfından türetilmiştir
+
+Böyle bir türetme şemasında aşağıdaki gibi bir ``foo`` metodu çağrılmış olsun:
+
+.. code-block:: python
+
+    d = D()
+
+    d.foo()
+
+Burada önce ``D`` sınıfına bakılacaktır. Çünkü metot çağrılmasında kullanılan nesne ``D`` sınıfı türündendir. Peki
+``D``'de ``foo`` yoksa ne olacaktır? Bu durumda ``C``'ye bakılacaktır. Peki ya ``C``'de yoksa ne olacaktır? Önce sol
+koldan yukarıya doğru sonra sağ koldan yukarıya doğru arama yapılacaktır. Yani ``D`` sınıfı için buradaki MRO sırası
+``D``, ``C``, ``A``, ``B`` biçimindedir. Örneğin:
+
+.. image:: _static/turetme-mro-e.png
+   :align: center
+   :alt: B sınıfı A sınıfından, D sınıfı B ve C sınıflarından, E sınıfı D sınıfından türetilmiştir
+
+``E`` sınıfı için buradaki MRO sırası ``E``, ``D``, ``B``, ``A``, ``C``, ``object`` biçimindedir. (``object`` sınıfı
+izleyen paragraflarda ele alınacaktır.)
+
+Bir sınıfın MRO sırası ``type`` sınıfının ``__mro__`` örnek özniteliği ile elde edilmektedir. (Sınıf isimlerinin aslında
+``type`` sınıfı türünden birer nesne belirttiğine dikkat ediniz.) Örneğin yukarıdaki şemada ``E`` sınıfının MRO sırası
+``E.__mro__`` ifadesiyle elde edilebilmektedir. ``type`` sınıfının ``__mro__`` örnek özniteliği aramaların yapılacağı
+sınıflara ilişkin ``type`` nesnelerinden oluşan bir demet vermektedir. Karmaşık türetmelerde isimlerin arama sırası için
+``__mro__`` özniteliğine başvurabilirsiniz.
+
+Ayrıca ``type`` sınıfının ``mro`` isimli bir örnek metodu da vardır. Aslında ``type`` nesnesi yaratılırken bu metot
+çağrılıp buradan elde edilen değer ``__mro__`` değişkenine atanmaktadır. Bu durumda örneğin biz ``E.__mro__`` yerine
+``E.mro()`` çağrısını da uygulayabiliriz.
+
+.. code-block:: python
+
+    class A:
+        pass
+
+    class B(A):
+        pass
+
+    class C:
+        pass
+
+    class D(B, C):
+        pass
+
+    class E(D):
+        pass
+
+    print(E.__mro__)
+
+Ayrıca MRO sırası ``inspect`` modülündeki ``getmro`` fonksiyonuyla da elde edilebilmektedir. Bu fonksiyona biz bir sınıf
+ismini (yani ``type`` nesnesini) veririz. Fonksiyon da bize yine MRO sırasını bir demet biçiminde verir. Örneğin:
+
+.. code-block:: python
+
+    import inspect
+
+    t = inspect.getmro(E)
+    print(t)
+
+Tabii ``getmro`` fonksiyonu şöyle yazılmıştır:
+
+.. code-block:: python
+
+    def getmro(cls):
+        return cls.__mro__
+
+Genel MRO Kuralı
+================
+
+Genel olarak MRO sırası şu biçimdedir:
+
+- Eğer çoklu türetme yoksa aşağıdan yukarıya doğrudur.
+
+- Eğer çoklu türetme varsa soldan sağa taban sınıflarda aşağıdan yukarıya doğru bir kol bitirildikten sonra diğerine
+  geçilecek biçimdedir. Örneğin:
+
+  .. image:: _static/turetme-mro-g.png
+     :align: center
+     :alt: F sınıfı C ve E sınıflarından, G sınıfı F sınıfından türetilmiştir
+
+Burada ``G``'nin MRO sırası şöyle olacaktır: ``G``, ``F``, ``C``, ``B``, ``A``, ``E``, ``D``, ``object`` (``object``
+sınıfı izleyen paragraflarda ele alınacaktır.)
+
+MRO Sırası ve İsim Araması
+==========================
+
+Yukarıda da belirttiğimiz gibi MRO sırası isim aramasında etkili olmaktadır. Bir sınıf türünden değişkenle ya da sınıf
+ismi kullanılarak nokta operatörü ile bir isim belirtildiğinde bu isim sırasıyla hangi sınıflarda aranacağına MRO sırası
+denilmektedir. Tabii isim bulunursa arama devam etmez. Örneğin:
+
+.. image:: _static/turetme-mro-e.png
+   :align: center
+   :alt: B sınıfı A sınıfından, D sınıfı B ve C sınıflarından, E sınıfı D sınıfından türetilmiştir
+
+.. code-block:: python
+
+    e = E()
+
+    e.foo()
+
+Burada ``foo``'nun yalnızca ``A`` ve ``C`` sınıflarında bulunduğunu varsayalım. Çağrılan ``foo`` hangi ``foo``'dur? İşte
+bu durum ``E``'nin MRO sırası ile ilgilidir. ``E``'nin MRO sırası ise şöyledir: ``E``, ``D``, ``B``, ``A``, ``C``,
+``object``. (``object`` sınıfı izleyen paragraflarda ele alınacaktır.) Bu MRO sırası ise şu anlama gelmektedir: *İsim
+önce E'de aranır, bulamazsa D'de aranır, bulamazsa B'de aranır, bulunamazsa A'da aranır, orada da bulunamazsa C'de
+aranır.*
+
+Baklava Biçimindeki Türetmede MRO Sırası
+========================================
+
+Baklava biçimindeki türetme şemalarında tepedeki taban sınıf ortak olduğu için durum biraz ilginç hale gelmektedir.
+Örneğin:
+
+.. image:: _static/baklava-turetme.png
+   :align: center
+   :alt: Baklava biçiminde türetme şeması: B ve C sınıfları A sınıfından, D sınıfı B ve C sınıflarından türetilmiştir
+
+Normal olarak buradaki ``D`` sınıfının MRO sırasının sanki ``D``, ``B``, ``A``, ``C``, ``A`` gibi olması gerektiğini
+düşünebilirsiniz. Ancak MRO sırasında her zaman bir sınıftan bir tane bulunmaktadır. Burada ``D`` sınıfının MRO sırası
+şöyledir: ``D``, ``B``, ``C``, ``A``, ``object``.
+
+.. code-block:: python
+
+    class A:
+        pass
+
+    class B(A):
+        pass
+
+    class C(A):
+        pass
+
+    class D(B, C):
+        pass
+
+    print(D.__mro__)
+
+Peki yukarıdaki türetme şemasında ``A`` da ``X`` sınıfından türetilseydi ``D`` sınıfının MRO sırası nasıl olurdu?
+
+.. image:: _static/baklava-turetme-x.png
+   :align: center
+   :alt: A sınıfı X sınıfından türetilmiş baklava biçiminde türetme şeması
+
+İşte bu durumda ``D`` sınıfının MRO sırası ``D``, ``B``, ``C``, ``A``, ``X``, ``object`` biçiminde olacaktır.
+
+Biz burada MRO sırasına ilişkin sezgisel açıklamalar yaptık. Eğer tereddütte kalırsanız program içerisinde MRO sırasını
+yukarıda bizim yaptığımız gibi kontrol edebilirsiniz.
+
+object Sınıfı
+=============
+
+*Her şey bir çeşit nesne* olduğuna göre Python'da tüm sınıflar aslında doğrudan ya da dolaylı olarak ``object`` isimli
+bir sınıftan türetilmiş durumdadır. Biz bir sınıfta taban sınıf belirtmezsek Python yorumlayıcısı onun ``object``
+sınıftan türetildiğini varsaymaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+Burada ``Sample`` sınıfı ``object`` sınıfından türetilmiştir. Tabii biz bunu açıkça da belirtebilirdik:
+
+.. code-block:: python
+
+    class Sample(object):
+        pass
+
+Örneğin:
+
+.. code-block:: python
+
+    class A:
+        pass
+
+    class B(A):
+        pass
+
+Burada ``B`` sınıfı ``A`` sınıfından ``A`` sınıfı da ``object`` sınıfından türetilmiştir. İşte böyle yukarıya
+çıktığımızda her zaman tepede ``object`` sınıfıyla karşılaşırız. Yani *her sınıf doğrudan ya da dolaylı olarak object
+sınıfından türetilmiş* durumdadır.
+
+Peki ``object`` sınıfının içerisinde neler vardır? İşte ``object`` sınıfının içerisinde her nesne için geçerli
+olabilecek metotlar bulunmaktadır.
+
+Biz çizimlerde ve gösterimlerde kolaylık sağlamak amacıyla türetme durumlarında en tepedeki ``object`` sınıfını
+göstermedik ve göstermeyeceğiz. Ancak aslında türetme şemasının en tepesinde bu ``object`` sınıfı bulunmaktadır.
+
+Doğrudan Taban Sınıfların Elde Edilmesi
+=======================================
+
+Bir sınıfın doğrudan taban sınıfları bir demet halinde ``type`` sınıfının ``__bases__`` örnek özniteliği ile elde
+edilebilir. Yani biz bir sınıf ismi ile ``__bases__`` özniteliğini kullanırsak o sınıfın doğrudan taban sınıflarını elde
+ederiz. Örneğin:
+
+.. code-block:: pycon
+
+    >>> class A:
+    ...     pass
+    ...
+    >>> class B(A):
+    ...     pass
+    ...
+    >>> B.__bases__
+    (<class '__main__.A'>,)
+    >>> class C:
+    ...     pass
+    ...
+    >>> class D(C, B):
+    ...     pass
+    ...
+    >>> D.__bases__
+    (<class '__main__.C'>, <class '__main__.B'>)
+
+Override Etme ve Taban Sınıf Metodunun Çağrılması
+=================================================
+
+Daha önceden de belirttiğimiz gibi NYPT'de taban sınıftaki bir metodun türemiş sınıfta aynı isimle yeniden yazılmasına
+*taban sınıftaki metodun türemiş sınıfta override edilmesi* denilmektedir. Override etme durumunda MRO sırasına göre
+türemiş sınıf türünden bir değişken ile aynı isimli metot çağrıldığında türemiş sınıfın metodu çağrılır. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+
+    b = B()
+    b.foo()     # B.foo çağrılır
+
+Bu örnekte biz ``b`` değişkeni ile ``A``'daki ``foo`` metodunu çağırmak istersek alternatif çağrım sentaksını
+kullanabiliriz. Örneğin:
+
+.. code-block:: python
+
+    A.foo(b)
+
+NYPT'de taban sınıftaki metodu override eden programcı o metoda birtakım eklemeler yapmak isteyebilir. Bu nedenle bazı
+eklemeler sonrasında taban sınıftaki metodu da çağırmak isteyebilir. Daha önceden de bunun ``self`` parametresi ile
+yapılamayacağını görmüştük:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+            self.foo()          # dikkat! özyineleme
+
+Burada ``B``'deki ``foo`` metodu ``self.foo()`` çağrısı ile ``A``'daki ``foo`` metodunu çağırmamaktadır. Kendi kendini
+çağırmaktadır. O halde burada da alternatif çağrının kullanılması gerekir:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+            A.foo(self)
+
+Biz bu durumu daha önce incelemiştik. Türemiş sınıfın ``__init__`` metodunun taban sınıfın ``__init__`` metodunu
+çağırmak zorunda olduğunu anımsayınız. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            self.x = 10
+
+    class B(A):
+        def __init__(self):
+            A.__init__(self)
+            self.y = 20
+
+    b = B()
+    print(b.x, b.y)
+
+Baklava tarzı türetmelerdeki önemli problemden de bahsetmiştik:
+
+.. image:: _static/baklava-turetme.png
+   :align: center
+   :alt: Baklava biçiminde türetme şeması: B ve C sınıfları A sınıfından, D sınıfı B ve C sınıflarından türetilmiştir
+
+Burada ``B`` sınıfını yazan kişi mecburen ``B`` sınıfının ``__init__`` metodu içerisinde ``A`` sınıfının ``__init__``
+metodunu çağıracaktır. Aynı durum ``C`` sınıfını yazan kişi için de geçerlidir. ``D`` sınıfını yazan kişi de mecburen
+``B`` ve ``C`` sınıflarının ``__init__`` metodunu çağıracaktır. Bu durumda ``A`` sınıfının ``__init__`` metodu iki kere
+çağrılmış olur bu da programın çökmesine ya da yanlış çalışmasına yol açabilir. Aşağıdaki örnekle bunu yeniden test
+ediniz:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            print('A.__init__')
+
+    class B(A):
+        def __init__(self):
+            A.__init__(self)
+            print('B.__init__')
+
+    class C(A):
+        def __init__(self):
+            A.__init__(self)
+            print('C.__init__')
+
+    class D(B, C):
+        def __init__(self):
+            B.__init__(self)
+            C.__init__(self)
+
+    d = D()
+
+Burada ekrana şunlar çıkacaktır:
+
+.. code-block:: text
+
+    A.__init__
+    B.__init__
+    A.__init__
+    C.__init__
+
+İşte bu tür baklava biçiminde yapılan türetmelerde tepedeki taban sınıfın ``__init__`` metodunun iki kere çağrılmasını
+engellemek için ``super`` isimli bir fonksiyon bulundurulmuştur.
+
+super Fonksiyonu
+================
+
+``super`` fonksiyonu built-in bir fonksiyondur. İki kullanım biçimi vardır:
+
+.. code-block:: text
+
+    super(sınıf_ismi, değişken_ismi)
+    super()
+
+Yani ``super`` fonksiyonunu biz iki argümanla ya da argümansız çağırabiliriz. İki argümanla çağrım daha genel bir
+kullanım sunmaktadır. ``super`` fonksiyonunun birinci parametresi bir sınıf ismini (yani ``type`` sınıfı türünden bir
+değişkeni), ikinci parametresi ise bir sınıf türünden değişkeni alır. ``super`` fonksiyonu bir *proxy* nesne geri
+döndürmektedir. ``super`` fonksiyonu aramayı ikinci argümanda verdiğimiz değişkeninin ilişkin olduğu sınıfın MRO sırası
+dikkate alındığında birinci argümanda verdiğimiz sınıftan sonra gelen sınıftan başlatır. Örneğin:
+
+.. code-block:: python
+
+    d = D()
+    super(D, d).foo()
+
+Burada aslında oluşan etki ``d.foo()`` gibi bir etkidir. Ancak bu etki oluşturulurken isim araması ``d`` değişkeninin
+ilişkin olduğu sınıfın MRO sırasında ``D`` sınıfından sonraki sınıftan başlatılmaktadır. Örneğin aşağıdaki gibi bir
+türetme şeması söz konusu olsun:
+
+.. image:: _static/turetme-zinciri-4.png
+   :align: center
+   :alt: D sınıfı C sınıfından, C sınıfı B sınıfından, B sınıfı A sınıfından türetilmiştir
+
+``D`` sınıfı türünden bir nesne yaratalım:
+
+.. code-block:: python
+
+    d = D()
+
+Burada ``d`` değişkeninin ilişkin olduğu sınıfın MRO sırası şöyledir: ``D``, ``C``, ``B``, ``A``, ``object``. Şimdi
+şöyle bir çağrı yapmış olalım:
+
+.. code-block:: python
+
+    super(C, d).foo()
+
+Burada aslında ``d.foo()`` çağrısı yapılmış gibidir. Ancak ``foo`` metodunun aranması ``B`` sınıfından başlatılacaktır.
+Çünkü ``d`` değişkeninin ilişkin olduğu sınıf ``D`` sınıfıdır. ``D``'nin MRO sırası ``D``, ``C``, ``B``, ``A``
+biçimindedir. Bu sırada ``C``'den sonraki sınıf ``B`` sınıfıdır. Yani eğer ``B``'nin ``foo`` metodu varsa ``B``'nin
+``foo`` metodu yoksa ``A``'nın ``foo`` metodu çağrılacaktır. ``A``'da da ``foo`` metodu yoksa exception oluşacaktır.
+
+Aşağıdaki örnekte ``B`` sınıfında ``foo`` olmadığı için ``A`` sınıfındaki ``foo`` çağrılacaktır.
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        pass
+
+    class C(B):
+        def foo(self):
+            print('C.foo')
+
+    class D(C):
+        def foo(self):
+            print('D.foo')
+
+    d = D()
+
+    super(B, d).foo()           # A.foo çağrılır
+
+super Fonksiyonunun Kullanım Amacı
+==================================
+
+Peki ``super`` fonksiyonu ne işe yaramaktadır? Kabaca elimizde bir sınıf türünden bir değişken varsa biz de bu
+değişkenle kendi sınıfımızın değil taban sınıfın metodunu çağırmak istiyorsak ``super`` fonksiyonundan faydalanabiliriz.
+Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+
+    b = B()
+
+Şimdi biz ``b.foo()`` biçiminde bir çağrı yaparsak ``B`` sınıfının ``foo`` metodu çağrılır. Peki biz ``B`` sınıfını
+bypass ederek ``A`` sınıfının ``foo`` metodunu nasıl çağırmalıyız. Anımsanacağı gibi yöntemlerden biri şöyle olabilir:
+
+.. code-block:: python
+
+    A.foo(b)
+
+Burada açıkça ``A`` sınıfının ``foo`` metodu ``b`` ile çağrılmıştır. Aynı şeyi ``super`` fonksiyonu ile de yapabilirdik:
+
+.. code-block:: python
+
+    super(B, b).foo()
+
+``super`` fonksiyonunun birinci parametresi isim aramasının başlatılacağı sınıf üzerinde etkili olmaktadır. Şöyle ki:
+İsim araması ``b`` değişkeninin ilişkin olduğu sınıfın MRO sırasında ``B`` sınıfından sonraki sınıftan yapılır.
+``super`` fonksiyonunun ikinci parametresinin çağrılacak metotta kullanılacak nesneyi ve aynı zamanda da söz konusu MRO
+sırasına ilişkin olduğu sınıfı belirttiğine dikkat ediniz. Şimdi ``C`` sınıfı ``B``'den, ``B`` sınıfı da ``A``'dan
+türetilmiş olsun:
+
+.. image:: _static/turetme-zinciri-3.png
+   :align: center
+   :alt: C sınıfı B sınıfından, B sınıfı A sınıfından türetilmiştir
+
+Bu sınıfların ``foo`` metotlarının olduğunu varsayalım:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+
+    class C(B):
+        def foo(self):
+            print('C.foo')
+
+    c = C()
+
+Burada ``c`` değişkeni ile ``A``'nın ``foo``'su şöyle çağrılabilir:
+
+.. code-block:: python
+
+    super(B, c).foo()
+
+Burada ``c`` değişkeni ``C`` sınıfı türündendir. ``C``'nin MRO sırası ``C``, ``B``, ``A`` biçimindedir. Bu durumda
+``super(B, c).foo()`` çağrısında ``C``'nin MRO sırasında ``B``'den sonraki sınıfı ``A``'dır.
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+
+    class C(B):
+        def foo(self):
+            print('C.foo')
+
+    c = C()
+    c.foo()                 # C.foo
+    super(C, c).foo()       # B.foo
+    super(B, c).foo()       # A.foo
+
+super Fonksiyonu ile Taban Sınıf Metodunun Zincirleme Çağrılması
+================================================================
+
+``super`` fonksiyonu özellikle türemiş sınıf metodunda taban sınıfın aynı isimli metodunu çağırmak için
+kullanılmaktadır. Örneğin aşağıdaki gibi bir türetme şeması olsun:
+
+.. image:: _static/turetme-zinciri-4.png
+   :align: center
+   :alt: D sınıfı C sınıfından, C sınıfı B sınıfından, B sınıfı A sınıfından türetilmiştir
+
+Bu sınıfların şöyle yazıldığını varsayalım:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+            super(B, self).foo()
+
+    class C(B):
+        def foo(self):
+            print('C.foo')
+            super(C, self).foo()
+
+    class D(C):
+        def foo(self):
+            print('D.foo')
+            super(D, self).foo()
+
+Burada her ``foo`` metodu bir üst sınıftaki ``foo`` metodunu çağırmaktadır. Çağrının şöyle başlatıldığını varsayalım:
+
+.. code-block:: python
+
+    d = D()
+    d.foo()
+
+Burada ``D`` sınıfının ``foo`` metodu çağrılacaktır. ``D`` sınıfındaki ``foo`` metodunda ``super(D, self).foo()``
+çağrısı yapılmıştır. Buradaki ``self`` ``D`` sınıfı türündendir. ``D`` sınıfının MRO sırası ``D``, ``C``, ``B``, ``A``
+biçimindedir. ``D`` sınıfının MRO sırasında ``D`` sınıfından sonraki sınıf ``C``'dir. Bu durumda sanki ``d`` nesnesi ile
+``C``'nin ``foo`` metodu çağrılıyor gibi bir etki oluşturmuştur. Aynı durum diğer ``foo`` metotları için de benzer
+biçimdedir. Ekranda şunlar görülecektir:
+
+.. code-block:: text
+
+    D.foo
+    C.foo
+    B.foo
+    A.foo
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+            super(B, self).foo()
+
+    class C(B):
+        def foo(self):
+            print('C.foo')
+            super(C, self).foo()
+
+    class D(C):
+        def foo(self):
+            print('D.foo')
+            super(D, self).foo()
+
+    d = D()
+    d.foo()
+
+super Fonksiyonuna Neden Gerek Vardır?
+======================================
+
+Peki mademki aslında taban sınıf ismini belirterek taban sınıfın metodunu çağırabiliyoruz bu durumda ``super``
+fonksiyonuna ne gerek vardır? Yani yukarıdaki örneği ``super`` fonksiyonunu çağırmadan da aşağıdaki gibi yazabilirdik:
+
+.. code-block:: python
+
+    class A:
+        def foo(self):
+            print('A.foo')
+
+    class B(A):
+        def foo(self):
+            print('B.foo')
+            A.foo(self)
+
+    class C(B):
+        def foo(self):
+            print('C.foo')
+            B.foo(self)
+
+    class D(C):
+        def foo(self):
+            print('D.foo')
+            C.foo(self)
+
+    d = D()
+    d.foo()
+
+İşte bu biçimde taban sınıf ismi ile çağrı yapıldığında MRO sırası dikkate alınmamaktadır. ``super`` fonksiyonu MRO
+sırasını dikkate aldığı için önemli bir işleve sahiptir. Özellikle baklava tarzı çoklu türetmelerde mecburen ``super``
+fonksiyonundan faydalanılmaktadır.
+
+super Fonksiyonu ile init Metodunun Çağrılması
+==============================================
+
+Yukarıda da belirttiğimiz gibi aslında ``super`` fonksiyonunun en önemli işlevi baklava şeklindeki çoklu türetme
+durumunda baklavanın tepesindeki taban sınıfın ``__init__`` metodunun birden fazla kez çağrılmasını engellemek içindir.
+Anımsanacağı gibi ``super(X, r).foo()`` gibi bir çağırmada ``foo`` metodunun aranması ``r`` değişkeninin ilişkin olduğu
+sınıfın MRO sırasında ``X`` sınıfından sonraki sınıftan başlatılmaktadır. O halde örneğin:
+
+.. code-block:: python
+
+    class X(Y):
+        def __init__(self):
+            super(X, self).__init__()
+
+Burada ``self``'in ilişkin olduğu sınıfın MRO sırasında ``X``'ten sonraki sınıftan başlanarak ``__init__`` metodu
+aranacaktır.
+
+O halde baklava biçimindeki türetme şemasında *eğer her sınıfın* ``__init__`` *metodunda* ``super`` *fonksiyonunun
+birinci parametresi kendi sınıf ismi, ikinci parametresi* ``self`` *olacak biçimde* ``__init__`` *metodu çağrılırsa bu
+durumda baklava biçiminde türetme olsa bile her sınıfın* ``__init__`` *metodu toplamda bir kez çağrılmış olacaktır.*
+Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            super(A, self).__init__()
+            print('A.__init__')
+
+    class B(A):
+        def __init__(self):
+            super(B, self).__init__()
+            print('B.__init__')
+
+    class C(A):
+        def __init__(self):
+            super(C, self).__init__()
+            print('C.__init__')
+
+    class D(B, C):
+        def __init__(self):
+            super(D, self).__init__()
+            print('D.__init__')
+
+    d = D()
+
+Burada ``D``'nin MRO sırası ``D``, ``B``, ``C``, ``A`` biçimindedir. O halde ``D()`` biçiminde nesne yaratıldığında
+``D``'nin ``__init__`` metodundaki ``self`` ``D`` sınıfı türündendir:
+
+.. code-block:: python
+
+    class D(B, C):
+        def __init__(self):
+            # D'nin MRO sırasında D'den sonraki sınıf B'dir, o halde B sınıfının __init__ metodu çağrılır
+            super(D, self).__init__()
+            print('D.__init__')
+
+Burada ``super(D, self).__init__()`` çağrısı yapıldığında ``self`` ``D`` sınıfı türündendir. ``D``'nin MRO sırasında
+``D``'den sonra gelen sınıf ``B`` olduğu için ``B``'nin ``__init__`` metodu çağrılacaktır. ``B``'nin ``__init__`` metodu
+ise şöyledir:
+
+.. code-block:: python
+
+    class B(A):
+        def __init__(self):
+            # self hala D sınıfı türünden D'nin MRO sırasına göre B'den sonraki sınıf C'dir
+            super(B, self).__init__()
+            print('B.__init__')
+
+Burada da ``self`` yine ``D`` sınıfı türündendir. ``D``'nin MRO sırasına göre ``B``'den sonraki sınıf ``C`` olduğuna
+göre aslında ``super(B, self).__init__`` çağrısı ile ``C`` sınıfının ``__init__`` metodu çağrılır. ``C`` sınıfının
+``__init__`` metodu şöyledir:
+
+.. code-block:: python
+
+    class C(A):
+        def __init__(self):
+            super(C, self).__init__()   # self hala D türünden, D'nin MRO sırasına göre C'den sonraki sınıf A'dır
+            print('C.__init__')
+
+Burada da ``self`` hala ``D`` türündendir. ``D``'nin MRO sırasına göre ``C``'den sonraki sınıf ``A`` olduğu için aslında
+``A``'nın ``__init__`` metodu çağrılacaktır. Dolayısıyla ekranda şunlar görülecektir:
+
+.. code-block:: text
+
+    A.__init__
+    C.__init__
+    B.__init__
+    D.__init__
+
+Biz bir sınıf yazarken bizden çoklu türetme yapılıp yapılmayacağını bilmediğimize göre taban sınıf ismi ile değil
+``super`` fonksiyonu ile sıradaki sınıfın ``__init__`` metodunu çağırmalıyız. İyi teknik ``__init__`` metodu çağrılırken
+taban sınıf isminin değil ``super`` fonksiyonunun kullanılmasıdır.
+
+Taban Sınıfın init Metodunun super ile Çağrılması
+=================================================
+
+Yukarıda da belirttiğimiz gibi biz her zaman taban sınıfın ``__init__`` metodunu taban sınıf ismiyle değil ``super``
+fonksiyonuyla çağırmalıyız. Bu durumda baklava biçiminde bir çoklu türetme olsa bile her zaman taban sınıfların
+``__init__`` metotları bir kez çağrılmış olur. Her sınıfın ``__init__`` metodunda taban sınıfın ``__init__`` metodunu
+``super`` fonksiyonu ile şöyle çağırmalıyız:
+
+.. code-block:: text
+
+    super(kendi_sınıfımızın_ismi, self).__init__(...)
+
+object Sınıfının init Metodunun Çağrılması
+==========================================
+
+Peki türetme şemasının en yukarısında her zaman ``object`` sınıfı olduğuna göre biz ``object`` sınıfının da ``__init__``
+metodunu çağırmalı mıyız? Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            super(Sample, self).__init__()
+            # ...
+
+``object`` sınıfının ``__init__`` metodunun içinin boş olduğunu varsayabilirsiniz. Bu durumda programcının ``object``
+sınıfının ``__init__`` metodunu çağırması gerekmez. Ancak çağırmasında da bir sakınca yoktur.
+
+Anımsanacağı gibi biz bir sınıfı başka bir sınıftan türetmiş olmasak bile onun ``object`` sınıfından türetilmiş olduğu
+varsayılıyordu. Bu durumda eğer biz sınıfımız için ``__init__`` metodunu yazmamışsak ``object`` sınıfındaki ``__init__``
+metodu çalıştırılacaktır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+    s = Sample()
+
+Burada ``Sample`` sınıfında ``__init__`` metodu olmadığına göre ``object`` sınıfının ``__init__`` metodu çağrılacaktır.
+``object`` sınıfının ``__init__`` metodunun hiçbir şey yapmadığını varsayabilirsiniz.
+
+Çoklu Türetme ve object Sınıfının init Metodu
+=============================================
+
+Biz yukarıda genel olarak türemiş sınıfın ``__init__`` metodunun taban sınıfın ``__init__`` metodunu ``super``
+fonksiyonuyla çağırması gerektiğini belirtmiştik. Sonra da taban ``object`` sınıfı için ``__init__`` metodunun
+çağrılmasına gerek olmadığını da ifade etmiştik. Peki bu durumda aşağıdaki gibi bir çoklu türetmede ne olacaktır:
+
+.. image:: _static/coklu-turetme-iki-taban.png
+   :align: center
+   :alt: C sınıfı A ve B sınıflarından çoklu türetilmiştir
+
+Burada ``C``'nin MRO sırası ``C``, ``A``, ``B`` biçimindedir. Eğer ``A``'nın ``object`` sınıfından türetilmiş olduğu
+fikriyle ``A``'nın ``__init__`` metodunda ``super`` çağrısı yapılmazsa ``B``'nin ``__init__`` metodu çağrılmayacaktır. O
+zaman ``A`` sınıfını oluşturan kişi ``object`` sınıfının ``__init__`` metodunu ``super`` fonksiyonu ile çağırmalı mıdır?
+Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            print('A.__init__')
+
+    class B:
+        def __init__(self):
+            print('B.__init__')
+
+    class C(A, B):
+        def __init__(self):
+            super(C, self).__init__()
+            print('C.__init__')
+
+    c = C()
+
+Burada ``C``'nin MRO sırası ``C``, ``A``, ``B`` olduğu için ``C`` ve ``A``'nın ``__init__`` metotları çağrılacaktır
+ancak ``B``'ninki çağrılmayacaktır. Genellikle ``object`` sınıfından türetme yapıldığında (default durum) programcılar
+``super`` çağrısıyla ``__init__`` metotlarını çağırmazlar. Bu durumda da çoklu türetmede sorunlar çıkabilir. Peki çözüm
+nedir?
+
+- Aslında bir sınıfı yazan kişi o sınıfın çoklu türetmede kullanılıp kullanılmayacağını belirleyip bunu dokümantasyonda
+  belirtmelidir. Yani sınıfı yazan kişinin sınıfın çoklu türetmede kullanılıp kullanılmayacağını baştan öngörebilmesi
+  gerekir. Eğer programcının sınıfı çoklu türetmeyi destekleyecekse sınıf ``object`` sınıfından türetilmiş olsa bile
+  ``super`` çağrısıyla MRO sırasına göre sıradaki sınıfın ``__init__`` metodunu çağırmalıdır. Eğer sınıfı çoklu
+  türetmeyi desteklemiyorsa bu durumda böyle bir çağrı yapmasına gerek yoktur. Örneğin:
+
+  .. code-block:: python
+
+      class A:
+          def __init__(self):
+              super(A, self).__init__()
+              print('A.__init__')
+
+      class B:
+          def __init__(self):
+              super(B, self).__init__()
+              print('B.__init__')
+
+      class C(A, B):
+          def __init__(self):
+              super(C, self).__init__()
+              print('C.__init__')
+
+      c = C()
+
+- Çoklu türetme yapacak kişi taban sınıflarının çoklu türetmeyi destekleyip desteklemediğine dikkat etmelidir. Eğer
+  taban sınıfları çoklu türetmeyi desteklemiyorsa taban sınıfın ``__init__`` metodunu ``super`` çağrısıyla değil isimsel
+  olarak yapabilir. Tabii bu durumda baklava biçiminde türetme yapılmışsa yine sorun oluşabilecektir. Örneğin:
+
+  .. code-block:: python
+
+      class A:
+          def __init__(self):
+              print('A.__init__')
+
+      class B:
+          def __init__(self):
+              print('B.__init__')
+
+      class C(A, B):
+          def __init__(self):
+              A.__init__(self)
+              B.__init__(self)
+              print('C.__init__')
+
+      c = C()
+
+Eğer sınıfın dokümantasyonunda özellikle çoklu türetme desteği için bir şey söylenmemişse sınıfın çoklu türetmeyi
+desteklemediği sonucu çıkartılmalıdır.
+
+Çoklu Türetmede Parametrelerin Aktarılması
+==========================================
+
+Çoklu türetmede diğer bir sorun da çoklu türetilmiş sınıfın ``__init__`` metodunun parametrelerini MRO sırasına göre
+diğer sınıfların ``__init__`` metotlarına iletmesi durumunda ortaya çıkmaktadır. Burada genel uygulama çoklu türetmeyi
+destekleyen sınıfların ``__init__`` metotlarının ``*args`` ve ``**kwargs`` parametrelerini bulundurmaları ve bu
+parametreleri ``*``'lı bir biçimde ``super`` fonksiyonunda kullanmalarıdır. Böylece aktarım başarıyla yapılabilmektedir.
+
+Aşağıdaki örnekte ``C`` sınıfı ``A`` ve ``B``'den çoklu türetilmiştir. ``C`` sınıfının ``__init__`` metodu kendisi için
+değeri alıp MRO sırasına göre sonraki sınıfın ``__init__`` metodunu çağırmıştır. Buradaki ``*`` ve ``**`` parametreleri
+ve argümanları pass etme (forwarding) amacıyla kullanılmıştır.
+
+.. code-block:: python
+
+    class A:
+        def __init__(self, a, *args, **kwargs):
+            super(A, self).__init__(*args, **kwargs)
+            self.a = a
+            print('A.__init__')
+
+    class B:
+        def __init__(self, b, *args, **kwargs):
+            super(B, self).__init__(*args, **kwargs)
+            self.b = b
+            print('B.__init__')
+
+    class C(A, B):
+        def __init__(self, a, b, c):
+            super(C, self).__init__(a, b)
+            self.c = c
+
+    c = C(10, 20, 30)
+
+    print(c.a, c.b, c.c)
+
+Parametresiz super Çağrısı
+==========================
+
+``super`` fonksiyonu parametresiz de kullanılabilir. Bu durumda fonksiyonun birinci parametresi içinde bulunulan sınıfın
+ismi olarak, ikinci parametresi ise ``self`` olarak geçilmiş kabul edilir. Tabii bu kullanım yalnızca metotlar
+içerisinde yapılabilir. Örneğin ``A`` sınıfının ``__init__`` metodunda şöyle bir çağırma yapılmış olsun:
+
+.. code-block:: python
+
+    super().__init__()
+
+Bu çağrı aslında şununla eşdeğerdir:
+
+.. code-block:: python
+
+    super(A, self).__init__()
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            print('A.__init__')
+
+    class B(A):
+        def __init__(self):
+            super().__init__()      # super(B, self).__init__()
+            print('B.__init__')
+
+    class C(B):
+        def __init__(self):
+            super().__init__()      # super(C, self).__init__()
+            print('C.__init__')
+
+    c = C()
+
+Kapsülleme (Encapsulation)
+==========================
+
+NYPT'nin önemli bir prensibi *kapsülleme (encapsulation)* denilen prensiptir. Kapsülleme bir kavramın bir sınıfla temsil
+edilmesi ve sınıfın dışarıyı ilgilendirmeyen, iç işleyişe ilişkin olan öğelerinin dış dünyadan gizlenmesi anlamına
+gelmektedir. Bu gizleme hem algısal bir açıklık sağlamakta hem de yanlış kullanımları engellemektedir. Aslında
+kapsülleme dış dünyada da sıklıkla karşılaştığımız bir olgudur. Örneğin bir otomobilin pek çok aksamı kaput içerisinde
+gizlenmiştir. Yalnızca kullanıcıyı ilgilendiren kısımları görünür hale getirilmiştir. Bir televizyon için de aynı durum
+söz konusudur. Televizyonu kullanabilmemiz için onun karmaşık yapısını bilmemize gerek yoktur.
+
+C++, Java ve C# gibi dillerde kapsülleme için sınıfların *public*, *private*, *protected* gibi bölümleri vardır. Sınıfı
+yazan kişi birtakım elemanları private bölüme yerleştirirse o öğelere dışarıdan erişilemez. Sınıfın veri elemanlarının
+(örnek özniteliklerinin) dış dünyadan gizlenmesine ise *veri elemanlarının gizlenmesi (data hiding)* prensibi
+denilmektedir. Sınıfın veri elemanları iç işleyişe ilişkindir. Programcılar da C++, Java ve C# gibi dillerde veri
+elemanlarını sınıfın private bölümüne yerleştirerek dış dünyadan gizlerler.
+
+Ancak Python'da bu anlamda bir gizleme mekanizması yoktur. Yani C++, Java ve C# gibi dillerdeki *public*, *protected*,
+*private* gibi erişim belirten kavramlar Python'da bulunmamaktadır.
+
+================================
+Erişim Denetimi ve Çokbiçimlilik
+================================
+
+Tek Alt Tire ile Başlayan İsimler
+=================================
+
+Python'da her ne kadar C++, Java ve C# gibi dillerde bulunan *public*, *private*, *protected* gibi bölümler olmasa da
+bir sınıfın bir metodunun ya da nesnenin bir özniteliğinin dış dünyadan gizlenmesi isimsel biçimde sağlanmaya
+çalışılmıştır. Öyle ki eğer bir sınıfın ya da nesnenin özniteliğinin ismi ``_`` ile başlatılırsa bu durum diğer
+dillerdeki private etkisi yaratmaktadır. Ancak bu etki yalnızca bir tavsiye oluşturmaktadır. Başı ``_`` ile başlayan
+isimler için yorumlayıcı tarafından erişimde bir denetleme yapılmamaktadır. Başka bir deyişle biz Python'da sınıfın ya
+da nesnenin özniteliğinin ``_`` ile başladığını gördüğümüzde *bu özniteliklere dışarıdan (sınıfın dışından)
+erişilmesinin istenmediği* anlamını çıkartmalıyız. Ancak yine de biz istersek bu özniteliklere dışarıdan erişebiliriz.
+Burada bir zorlayıcılığın olmadığına yalnızca yazım biçimiyle sınıfı kullananlara bir tavsiyede bulunulduğuna dikkat
+ediniz. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def do_something_important(self):
+            # ....
+            self._foo()
+            # ....
+            self._bar()
+            # ....
+            self._tar()
+            #....
+
+        def _foo(self):
+            pass
+
+        def _bar(self):
+            pass
+
+        def _tar(self):
+            pass
+
+    s = Sample()
+
+    s.do_something_important()
+
+Burada sınıfın ``_foo``, ``_bar`` ve ``_tar`` metotlarının dışarıdan çağrılması istenmemektedir. Bu metotlar yalnızca
+sınıf içerisindeki diğer metotlardan çağrılmaktadır. Tabii biz istersek gerçekten yine de onları dışarıdan
+çağırtabiliriz. Bunun için yorumlayıcı tarafından zorlayıcı bir denetim uygulanmamaktadır. Örneğin:
+
+.. code-block:: python
+
+    s._foo()
+
+Aynı durum nesnenin öznitelikleri için de geçerlidir. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, radius):
+            self.radius = radius
+            self._area = radius * radius * math.pi
+
+        # ...
+
+    c = Circle(10)
+
+    print(c.radius)
+
+Burada sınıfın ``radius`` örnek özniteliğine dışarıdan erişebiliriz ancak ``_area`` örnek özniteliğine dışarıdan
+erişmemiz istenmemektedir. Tabii yine dışarıdan erişim için gerçek bir engel yoktur.
+
+İki Alt Tire ile Başlayan İsimler
+=================================
+
+Sınıfın ve nesnenin özniteliklerinin dış dünyadan gizlenmesi için diğer bir yöntem de isimlerin başına ``__`` (iki alt
+tire) getirmektir. Bir isim iki alt tire ile başlanarak isimlendirilmişse bu durum bu ismin *dışarıdan kullanımının daha
+katı bir biçimde istenmediği* anlamına gelmektedir. İki alt tire ile verilen isimlere gerçekten dışarıdan erişilemez.
+Ancak ``_sınıfismi__`` öneki ile erişilebilir. Yani başka bir deyişle ``Sample`` sınıfının ``__xxx`` elemanına biz
+``s.__xxx`` gibi bir ifadeyle erişemeyiz. Ancak ``s._Sample__xxx`` ismiyle erişebiliriz. Bunun amacı kişilerin ilgili
+özniteliğe yanlışlıkla erişmelerinin engellenmesidir. Mutlak anlamda erişmelerinin engellenmesi değildir. Tabii başı iki
+alt tire ile başlayan isimlere sınıf içerisinden yine iki alt tire ile erişebiliriz.
+
+Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def do_something_important(self):
+            # ....
+            self.__foo()
+            # ....
+            self.__bar()
+            # ....
+            self.__tar()
+            #....
+
+        def __foo(self):
+            pass
+
+        def __bar(self):
+            pass
+
+        def __tar(self):
+            pass
+
+    s = Sample()
+
+    s.do_something_important()
+    s.__foo()               # error!
+    s._Sample__foo()        # geçerli, ama kötü teknik
+
+Nesne Özniteliklerinde İki Alt Tire
+===================================
+
+Nesnenin özniteliğini iki alt tire ile başlatarak isimlendirirsek yine bu özniteliklere dışarıdan erişemeyiz. Bunlara
+dışarıdan erişim yine ``_sınıfismi__`` önekiyle yapılır. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, radius):
+            self.radius = radius
+            self.__area = math.pi * radius * radius
+
+        def disp(self):
+            print(self.radius, self.__area)
+        #...
+
+    c = Circle(1)
+
+    print(c._Circle__area)      # geçerli
+    print(c.__area)             # error!
+
+Başka bir deyişle biz sınıf içerisinde bir özniteliği ya da bir metodu iki alt tire ile isimlendirirsek aslında
+yorumlayıcı bu özniteliği ya da metodu ``_sınıfismi__`` öneki ile isimlendirmektedir. Biz sınıf içerisinde iki alt
+tireli isimlere iki alt tire ile erişebiliriz. Ancak dışarıdan iki alt tire ile erişemeyiz. Dışarıdan ancak
+``_sınıfismi__`` öneki ile erişebiliriz.
+
+İki alt tireli bir nesne özniteliği sınıfın içerisinde değil de dışarıda oluşturulmuşsa bu durumda erişim iki alt tireli
+isimle yapılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            self.__a = 10
+
+    s = Sample()
+    s.__b = 20
+    print(s.__b)        # dışarıdan erişilebilir
+    print(s.__a)        # dışarıdan erişilemez!
+
+İsimlerin önüne tek alt tire getirilmesine *Python Language Reference* dokümanında bir atıfta bulunulmamıştır. Ancak
+isimlerin başına iki alt tire getirilmesi konusu yukarıda açıklandığı gibi *Python Language Reference* dokümanında
+(6.2.1) belirtilmektedir.
+
+Sınıfların ``__xxx__`` biçiminde isimlendirilmiş elemanlarına dunder elemanlar dendiğini belirtmiştik. Bu dunder
+elemanlar semantik olarak başı iki alt tire ile başlayan isimler gibi değerlendirilmemektedir. Yani iki alt tire ile
+başlayan isimlerin sonunda da iki alt tire varsa bu isimlere dışarıdan aynı biçimde erişilebilmektedir.
+
+Tek Alt Tire mi, İki Alt Tire mi?
+=================================
+
+Peki biz dışarıdan kullanılmasını istemediğimiz isimlerin başına tek alt tire mi yoksa iki alt tire mi getirmeliyiz? Bu
+durum tamamen bizim isteğimize bağlıdır. Eğer biz *dışarıdan erişmeme* tavsiyesini vurgulamak istiyorsak iki alt tire
+kullanabiliriz. Ancak programcıların çoğu tek alt tireyi tercih etmektedir.
+
+Nesne Yönelimli Olmanın Koşulları
+=================================
+
+Pek çok teorisyene göre bir dilin *nesne yönelimli* olması için dilin şu üç özelliği destekliyor olması gerekmektedir:
+
+- Sınıf kavramı
+- Türetme kavramı
+- Çokbiçimlilik (polymorphism)
+
+Eğer bir dilde sınıflar olduğu halde çokbiçimlilik yoksa böyle dillere *nesne tabanlı (object based)* diller
+denilmektedir. Başka bir deyişle dilin nesne yönelimli olabilmesi için *çokbiçimli mekanizmaya* sahip olması gerekir.
+Örneğin C++, Java, C#, Python gibi dillerde çokbiçimli mekanizma bulunmaktadır. Dolayısıyla bu diller *nesne yönelimli*
+dillerdir.
+
+Biyolojide Çokbiçimlilik
+========================
+
+NYPT'de çokbiçimlilik (polymorphism) biyolojiden aktarılmış bir terimdir. Biyolojide çokbiçimlilik *canlıların çeşitli
+doku ve organlarının temel işlevleri aynı kalmak üzere türlere göre farklılıklar göstermesi* anlamına gelmektedir. Yani
+örneğin kulak pek çok canlıda vardır. Temel işlevi duymaktır. Ancak her canlı kendine göre bir kulak yapısına sahiptir.
+Yani kendine göre duymaktadır. Örneğin köpekler daha tiz sesleri duyabilirler. Eşeğin kulağı daha büyüktür. Benzer
+biçimde göz de pek çok canlıda vardır. Temel işlevi görmektir. Ancak her canlıda göz o canlıya göre değişik bir evrim
+geçirerek farklılaşmıştır. Kartal çok keskin görebilmektedir. Bazı hayvanlar dünyayı siyah beyaz görmektedir.
+
+NYPT'de Çokbiçimli Eylemler
+===========================
+
+NYPT'de bir eylem temel işlevi aynı olmak üzere sınıflar arasında farklılıklar gösteriyorsa bu eyleme *çokbiçimli* eylem
+denilmektedir. Örneğin ``A``, ``B``, ``C``, ``D``, ``E`` sınıflarının ``disp`` isimli metotları olsun. Bu metotlar kendi
+sınıflarının birtakım elemanlarını kendilerine özgü biçimde ekrana yazdırıyor olsun. Burada ``disp`` metodu *çokbiçimli*
+bir metottur. Çünkü çeşitli sınıflarda bu metot vardır. Temel işlevi sınıf hakkında bilgileri ekrana yazdırmaktır. Ancak
+her sınıfın ``disp`` metodu kendine özgüdür ve temel işlevi aynı olmasına karşın birbirlerinden farklıdır. Örneğin bir
+personel takip programında iş yerinde çalışan kişilerin görevlerine göre ``Worker``, ``Manager``, ``Executive``,
+``SalesPerson`` gibi farklı sınıflarla temsil edildiğini düşünelim. Bu sınıfların hepsinde kişilerin maaşlarını
+hesaplayan ``calculate_salary`` isimli bir metot olsun. Buradaki maaş hesaplama eylemi çokbiçimlidir. Bu sınıfların
+hepsinde vardır ama her sınıfın maaş hesabı kendine özgü bir biçimde yapılmaktadır. Çokbiçimli metotlar farklı
+sınıflarda aynı isimle bulunurlar. Bunların yaptıkları işler ana hatlarıyla aynıdır ancak o sınıfa özgü farklılıklar
+içermektedir.
+
+Python'da Çokbiçimlilik
+=======================
+
+C++, Java, C# gibi dillerde çokbiçimli mekanizma *türetme yoluyla* sağlanmaktadır. Bu dillerde tipik olarak bir taban
+sınıf oluşturulur. O taban sınıftan sınıflar türetilir. Taban sınıftaki bir metot türemiş sınıfta aynı isimle yeniden
+yazılır. Buna taban sınıftaki metodun türemiş sınıfta *override* edilmesi denilmektedir. Ancak Python dinamik tür
+sistemine sahip olduğu için zaten doğuştan çokbiçimlidir. Python'da isim araması programın çalışma zamanında yapıldığı
+için çokbiçimli mekanizma türetmeye bağlı değildir. Bu nedenle Python'da çokbiçimli mekanizmayı oluşturmak için özel bir
+sentaks da yoktur. Yani Python'da çokbiçimli mekanizma türetme yapılmadan da kullanılabilmektedir. Ancak çokbiçimli
+mekanizmaların türetme yoluyla oluşturulması diğer dillerde de uygulanan bir yöntemdir.
+
+Çokbiçimlilik NYPT'de *türden bağımsız kod parçalarının (fonksiyonların ve metotların)* oluşturulmasına olanak
+sağlamaktadır. Çokbiçimlilik sayesinde *birbirine benzeyen ancak farklı olan nesnelere sanki aynı nesneymiş muamalesi*
+yapılabilmektedir.
+
+Aşağıdaki örnekte *duy* metodu çokbiçimli bir metottur. Farklı sınıflarda aynı isimle bulunmaktadır. Ancak bu ``duy``
+metodunun o sınıflara özgü bir gerçekleştirimi vardır. Örneğimizde ``foo`` fonksiyonu bir canlıyı alır. O canlının hangi
+canlı olduğunu bilmeden onun duyma eyleminden hareketle ona özgü eylemleri gerçekleştirmektedir.
+
+.. code-block:: python
+
+    class Kedi:
+        def duy(self):
+            print('kedi duyuyor')
+
+    class Köpek:
+        def duy(self):
+            print('köpek duyuyor')
+
+    class At:
+        def duy(self):
+            print('at duyuyor')
+
+    class Aslan:
+        def duy(self):
+            print('aslan duyuyor')
+
+    class İnsan:
+        def duy(self):
+            print('insan duyuyor')
+
+    def foo(canlı):
+        print('--------')
+        canlı.duy()
+        #....
+        canlı.duy()
+        #...
+        canlı.duy()
+
+    kedi = Kedi()
+    köpek = Köpek()
+    at = At()
+    aslan = Aslan()
+    insan = İnsan()
+
+    foo(kedi)
+    foo(köpek)
+    foo(at)
+    foo(aslan)
+    foo(insan)
+
+Çokbiçimlilik Örneği: Toplar
+============================
+
+Top ile oynanan bir oyun yazacak olalım. Oyunda çeşitli toplar bulunuyor olsun. ``NormalTop`` vurulduğunda normal
+gitsin. ``PatlakTop`` vurulduğunda sönümlenerek gitsin. ``ZıplayanTop`` vurulduğunda zıplaya zıplaya gitsin. Topların
+gitmesinin sınıfların ``git`` isimli metotlarıyla sağlandığını varsayalım. Biz oyunun oynatılmasını sağlayan ``oynat``
+isimli fonksiyona bu top nesnesini parametre yoluyla geçirmiş olalım. Örneğin:
+
+.. code-block:: python
+
+    def oynat(top):
+        top.git()
+        #....
+        top.git()
+        #....
+        top.git()
+        #....
+
+Burada ``oynat`` fonksiyonu belli bir topa dayalı olarak değil genel bir top kavramına dayalı olarak yazılmıştır. Biz bu
+fonksiyona hangi top nesnesini geçirirsek oyunda o top nesnesi gidecektir. Çünkü topun gitmesi çokbiçimli bir eylemdir.
+Yani her top gider ancak kendine göre farklı bir biçimde gider. Örneğin:
+
+.. code-block:: python
+
+    class NormalTop:
+        def git(self):
+            print('NormalTop gidiyor')
+
+    class PatlakTop:
+        def git(self):
+            print('PatlakTop gidiyor')
+
+    class ZıplayanTop:
+        def git(self):
+            print("ZıplayanTop gidiyor")
+
+    def oynat(top):
+        top.git()
+        # ....
+        top.git()
+        #...
+        top.git()
+        #...
+
+    top = NormalTop()
+    oynat(top)
+
+    top = PatlakTop()
+    oynat(top)
+
+    top = ZıplayanTop()
+    oynat(top)
+
+Burada ``oynat`` fonksiyonu belli bir topu kullanacak biçimde değil ``git`` metodu olan bütün top nesnelerini
+kullanabilecek biçimde yazılmıştır. Bu örnekte olduğu gibi çokbiçimlilik türden bağımsız kod parçalarını oluşturabilmek
+için kullanılmaktadır.
+
+Bu tür çokbiçimli metotlara sahip sınıflarda ortak elemanların bulunma potansiyeli de çok fazla olduğu için genellikle
+bu sınıflar ortak bir taban sınıftan türetilirler. Örneğin:
+
+.. code-block:: python
+
+    class Top:
+        pass
+
+    class NormalTop(Top):
+        def git(self):
+            print('NormalTop gidiyor')
+
+    class PatlakTop(Top):
+        def git(self):
+            print('PatlakTop gidiyor')
+
+    class ZıplayanTop(Top):
+        def git(self):
+            print("ZıplayanTop gidiyor")
+
+Burada tüm topların ortak özellikleri taban ``Top`` sınıfında tutulabilir. Diğer sınıflar bu sınıftan türetilebilir.
+
+Çokbiçimliliğin Faydası: Türden Bağımsız Kod Parçaları
+======================================================
+
+Yukarıda da belirttiğimiz gibi çokbiçimlilikten elde edilecek en önemli fayda *türden bağımsız kod parçalarının*
+oluşturulmasıdır. Çokbiçimlilik birbirine benzeyen ancak farklı olan nesnelerin sanki aynı nesneymiş gibi işleme
+sokulmasına olanak sağlamaktadır. Bu sayede biz programımıza yeni öğeler eklediğimizde program üzerinde daha az
+değişiklik yaparız. İdeal durumda NYPT'de kodda hiç değişiklik yapılmaz. Her zaman *ekleme* yoluyla geliştirme yapılır.
+
+Örneğin bir Tetris oyunu yazacak olalım. Bu oyunda çeşitli şekiller düşmektedir. Bu şekiller duruma göre sola, sağa
+hareket ettirilmekte ve döndürülebilmektedir. Şeklin sola, sağa hareket ettirilmesi, düşmesi ve döndürülmesi *çokbiçimli
+(polymorphic)* eylemlerdir. Yani bu eylemler bu şekil sınıflarının hepsinde vardır. Ancak her şekil kendine göre bu
+eylemleri yerine getirmektedir.
+
+Aşağıdaki örnekte böyle bir Tetris oyunu mantıksal olarak simüle edilmeye çalışılmıştır. Burada biz Windows'a özgü
+``msvcrt`` modülünü kullandık. Bu modül standart Python kütüphanesinde olmasına karşın yalnızca Windows sistemlerinde
+kullanılabilmektedir. Ayrıca maalesef bu modül Spyder konsolunda çalışmamaktadır. Bu nedenle bu örneği Windows konsoluna
+geçerek çalıştırınız. ``msvcrt`` modülündeki ``kbhit`` isimli fonksiyon bekleme yapmaz. O anda klavyeden bir tuşa
+basılıp basılmadığına bakar. Eğer klavyeden bir tuşa basılmışsa ``True`` değerini, basılmamışsa ``False`` değerini geri
+döndürür. Böylece hiç bekleme yapmadan o anda klavyeden bir tuşa basılıp basılmadığı anlaşılabilmektedir. ``msvcrt``
+modülündeki ``getch`` fonksiyonu ise ENTER tuşuna gereksinim duymadan tuşa basılır basılmaz tuşu okur. Bu fonksiyon
+basılan tuşa ilişkin bir byte nesnesi vermektedir. O halde hiç bekleme yapmadan tuş okumak için aşağıdaki gibi bir yol
+izlenebilir:
+
+.. code-block:: python
+
+    while True:
+        ...
+        if msvcrt.kbhit():
+            ch = msvcrt.getch()
+        ...
+
+UNIX/Linux sistemlerinde ENTER tuşuna gereksinim duymadan tuşa basar basmaz klavye okuması yapmak için Python standart
+kütüphanesinde basit bir fonksiyon bulunmamaktadır. ``curses`` kütüphanesi bu amaçla kullanılabilir. Ancak kullanımı
+biraz daha zordur. Başkaları tarafından yazılmış olan *getch* modülü ``pip`` programıyla indirilip kurulabilir. Örneğin:
+
+.. code-block:: bash
+
+    pip install getch
+
+.. code-block:: python
+
+    import random
+    import time
+    import msvcrt
+
+    class Shape:
+        def __init__(self):
+            pass
+
+    class BarShape(Shape):
+        def __init__(self):
+            super().__init__()
+
+        def move_down(self):
+            print('BarShape moves down')
+
+        def move_left(self):
+            print('<<BarShape moves left>>')
+
+        def move_right(self):
+            print('<<BarShape moves right>>')
+
+        def rotate(self):
+            print('<<BarShape rotates>>')
+
+    class SquareShape(Shape):
+        def __init__(self):
+            super().__init__()
+
+        def move_down(self):
+            print('SquareShape moves down')
+
+        def move_left(self):
+            print('<<SquareShape moves left>>')
+
+        def move_right(self):
+            print('<<SquareShape moves right>>')
+
+        def rotate(self):
+            print('<<SquareShape rotates>>')
+
+    class ZShape(Shape):
+        def __init__(self):
+            super().__init__()
+
+        def move_down(self):
+            print('ZShape moves down')
+
+        def move_left(self):
+            print('<<ZShape moves left>>')
+
+        def move_right(self):
+            print('<<ZShape moves right>>')
+
+        def rotate(self):
+            print('<<ZShape rotates>>')
+
+    class LShape(Shape):
+        def __init__(self):
+            super().__init__()
+
+        def move_down(self):
+            print('LShape moves down')
+
+        def move_left(self):
+            print('<<LShape moves left>>')
+
+        def move_right(self):
+            print('<<LShape moves right>>')
+
+        def rotate(self):
+            print('<<LShape rotates>>')
+
+    class TShape(Shape):
+        def __init__(self):
+            super().__init__()
+
+        def move_down(self):
+            print('TShape moves down')
+
+        def move_left(self):
+            print('<<TShape moves left>>')
+
+        def move_right(self):
+            print('<<TShape moves right>>')
+
+        def rotate(self):
+            print('<<TShape rotates>>')
+
+    class Tetris:
+        def __init__(self):
+            pass
+
+        def get_random_shape(self):
+            shapes = [BarShape, TShape, ZShape, LShape, SquareShape]
+            shape_type = random.choice(shapes)
+            return shape_type()
+
+        def run(self):
+            while True:
+                shape = self.get_random_shape()
+                for _ in range(20):
+                    shape.move_down()
+                    if msvcrt.kbhit():
+                        ch = msvcrt.getch()
+                        if ch == b'a':
+                            shape.move_left()
+                        elif ch == b's':
+                            shape.move_right()
+                        elif ch == b'd':
+                            shape.rotate()
+                        elif ch == b'q':
+                            return
+                    time.sleep(0.5)
+
+    tetris = Tetris()
+    tetris.run()
+
+=================================================
+Metin Dönüşümü, Çöp Toplama ve Operatör Metotları
+=================================================
+
+Nesnenin str Türüne Dönüştürülmesi
+==================================
+
+Bir sınıf türünden nesneyi ``str`` türüne dönüştürebiliriz. Böyle bir dönüştürme için ilgili sınıfın ``__str__`` isimli
+bir metodunun bulunuyor olması gerekir. ``s`` bir sınıf türünden değişken olmak üzere ``str(s)`` işlemi tamamen
+``s.__str__()`` ile aynı anlamdadır. Programcı sınıfın ``__str__`` metodunu bir ``str`` nesnesiyle geri döndürmelidir.
+Böylece ``str`` türüne dönüştürmede geri döndürülen bu yazı elde edilecektir.
+
+Aslında ``print`` fonksiyonu yalnızca string'leri bastırmaktadır. Eğer ``print`` fonksiyonuna girdiğimiz argüman string
+değilse ``print`` fonksiyonu onu ``str`` türüne dönüştürüp yazıyı ekrana basmaktadır. ``a`` string türünden olmayan bir
+türden olsun. Bu durumda:
+
+.. code-block:: python
+
+    print(a)
+
+ile
+
+.. code-block:: python
+
+    print(str(a))
+
+ya da
+
+.. code-block:: python
+
+    print(a.__str__())
+
+tamamen aynı anlamdadır. Örneğin:
+
+.. code-block:: python
+
+    class Point:
+        def __init__(self, x, y):
+            self.x = x
+            self.y = y
+
+        def __str__(self):
+            return f'({self.x}, {self.y})'
+
+    pt = Point(3, 2)
+
+    print(pt)
+    print(str(pt))
+    print(pt.__str__())
+
+Burada biz kendi sınıf nesnemizi ``print`` fonksiyonuyla yazdırmak istediğimizde aslında ``print`` fonksiyonu onu
+``str`` türüne dönüştürüp yazdırmaktadır. ``str`` türüne dönüştürme sırasında sınıfımızın ``__str__`` metodu
+çağrılmaktadır.
+
+.. code-block:: python
+
+    class Sample:
+        def __str__(self):
+            return 'this is a test'
+
+    s = Sample()
+
+    print(s)            # this is a test
+
+    k = str(s)          # k = s.__str__()
+    print(k)            # this is a test
+
+Sınıflar İçin str Metodunun Yazılması
+=====================================
+
+Tipik olarak programcı kendi sınıfı için ``__str__`` metodunu yazarak o nesnenin tuttuğu bilgileri bu metotta bir yazıya
+dönüştürüp bu yazıyla geri dönmektedir. Böylece ilgili türden bir sınıf nesnesi ``print`` ile yazdırılmak istendiğinde
+ekranda o nesneyi betimleyen bir yazı görünecektir.
+
+.. code-block:: python
+
+    class Date:
+        def __init__(self, day, month, year):
+            self.day = day
+            self.month = month
+            self.year = year
+
+        def __str__(self):
+            return f'{self.day:02d}/{self.month:02d}/{self.year:04d}'
+
+    d = Date(4, 10, 2022)
+    print(d)
+
+    k = Date(11, 10, 2008)
+    print(k)
+
+str Metodu Yazılmamışsa Ne Olur?
+================================
+
+Peki ya sınıfımız için ``__str__`` metodunu yazmamışsak bu durumda bu sınıf türünden nesneyi ``str`` türüne
+dönüştürürken ya da ``print`` ederken nasıl bir yazı görünecektir? İşte eğer biz sınıfımız için ``__str__`` metodunu
+yazmamışsak MRO sırasına göre taban sınıflardan birinin ``__str__`` metodu çağrılır. Tüm sınıflar doğrudan ya da dolaylı
+olarak ``object`` sınıfından türetildiğine göre en kötü olasılıkla ``object`` sınıfının ``__str__`` metodu
+çağrılacaktır. ``object`` sınıfının ``__str__`` metodu da nesnenin türünü ve bellek adresini (``id`` bilgisini) bir yazı
+biçiminde vermektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> class Sample:
+    ...     pass
+    ...
+    >>> s = Sample()
+    >>> s.__str__()
+    '<__main__.Sample object at 0x000002C64EF290C0>'
+    >>> str(s)
+    '<__main__.Sample object at 0x000002C64EF290C0>'
+    >>> print(s)
+    <__main__.Sample object at 0x000002C64EF290C0>
+
+str Metodunun Geri Döndüreceği Yazı
+===================================
+
+Sınıfların ``__str__`` metotlarının nasıl bir yazı geri döndüreceği konusunda bir standart yoktur. Sınıfları yazanlar
+nesnenin içerisindeki özniteliklere ilişkin özet bir yazı geri döndürmektedir. Bir nesnenin çok fazla özniteliği
+olabilir. Bu özniteliklerin hepsinin ``__str__`` metodunda bir yazı biçiminde geri döndürülmesi uygun olmaz. Genellikle
+nesneyi temsil eden en önemli özniteliklerin yazı biçiminde geri verilmesi uygun olur. Örneğin ``Date`` sınıfı ``Date``
+nesnesinin tuttuğu gün, ay, yıl değerini, ``Point`` sınıfı nesnenin tuttuğu ``x`` ve ``y`` değerlerini, ``Complex``
+sınıfı nesnenin tuttuğu ``real`` ve ``imag`` değerlerini yazı biçiminde geri döndürebilir.
+
+Standart Kütüphanedeki Sınıflarda str Metodu
+============================================
+
+Python'un standart kütüphanesindeki sınıflarda genel olarak ``__str__`` metodu zaten yazılmış durumdadır. Böylece biz
+standart kütüphanedeki bir sınıf nesnesini ``print`` ile doğrudan yazdırırsak o nesneye ilişkin özet bilgileri
+görüntülemiş oluruz. Örneğin:
+
+.. code-block:: python
+
+    import datetime
+
+    d = datetime.date(2024, 1, 4)
+    print(d)        # 2024-01-04
+
+Görüldüğü gibi ``date`` sınıfını yazanlar tıpkı bizim yaptığımız gibi ``__str__`` metodunda nesnenin tuttuğu gün, ay,
+bilgilerini bir yazı biçiminde geri döndürmüşlerdir.
+
+.. code-block:: python
+
+    import datetime
+
+    d = datetime.date(2024, 1, 4)
+    print(d)        # 2024-01-04
+
+list ve dict Nesnelerinin Yazdırılması
+======================================
+
+Aslında biz ``list`` gibi, ``tuple`` gibi sınıf nesnelerini ``print`` ile yazdırdığımızda önce o nesneler string türüne
+dönüştürülüp elde edilen yazılar yazdırılmaktadır. Tabii bu sınıflarda ``__str__`` metotları bulunmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = [1, 2, 3, 4, 5]
+    >>> a.__str__()
+    '[1, 2, 3, 4, 5]'
+    >>> d = {'ali': 10, 'veli': 20, 'selami': 40}
+    >>> d.__str__()
+    "{'ali': 10, 'veli': 20, 'selami': 40}"
+
+Bir listenin ``print`` ile nasıl yazdırılabildiği hakkında fikir edinmeniz için aşağıdaki örneği veriyoruz.
+
+.. code-block:: python
+
+    class MyList:
+        def __init__(self, *args):
+            self.args = args
+
+        def __str__(self):
+            s = '['
+            for x in self.args:
+                if s != '[':
+                    s += ', '
+                s += str(x)
+            s += ']'
+            return s
+
+    ml = MyList(1, 2, 3, 4, 5)
+    print(ml)
+
+Örneğin bir karmaşık sayıları temsil eden bir sınıfın ``__str__`` metodu nesnenin tuttuğu karmaşık sayıyı yazı olarak
+verebilir.
+
+.. code-block:: python
+
+    class Complex:
+        def __init__(self, real, imag):
+            self.real = real
+            self.imag = imag
+
+        def __str__(self):
+            return f'{self.real}+{self.imag}i'
+
+    z = Complex(3, 2)
+    print(z)            # 3+2i
+
+str Metodunun Önemi ve Çokbiçimliliği
+=====================================
+
+Programcı tarafından her yazılan sınıfta bir ``__str__`` metodunun bulundurulması iyi bir tekniktir. Yukarıda da
+belirttiğimiz gibi programcı bu metotlarda genel olarak sınıfın örnek özniteliklerini yazısal olarak kendisinin istediği
+biçimde verir. Yukarıda da belirttiğimiz gibi Python'un standart kütüphanesindeki sınıflarda da hep bu ``__str__``
+metotları yazılmış durumdadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> import datetime
+    >>> d = datetime.date(2023, 10, 17)
+    >>> d.__str__()
+    '2023-10-17'
+    >>> str(d)
+    '2023-10-17'
+    >>> print(d)
+    2023-10-17
+
+.. code-block:: python
+
+    import datetime
+
+    d = datetime.date(2022, 10, 4)
+    print(d)        # 2022-10-04
+
+    s = str(d)
+    print(s)        # 2022-10-04
+
+``__str__`` metodunun çokbiçimli (polymorphic) bir metot olduğuna dikkat ediniz. Yani her nesnenin bir betimleyici
+yazısı vardır. Bu yazı ilgili nesneye göre değişiklik göstermektedir. Bu sayede biz nesnenin türünü bilmesek bile onu
+``print`` fonksiyonu ile yazdırabiliriz.
+
+str ve repr Metotları Arasındaki Fark
+=====================================
+
+``__str__`` metodunun ``__repr__`` isminde bir benzeri de vardır. ``__repr__`` metodu da tıpkı ``__str__`` metodunda
+olduğu gibi bir string ile geri dönmelidir. Peki iki metot arasındaki farklılık nedir? İşte ``__str__`` metodu *daha çok
+kullanıcıya yönelik*, ``__repr__`` metodu ise *daha çok programcıya yönelik* bir yazı verme iddiasındadır. Tabii bu iki
+metodun verdiği yazılar aynı da olabilir. Örneğin Python'un komut satırında, Spyder'ın komut satırında (IPython) bir
+değişkeni yazıp ENTER tuşuna bastığımızda bu komut satırı programları değişken ile ``__repr__`` metodunu çağırıp buradan
+elde edilen yazıyı bastırmaktadır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> class Sample:
+    ...     def __str__(self):
+    ...         return '__str__'
+    ...
+    ...     def __repr__(self):
+    ...         return '__repr__'
+    ...
+    >>> s = Sample()
+    >>> s
+    __repr__
+    >>> print(s)
+    __str__
+
+Özetle:
+
+1) Bir sınıf türünden değişken ``str`` türüne dönüştürüldüğünde (ya da ``print`` fonksiyonu ile yazdırıldığında)
+   ``__str__`` metodu çağrılarak onun geri döndürdüğü yazı elde edilmektedir.
+
+2) Bir değişkenin ismi komut satırında yazılıp ENTER tuşuna basıldığında ``__repr__`` metodunun geri döndürdüğü yazı
+   görüntülenmektedir.
+
+Aslında programcının bu iki metodu ayrı ayrı yazması da gerekmez. Çünkü:
+
+1) Eğer sınıfın ``__repr__`` metodu varsa fakat ``__str__`` metodu yoksa hem ``str`` türüne dönüştürmede hem de komut
+   satırında değişken ismi yazılıp ENTER tuşuna basıldığında bu ``__repr__`` metodunun geri döndürdüğü yazı kullanılır.
+   Yani biz sınıf için yalnızca ``__repr__`` metodunu yazarsak hem ``str`` türüne dönüştürmelerde hem de komut satırında
+   değişken ismini yazıp ENTER tuşuna basıldığında bu metot çağrılacaktır.
+
+2) Sınıfta hem ``__str__`` hem de ``__repr__`` metodu varsa bu durumda ``str`` türüne dönüştürmede ``__str__`` metodu,
+   komut satırında değişken ismi yazılıp ENTER tuşuna basıldığında ise ``__repr__`` metodu çağrılmaktadır.
+
+3) Sınıfta yalnızca ``__str__`` metodu varsa ``str`` türüne dönüştürmede ``__str__`` metodu çağrılır. Komut satırında
+   değişken ismi yazılıp ENTER tuşuna basıldığında ``object`` sınıfının ``__repr__`` metodu çağrılır. ``object``
+   sınıfının ``__repr__`` metodu da tıpkı ``__str__`` metodu gibi nesnenin türünü ve onun bellek adresini bir yazı
+   biçiminde geri döndürmektedir.
+
+.. code-block:: pycon
+
+    >>> class Sample:
+    ...     def __str__(self):
+    ...         return '__str__'
+    ...
+    >>> s = Sample()
+    >>> print(s)
+    __str__
+    >>> s
+    <__main__.Sample object at 0x0000026954AC5850>
+
+O halde bu metotların yazımı konusunda ne tavsiye edilebilir? Eğer programcı tek bir metot yazacaksa ``__repr__``
+metodunu yazması daha uygun olur. Eğer programcı bu iki yazıyı birbirinden ayırmak istiyorsa her iki metodu da
+yazmalıdır. Python'un standart kütüphanesindeki sınıflarda genellikle bu metotlar ayrı ayrı yazılmıştır. Örneğin:
+
+.. code-block:: pycon
+
+    >>> import datetime
+    >>> d = datetime.date(2022, 10, 4)
+    >>> print(d)
+    2022-10-04
+    >>> d
+    datetime.date(2022, 10, 4)
+
+repr Fonksiyonu
+===============
+
+Ayrıca standart kütüphanede ``repr`` isimli bir built-in fonksiyon da vardır. Bu fonksiyon aslında parametresiyle aldığı
+nesne ile ``__repr__`` metodunu çağırıp onun geri döndürdüğü yazıyla geri dönmektedir. Yani gerçekleştirimi kabaca
+şöyledir:
+
+.. code-block:: python
+
+    def repr(o):
+        return o.__repr__()
+
+Bazen programcı komut satırında değil de kendi programı içerisinde de ``__str__`` yerine ``__repr__`` metodunu kullanmak
+isteyebilir. Örneğin:
+
+.. code-block:: python
+
+    import datetime
+
+    d = datetime.date(2022, 10, 4)
+    print(d)
+    print(repr(d))      # print(d.__repr__())
+
+Örneğin bazen programcı birtakım yazılardaki özel karakterleri görebilmek için yazıyı ``__repr__`` metodu ile yazdırmak
+isteyebilir:
+
+.. code-block:: python
+
+    f = open('test.txt', encoding='utf-8')
+    s = f.read()
+    print(repr(s))
+    f.close()
+
+Biz henüz dosya işlemlerini görmedik. Ancak burada bir dosya açılmış, içerisindeki bilgiler okunup ekrana
+yazdırılmıştır. Bu sırada ``str`` sınıfının ``__repr__`` metodundan faydalanılmıştır. ``str`` sınıfının ``__repr__``
+metodu yazıyı ters bölü karakterlerini de belirterek yazdırmaktadır. İki metodun geri döndürdüğü yazılar arasındaki
+farka dikkat ediniz:
+
+.. code-block:: pycon
+
+    >>> s = 'ali\nveli'
+    >>> print(s)
+    ali
+    veli
+    >>> print(repr(s))
+    'ali\nveli'
+
+hasattr Fonksiyonu
+==================
+
+Bazen bir sınıfın ya da nesnenin bir özniteliğinin (metotların da aslında sınıf öznitelikleri olduğunu anımsayınız) var
+olup olmadığını anlamak isteyebiliriz. Örneğin ``Sample`` sınıfının bir ``foo`` metodunun olup olmadığını bilmek
+isteyebiliriz. Bunun için standart kütüphanede bulunan ``hasattr`` isimli built-in fonksiyon kullanılmaktadır.
+``hasattr`` fonksiyonu iki parametreye sahiptir. Fonksiyonun birinci parametresi ilgili sınıf türünden değişkeni ikinci
+parametresi ise söz konusu özniteliğin string biçiminde ismini almaktadır. Fonksiyon ``bool`` bir değere geri döner.
+Eğer değişken bir sınıf türündense bu fonksiyon önce o sınıf nesnesinin içerisindeki örnek özniteliklerine bakmakta
+sonra o nesnenin ilişkin olduğu sınıf içerisindeki özniteliklere bakmaktadır. Eğer birinci parametre ``type`` türündense
+fonksiyon doğrudan ilgili sınıfın özniteliklerine bakar.
+
+Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            pass
+
+    s = Sample()
+    s.a = 10
+
+    result = hasattr(s, 'foo')
+    print(result)                       # True
+
+    result = hasattr(Sample, 'foo')
+    print(result)                       # True
+
+    result = hasattr(s, 'a')
+    print(result)                       # True
+
+``hasattr`` fonksiyonu sınıfın taban sınıflarına da bakmaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def foo(self):
+            pass
+
+    class Mample(Sample):
+        pass
+
+    m = Mample()
+
+    result = hasattr(m, 'foo')
+    print(result)               # True
+
+    result = hasattr(Mample, 'foo')
+    print(result)               # True
+
+Değişken, Nesne ve Çöp Toplama Kavramı
+======================================
+
+Anımsanacağı gibi Python'da değişken kavramı ile nesne kavramı farklı anlamlara geliyordu. Python'da değişkenler
+nesnelerin adreslerini tutmaktadır. Biz Python'da değişken dediğimizde adres tutan varlıkları, nesne dediğimizde gerçek
+bilgileri tutan varlıkları kastetmekteyiz. Örneğin:
+
+.. code-block:: python
+
+    s = 'ankara'
+
+Burada ``s`` bir değişkendir. *ankara* yazısı ``str`` türünden bir nesnede tutulmaktadır. ``s``'nin içerisinde o
+nesnenin adresi vardır. Yine anımsanacağı gibi Python'da her türlü atama *adres ataması* anlamına geliyordu. Örneğin:
+
+.. code-block:: python
+
+    s = 'ankara'
+    k = s
+
+Burada bir tek nesne vardır. İki değişken aynı nesneyi göstermektedir.
+
+Peki bir değişken bir nesneyi gösterirken başka bir nesneyi göstermeye başladığında ya da ``del`` deyimi ile
+silindiğinde onun gösterdiği nesneye ne olacaktır? Örneğin:
+
+.. code-block:: python
+
+    s = 'ankara'
+    s = None
+
+Burada ``s`` değişkeni bir ``str`` nesnesini gösterirken daha sonra onu göstermez hale gelmiştir. Peki o nesne ne
+olacaktır?
+
+İşte programlama dillerinde *kullanılmayan nesnelerin otomatik biçimde silinmesini sağlayan mekanizmalara* çöp toplama
+(garbage collection) mekanizması, bu işlemi yapan alt sistemlere de *çöp toplayıcı (garbage collector)* denilmektedir.
+C#, Java, Swift, Kotlin, Python gibi dillerde çöp toplama mekanizması vardır. Ancak C, C++ gibi aşağı seviyeli dillerde
+böyle bir mekanizma bulunmamaktadır.
+
+Çöp toplama mekanizması bir nesne artık kimse tarafından kullanılamaz noktaya geldiğinde o nesneyi silen bir
+mekanizmadır. Örneğin:
+
+.. code-block:: text
+
+    s = 'ankara'
+    s = 100
+    ---> Bu noktaya dikkat!
+
+Burada çöp toplama mekanizması, içerisinde *ankara* yazısının bulunduğu ``str`` nesnesini silebilir. Ancak örneğin:
+
+.. code-block:: python
+
+    s = 'ankara'
+    k = s
+    s = 100
+
+Burada çöp toplama mekanizması, içerisinde *ankara* yazısının bulunduğu ``str`` nesnesini silmemelidir. Çünkü o nesneyi
+kullanan başka bir değişken de vardır. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        s = 'ankara'
+        print(s)
+
+    foo()
+
+Burada ``foo`` fonksiyonu çağrıldıktan sonra içerisinde *ankara* yazısının bulunduğu nesne silinebilir mi? Yerel
+değişkenler fonksiyon ya da metot sonlandığında otomatik yok edilmektedir. Dolayısıyla bu örnekte fonksiyon bittiğinde
+söz konusu nesneyi gösteren herhangi bir değişken kalmayacaktır. O halde bu nesne çöp toplayıcı tarafından silinebilir
+durumda olacaktır.
+
+Çöp Toplama Yöntemleri
+======================
+
+Çöp toplama mekanizmalarının gerçekleştiriminde çeşitli yöntemler kullanılabilmektedir. Python referans kitaplarında çöp
+toplama mekanizmasının gerçekleştirimi hakkında bir şey söylenmemiştir. Yani gerçekleştirim yöntemi Python
+yorumlayıcısına bağlı olarak değişebilmektedir. Örneğin *Iron Python* .NET ortamı için kod ürettiğinden .NET ortamının
+*mark and sweep* denilen çöp toplama yöntemini kullanmaktadır. Halbuki CPython gerçekleştirimi *referans sayacı* tekniği
+ile çöp toplaması yapmaktadır. Biz de kursumuzda CPython yorumlayıcısının kullandığı referans sayacı tekniğini
+açıklayacağız.
+
+Referans Sayacı
+===============
+
+Python'da bir nesne yaratıldığında yorumlayıcı o nesnenin kaç değişken tarafından refere edildiğini (yani
+gösterildiğini) nesnenin içerisinde tutmaktadır. Buna nesnenin *referans sayacı (reference counter)* denilmektedir.
+Nesnenin referans sayacı programın çalışması sırasında azalıp artabilmektedir. Nesnenin referans sayacı 0 olduğunda
+artık o nesneyi hiçbir değişken göstermiyor durumda olur.
+
+Aşağıdaki örnekte ``list`` nesnesinin çeşitli durumlardaki referans sayacının kaç olduğu gösterilmiştir:
+
+.. code-block:: python
+
+    def foo(x):
+        # RC: 3
+        y = x
+        # RC: 4
+
+    a = [100, 200, 300]
+    # RC: 1
+    b = a
+    # RC: 2
+    foo(b)
+    # RC: 2
+    b = None
+    # RC: 1
+    a = None
+    # RC: 0
+
+İşte CPython yorumlayıcısının çöp toplama mekanizmasında bir nesnenin referans sayacı 0'a düştüğünde yorumlayıcı hemen o
+nesneyi silmektedir. Çünkü referans sayacı 0'a düşmüş bir nesnenin artık programcı tarafından kullanılma olanağı
+kalmamıştır.
+
+getrefcount Fonksiyonu
+======================
+
+Bir nesnenin referans sayacı ``sys`` modülündeki ``getrefcount`` isimli fonksiyonla elde edilebilir. Bu fonksiyon
+nesnenin referans sayacını daha olması gerekenden daha fazla olarak verebilmektedir. Çünkü bu fonksiyon referans sayacı
+bulunacak nesnenin adresini parametre yoluyla aldığı için fonksiyonun içerisinde nesnenin referans sayacı en azından bir
+artmış olmaktadır. Ayrıca örneğin bir değişken bir fonksiyona parametre olarak geçirildiğinde Python yorumlayıcısı
+fonksiyonun parametre değişkenini de ayrıca bir sözlükte tuttuğu için nesnenin referans sayacı bir değil daha fazla da
+artabilmektedir. Tabii burada aslında sayıların pek önemi yoktur. Buradaki en önemli nokta nesnenin referans sayacının
+sıfıra düşmesidir.
+
+Python'da aslında ``int``, ``float``, ``str``, ``bool`` gibi temel türler de birer sınıf biçimindedir. Dolayısıyla
+örneğin ``int`` bir nesnenin de ``float`` bir nesnenin de referans sayacı vardır.
+
+Aşağıdaki programda bir nesnenin referans sayacı çeşitli aşamalarda yazdırılmıştır.
+
+.. code-block:: python
+
+    import sys
+
+    def foo(x):
+        print(sys.getrefcount(x))
+        y = x
+        print(sys.getrefcount(x))
+
+    a = [100, 200, 300]
+    print(sys.getrefcount(a))
+    b = a
+    print(sys.getrefcount(a))
+    foo(b)
+    print(sys.getrefcount(a))
+    b = None
+    print(sys.getrefcount(a))
+    a = None
+
+``getrefcount`` fonksiyonu ile nesnelerin referans sayaçlarını elde ettiğinizde bu sayılar umduğunuz gibi çıkmayabilir.
+Çünkü Python yorumlayıcıları kendi içlerinde çeşitli nedenlerden dolayı nesnenin başka değişkenler tarafından da
+gösterilmesini sağlayabilmektedir. Ayrıca CPython gibi yorumlayıcılar belli sabitleri işin başında bir kez yaratıp o
+sabitler kullanıldığında zaten yaratılmış olan nesnelerin adreslerini kullanabilmektedir. Bu nedenle pek çok sabitin
+yüksek bir referans sayacı olabilmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> a = 0
+    >>> sys.getrefcount(a)
+    313
+
+Buradaki yüksek değer kişiler tarafından şüpheyle karşılanabilmektedir. Ancak yukarıda da belirttiğimiz gibi CPython
+yorumlayıcısı belli sabitleri işin başında yaratıp o sabitler bir değişkene atandığında zaten yaratılmış olan nesnenin
+adresini o değişkene atamaktadır. Böylece çok kullanılan sabitler için her defasında ayrı ayrı nesneler yaratılmamış
+olmaktadır.
+
+CPython'da Çöp Toplayıcı
+========================
+
+Yukarıda da belirttiğimiz gibi CPython'da bir nesne yaratıldıktan sonra o nesnenin referans sayacı sıfıra düştüğünde
+nesne artık çöp duruma gelmektedir ve *çöp toplayıcı (garbage collector)* mekanizma sayesinde nesne bellekten yok
+edilmektedir. Yani Python'da programcı nesneleri yaratır ancak onların yok edilmesiyle uğraşmaz. Onların yok edilmesi
+yorumlayıcı sistem tarafından otomatik yapılmaktadır.
+
+Yukarıda da belirttiğimiz gibi çöp toplama mekanizması Python'a özgü değildir. Java, C# gibi dillerde ve onların
+kullanıldığı ortamlarda da çöp toplama mekanizması bulunmaktadır. Yine yukarıda belirttiğimiz gibi çöp toplama
+mekanizması için değişik yöntemler kullanılmaktadır. Çöp toplama sisteminin gerçekleştiriminde kullanılan bu yöntemlerin
+birbirlerine göre avantajları ve dezavantajları vardır. Örneğin CPython yorumlayıcısı *referans sayacı yoluyla çöp
+toplama yöntemini* kullanır. Bu yöntemde bir nesnenin referans sayacı sıfıra düşer düşmez çöp toplayıcı onu hemen
+silmektedir. Ancak örneğin .NET ve Java ortamlarında *mark and sweep* yöntemi tercih edilmektedir. O ortamlarda nesnenin
+silinmesi hemen değil belli bir zaman sonra sistem durdurularak yapılmaktadır. Örneğin Iron Python ve Jython
+yorumlayıcıları bu ortamlarda çalıştığı için bu ortamların çöp toplama mekanizmasını kullanmaktadır. Yukarıda da
+belirttiğimiz gibi Python referans kitaplarında çöp toplama yöntemi hakkında ayrıntılar verilmemiş dolayısıyla bu konu
+yorumlayıcıları yazanların isteğine bırakılmıştır.
+
+del Metodu
+==========
+
+Bazen (seyrek olarak) bir sınıfı yazan programcı sınıfın ``__init__`` metodu içerisinde Python dünyasının dışındaki
+(örneğin işletim sistemi düzeyindeki) bir kaynağı tahsis edebilir. Bu kaynak bir bellek alanı olabileceği gibi, işletim
+sisteminin kontrol ettiği çeşitli nesneler de olabilmektedir. Bazen nesne yaratılırken bir dosya yaratılır, nesne bu
+dosyayı kullanır. İşte bu tür durumlarda nesnenin yaratımı sırasında ``__init__`` metodunda yapılan tahsisatların nesne
+yok edilmeden önce otomatik olarak serbest bırakılması gerekmektedir. Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+    s.foo()
+    s.bar()
+
+Burada konu kolay anlaşılsın diye ``Sample`` sınıfının ``__init__`` metodunun bir dosya yaratıp sınıfın metotlarının o
+dosyayı kullandığını varsayalım. Bu nesnenin kullanımı bittiğinde bu dosyayı da silmek isteriz. Örneğin:
+
+.. code-block:: python
+
+    s = None
+
+Burada çöp toplayıcı nesneyi yok edecektir. Fakat tabii yaratılmış olan bu dosyayı silmeyecektir. İşte bu tür geri alma
+işlemlerinin otomatize edilmesi için ``__del__`` isimli bir metottan faydalanılmaktadır.
+
+Python'un çöp toplayıcı mekanizması nesneyi yok etmeden hemen önce o nesne için *eğer varsa* ilgili sınıfın ``__del__``
+isimli metodunu çağırmaktadır. Böylece programcı nesne yok edilmeden önce nesne ile ilgili birtakım son işlemleri
+yapabilir. ``__del__`` metodu çağrılırken çöp toplayıcı mekanizma yok edilecek olan nesnenin adresini metodun ``self``
+parametresine geçirmektedir. Tabii programcılar genel olarak Python dünyasının içerisinde kaldıklarından dolayı bu
+metodu yazmaya pek gereksinim duymazlar. Ancak yukarıda da belirttiğimiz gibi eğer programcı Python dünyasının dışında
+birtakım tahsisatları sınıfın ``__init__`` metodunda yapmışsa bu tahsisatların otomatik geri bırakılmasını ``__del__``
+metodunda sağlayabilir. İşletim sistemi düzeyinde tahsis edilen kaynaklara .NET ve Java dünyasında *unmanaged* kaynaklar
+denilmektedir. Aslında Python'un standart kütüphanesi zaten bu tür *unmanaged kaynakları* kullanmaktadır ve onların
+boşaltımını ilgili sınıfların ``__del__`` metotlarında zaten yapmaktadır. Yukarıda da belirttiğimiz gibi programcılar
+genel olarak bu ``__del__`` metotlarını yazmayı gerektirecek uygulamalar içerisinde seyrek olarak bulunurlar.
+
+Python'da program bittiğinde hala birtakım nesnelerin referans sayaçları 0'dan büyükse onlar için ``__del__`` metodunun
+çağrılıp çağrılmayacağı konusunda bir belirlemede bulunulmamıştır. Ancak CPython yorumlayıcısı program bittiğinde hala
+birtakım nesnelerin referans sayaçları 0'dan büyükse onlar için de son kez ``__del__`` metotları çağrılmaktadır. Ancak
+programınızı Spyder'dan çalıştırıyorsanız Spyder programları IPython içerisinde çalıştırdığı için programın çalışması
+bitse bile nesne IPython tarafından tutulduğu için nesne için ``__del__`` metodu çağrılmayabilir. Bu tür testleri
+Spyder'dan yapmayınız. Eğer Spyder'dan yapacaksanız IPython konsolundan aşağıdaki gibi çalıştırmayı deneyebilirsiniz:
+
+.. code-block:: text
+
+    !python sample.py
+
+IPython konsolunda *!* karakteri komutun kabuk üzerinden çalıştırılacağı anlamına gelmektedir.
+
+Aşağıdaki programı çalıştırarak çıktısını dikkatle inceleyiniz. CPython yorumlayıcısının tam olarak nesneyi nerede yok
+ettiğini tespit etmeye çalışınız. Program çalıştırıldığında şöyle bir çıktı elde edilecektir:
+
+.. code-block:: text
+
+    bir
+    işletim sistemi düzeyinde bir kaynak tahsis ediliyor
+    iki
+    tahsis edilen kaynak boşaltılıyor
+    üç
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            print('işletim sistemi düzeyinde bir kaynak tahsis ediliyor')
+
+        def __del__(self):
+            print('tahsis edilen kaynak boşaltılıyor')
+
+    print('bir')
+    s = Sample()
+    print('iki')
+    s = 10
+    print('üç')
+
+Aşağıdaki örnekte ``File`` isimli sınıfın ``__init__`` metodunda içi boş bir dosya yaratılmıştır. Sınıfın ``write``
+metodu bu dosyaya bir şeyler yazmaktadır. ``disp`` metodu ise dosyanın içerisindekileri ekrana yazdırmaktadır. Burada
+istenilen şey bu yaratılan dosyanın nesnenin kullanımı bittiğinde otomatik yok edilmesidir. İşte örneğimizde sınıfın
+``__del__`` metodunda bu işlem otomatize edilmiştir.
+
+.. code-block:: python
+
+    import os
+
+    class File:
+        def __init__(self, path):
+            self.path = path
+            self.f = open(path, 'w+')
+
+        def write(self, text):
+            self.f.seek(0, 0)
+            self.f.write(text)
+
+        def disp(self):
+            self.f.seek(0, 0)
+            text = self.f.read()
+            print(text)
+
+        def __del__(self):
+            self.f.close()
+            os.remove(self.path)
+
+    file1 = File('test.txt')
+    file1.write('This is a test')
+    file1.disp()
+
+    file2 = File("mest.txt")
+    file2.write('Another example')
+    file2.disp()
+
+del Metodu Hakkında Sorular ve Yanıtlar
+=======================================
+
+Sınıfın ``__del__`` metodu ile ilgili soru ve yanıtlar şunlar olabilir:
+
+**SORU:** ``__del__`` metodu ne zaman çağrılmaktadır?
+
+**YANIT:** ``__del__`` metodu nesnenin referans sayacı 0'a düşer düşmez nesne yorumlayıcının çöp toplayıcı alt sistemi
+tarafından yok edilmeden az önce çağrılmaktadır.
+
+**SORU:** ``__del__`` metodunu kim çağırmaktadır?
+
+**YANIT:** Bu metodu yorumlayıcı (yani çöp toplayıcı) çağırmaktadır.
+
+**SORU:** Ben sınıfım için ``__del__`` metodu yazmalı mıyım?
+
+**YANIT:** Sınıfınız için ``__del__`` metodunu yazmanız için bir gerekçenizin olması gerekir. Aslında ``__del__``
+metodunun yazılması gerektiği durumlarla seyrek karşılaşılmaktadır. Bu metot özellikle sınıfın ``__init__`` metodunda
+Python dünyasının dışında yapılan birtakım kaynak tahsisatlarının otomatik geri bırakılması için kullanılmaktadır.
+
+**SORU:** ``__del__`` metodu yazılmamışsa yorumlayıcı ne yapar?
+
+**YANIT:** ``__del__`` metodu yorumlayıcı tarafından *eğer varsa* çağrılmaktadır. Siz sınıfınız için bu metodu
+yazmadıysanız yorumlayıcı (çöp toplayıcı) bunu çağırmaya çalışmayacaktır. ``object`` sınıfının ``__del__`` isminde bir
+metodu yoktur.
+
+del Metodunun Çağrılması Deterministik mi?
+==========================================
+
+Peki CPython'daki ``__del__`` metodunun çağrılması tamamen deterministik midir? Aslında büyük ölçüde CPython'da bu
+``__del__`` metodunun çağrılması deterministik gibi gözükmektedir. Ancak yine de tam olarak böyle bir durum söz konusu
+değildir. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('foo begins')
+        s = Sample()
+        print('foo ends')
+
+Burada ``s`` ne zaman hayatını kaybetmektedir? CPython yorumlayıcısı ``s``'in bir daha kullanılmadığını fark edip hemen
+son ``print``'ten önce nesneyi silebilmektedir. Halbuki örneğin C++'ta kesinlikle bu durumda *destructor* fonksiyonunun
+nerede çağrılacağı tam olarak bellidir. Ayrıca bazı durumlarda nesne referanslarının gizlice başka collection nesnelerde
+tutulduğu durumlarda nesnenin tam olarak ne zaman silineceği yine kestirilememektedir. Program bittiğinde referans
+sayacı 0'a düşmemiş olan nesneler için de ``__del__`` metodunun çağrılıp çağrılmayacağı da aslında Python'da standart
+bir biçimde belirlenmemiştir. Ancak CPython yorumlayıcısı program bitmeden önce yok edilmemiş nesneler için ``__del__``
+metodunu çağırmaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __del__(self):
+            print('Sample.__del__')
+
+        def foo(self):
+            print('foo')
+
+    s = Sample()
+    s.foo()
+
+Burada ``s`` nesnesinin referans sayacı program bittiğinde henüz 0'a düşmemiştir. Peki program bitmeden önce ``__del__``
+metodu yine de çağrılacak mıdır? İşte bu durum Python yorumlayıcıları arasında farklılıklar oluşturabilmektedir.
+
+del Metodu Kullanılırken Dikkat Edilecek Noktalar
+=================================================
+
+``__del__`` metodu kullanılırken dikkat edilmelidir. Çünkü bu metodun kullanımında yukarıda belirttiğimiz bazı özel
+durumlar programların umulduğu gibi çalışmamasına yol açabilmektedir. Bunları bir kez daha özetlemek istiyoruz:
+
+- ``__del__`` metodunun hangi noktada çağrılacağı konusunda bazen belirsizlikler olabilmektedir. Dolayısıyla Python'da
+  ve özel olarak CPython gerçekleştiriminde çöp toplama mekanizması tamamen deterministik değildir.
+
+- Bir nesnenin başka bir nesneyi göstermesi, onun da onu göstermesi durumunda (döngüsel durum) çöp toplayıcının
+  çalışması programcının umduğu gibi olmayabilir.
+
+- Program bittiğinde referans sayacı 0'a düşmemiş olan nesneler için ``__del__`` metodunun çağrılması ile ilgili kesin
+  bir belirleme yoktur.
+
+Türetme ve del Metodu
+=====================
+
+Biz bir sınıftan türetme yapıyorsak ve sınıfımız için ``__del__`` metodunu yazmışsak bu durumda türemiş sınıf türünden
+nesnemiz çöp toplayıcı tarafından yok edilirken bizim türemiş sınıfımızın ``__del__`` metodu çağrılacaktır. Ancak eğer
+taban sınıfın da ``__del__`` metodu varsa bizim türemiş sınıfın ``__del__`` metodu içerisinde taban sınıfın ``__del__``
+metodunu çağırmamız gerekir. Bu çağırma işlemi tipik olarak türemiş sınıfın ``__del__`` metodunun sonunda yapılmalıdır.
+Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            print('A.__init__')
+
+        def __del__(self):
+            print('A.__del__')
+
+    class B(A):
+        def __init__(self):
+            super().__init__()
+            print('B.__init__')
+
+        def __del__(self):
+            print('B.__del__')
+            super().__del__()
+
+    b = B()
+    b = None
+
+Burada yaratılan ``B`` nesnesinin referans sayacı 0'a düştüğünde ``B`` sınıfının ``__del__`` metodu çağrılacaktır. Bu
+metot da taban sınıfın ``__del__`` metodunu çağırmaktadır.
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            print('A.__init__')
+
+        def __del__(self):
+            print('A.__del__')
+
+    class B(A):
+        def __init__(self):
+            super().__init__()
+            print('B.__init__')
+
+        def __del__(self):
+            print('B.__del__')
+            super().__del__()
+
+    b = B()
+    b = None
+
+Taban Sınıfta del Metodunun Olup Olmadığının Denetlenmesi
+=========================================================
+
+Tabii eğer taban sınıfın bir ``__del__`` metodu yoksa biz türemiş sınıfın ``__del__`` metodu içerisinde taban sınıfın
+``__del__`` metodunu çağırmamalıyız. Çünkü Python'da ``object`` sınıfının bir ``__del__`` metodu yoktur. O halde biz
+türemiş sınıf için ``__del__`` metodunu yazarken eğer taban sınıfta ``__del__`` metodu varsa onu çağırmaya çalışmalıyız.
+Peki biz taban sınıfın ``__del__`` metodunun olup olmadığını nasıl anlayabiliriz? Aslında en sağlam yol dokümantasyona
+bakmak olabilir. Ya da biz manuel olarak ``dir`` gibi bir fonksiyonla taban sınıfın ``__del__`` metodunun olup
+olmadığını anlayabiliriz. Eğer elimizde taban sınıfa ilişkin bir dokümantasyon yoksa biz de taban sınıfın ``__del__``
+metoduna sahip olup olmadığını bilemeyecek durumdaysak o zaman ``hasattr`` fonksiyonuyla bu kontrolü yapabiliriz.
+Örneğin:
+
+.. code-block:: python
+
+    class B(A):
+        def __del__(self):
+            ...
+            base = super()
+            if hasattr(base, '__del__'):
+                base.__del__()
+
+Aşağıdaki örnekte türemiş sınıfın ``__del__`` metodu önce ``hasattr`` fonksiyonu ile taban sınıfın ``__del__`` metodu
+var mı diye bakmıştır. Sonra eğer varsa taban sınıfın ``__del__`` metodunu çağırmıştır.
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            print('A.__init__')
+
+        def __del__(self):
+            print('A.__del__')
+
+    class B(A):
+        def __init__(self):
+            super().__init__()
+            print('B.__init__')
+
+        def __del__(self):
+            print('B.__del__')
+            base = super()
+            if hasattr(base, '__del__'):
+                base.__del__()
+
+    b = B()
+    del b
+
+Operatör Metotları
+==================
+
+*Operatör metotları* konusu nesne yönelimli dillerin çoğunda bulunmaktadır. Örneğin bu özellik C++'ta, C#'ta, Swift'te
+vardır. Fakat örneğin Java'da bulunmamaktadır. Python da operatör metotlarını desteklemektedir. Operatör metotları
+aslında dile ekstra bir özellik katmamaktadır. Yalnızca okunabilirlik bakımından bir avantaj sağlamaktadır. Yani başka
+bir deyişle nesne yönelimli bir dilde operatör metotları olmasa da (örneğin Java'da yok) bu işlemler normal metotlarla
+sağlanabilir. Ancak operatör metotları güzel bir görünüm sunmakta ve kodun daha anlaşılabilir olmasını sağlamaktadır.
+
+Aşağıdaki örnekte bir ``Complex`` sayı sınıfı oluşturulmuştur. Bu sınıfa iki ``Complex`` sayıyı toplayabilen ve bir
+``Complex`` sayıdan başka bir ``Complex`` sayıyı çıkartabilen ``add`` ve ``sub`` metotları eklenmiştir.
+
+.. code-block:: python
+
+    class Complex:
+        def __init__(self, real = 0, imag = 0):
+            self.real = real
+            self.imag = imag
+
+        def add(self, z):
+            real = self.real + z.real
+            imag = self.imag + z.imag
+            return Complex(real, imag)
+
+        def sub(self, z):
+            real = self.real - z.real
+            imag = self.imag - z.imag
+            return Complex(real, imag)
+        def __repr__(self):
+            return f'{self.real}+{self.imag}i'
+
+    x = Complex(7, 4)
+    y = Complex(5, 2)
+
+    result = x.add(y)
+    print(result)
+
+    result = x.sub(y)
+    print(result)
+
+Operatör Metotlarının İsimleri ve Çağrılması
+============================================
+
+Operatör metotları özel dunder isimli metotlardır. Yani operatör metotlarının isimleri dilin kuralları içerisinde
+önceden belirlenmiştir. Örneğin toplama işlemini yapan operatör metodu ``__add__``, çıkartma işlemini yapan operatör
+metodu ``__sub__``, çarpma işlemini yapan operatör metodu ``__mul__`` ismindedir. Programcı bu metotları yazarak ilgili
+operatörler kullanıldığında kendi metotlarının çağrılmasını sağlayabilir. Örneğin ``Sample`` sınıfının ``__add__``
+isimli metodu bulunuyor olsun:
+
+.. code-block:: python
+
+    a = Sample()
+    b = Sample()
+
+Biz burada ``a + b`` gibi bir işlem yaptığımızda aslında yorumlayıcı ``Sample`` sınıfının ``__add__`` metodunu
+çağırmaktadır. Daha açık bir deyişle:
+
+.. code-block:: python
+
+    result = a + b
+
+işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    result = a.__add__(b)
+
+Python yorumlayıcısı sınıf türünden bir değişkenin bir operatör ile kullanıldığını gördüğünde bu ifadeyi eşdeğer metot
+çağrısına dönüştürmektedir. Örneğin ``a`` bir sınıf türünden olmak üzere ``a + b`` ifadesi yukarıda da belirttiğimiz
+gibi tamamen ``a.__add__(b)`` ile eşdeğerdir. Ya da örneğin ``a > b`` ifadesi de ``a.__gt__(b)`` ile eşdeğerdir. Böylece
+aslında biz bir sınıf türünden değişkenleri operatörlerle işleme soktuğumuzda arka planda sınıfın dunder'lı operatör
+metotları çağrılmaktadır. Tabii biz de ``a + b`` yerine aslında ``a.__add__(b)`` yazabilirdik. İki ifade arasında bir
+farklılık yoktur.
+
+Peki örneğin ``__add__`` metodunun parametrik yapısı nasıl olmalıdır? Mademki ``a + b`` işleminin eşdeğeri
+``a.__add__(b)`` biçimindedir. O halde ``__add__`` metodunun iki parametresi olmalıdır. İlk parametre zorunlu ``self``
+parametresidir. ``a + b`` ifadesindeki ``a`` değeri bu ``self`` parametresine aktarılacaktır. İkinci parametre buradaki
+``b`` değerini alan parametredir. Örneğin:
+
+.. code-block:: python
+
+    def __add__(self, x):
+        pass
+
+Burada ``a + b`` işleminde ``a`` değeri ``self`` parametresine ``b`` değeri ise ``x`` parametresine atanacaktır. Tabii
+bizim de mantıksal olarak iki değeri toplayıp bunun sonucuyla geri dönmemiz gerekir.
+
+Python yorumlayıcısı operatör metotlarında o operatöre uygun bir işlem yapılıp yapılmadığını denetleyememektedir.
+Dolayısıyla bu konuda sorumluluk tamamen programcıya aittir. (Yani biz örneğin ``__add__`` metodu içerisinde çıkartma
+işlemi de yapabiliriz. Bu konuda bir denetim uygulanmamaktadır. Tabii operatör metodunda operatöre uygun olmayan bir
+işlem yapmak kötü bir tekniktir.)
+
+Operatör Metotlarının Kombine Edilmesi
+======================================
+
+Operatör metotları kombine edilebilmektedir. Örneğin ``a``, ``b`` ve ``c`` bir sınıf türünden değişkenler olsun. ``a + b
++ c`` işleminin eşdeğeri ``a.__add__(b).__add__(c)`` biçimindedir. Yani burada ilgili sınıfın ``__add__`` metodu iki
+kere çağrılacaktır. Önce ``a + b`` işlemi yapılacak buradan bir sınıf nesnesi elde edilecek o nesne bu kez ``c`` ile
+toplanacaktır.
+
+.. code-block:: python
+
+    class Complex:
+        def __init__(self, real = 0, imag = 0):
+            self.real = real
+            self.imag = imag
+
+        def __add__(self, z):
+            real = self.real + z.real
+            imag = self.imag + z.imag
+            return Complex(real, imag)
+
+        def __sub__(self, z):
+            real = self.real - z.real
+            imag = self.imag - z.imag
+            return Complex(real, imag)
+
+        def __repr__(self):
+            return f'{self.real}+{self.imag}i'
+
+    x = Complex(7, 4)
+    y = Complex(5, 2)
+    z = Complex(1, 2)
+
+    result = x + y + z
+    print(result)
+
+    result = x.__add__(y).__add__(z)
+    print(result)
+
+Operatör Metotları ve Operatör Öncelikleri
+==========================================
+
+Operatör metotları operatör önceliklerini değiştirmez. Örneğin ``a``, ``b`` ve ``c`` birer sınıf türünden olmak üzere
+``a + b * c`` işleminde yine önce ``b * c`` yapılıp bunun sonucu ``a`` ile toplanacaktır. Dolayısıyla bu işlemin çağrı
+karşılığı şöyledir:
+
+.. code-block:: python
+
+    a.__add__(b.__mul__(c))
+
+Görüldüğü gibi önce ``__mul__`` metodu çağrılacak buradan elde edilen değer ``__add__`` metoduna argüman olarak
+verilecektir.
+
+.. code-block:: python
+
+    class Complex:
+        def __init__(self, real = 0, imag = 0):
+            self.real = real
+            self.imag = imag
+
+        def __add__(self, z):
+            real = self.real + z.real
+            imag = self.imag + z.imag
+            return Complex(real, imag)
+
+        def __sub__(self, z):
+            real = self.real - z.real
+            imag = self.imag - z.imag
+            return Complex(real, imag)
+
+        def __mul__(self, z):
+            real = self.real * z.real - self.imag * z.imag
+            imag = self.real * z.imag + self.imag * z.real
+            return Complex(real, imag)
+
+        def __repr__(self):
+            return f'{self.real}+{self.imag}i'
+
+    x = Complex(7, 4)
+    y = Complex(5, 2)
+    z = Complex(1, 2)
+
+    result = x + y * z      # x.__add__(y.__mul__(z))
+    print(result)
+
+    result = x.__add__(y.__mul__(z))
+    print(result)
+
+Operatör Metotlarında Farklı Türlerin Kullanılması
+==================================================
+
+Peki ``a + b`` gibi bir işlemde ``b``'nin ``a`` ile aynı sınıf türünden olma zorunluluğu var mıdır? Hayır yoktur. Bu
+durumda farklı ``b`` türleri için farklı işlemler yapılabilir. C++, C# gibi dillerde *function/method overloading*
+özelliği olduğundan her farklı tür için farklı bir operatör fonksiyonu/metodu yazılabilmektedir. Python'da bir sınıf
+için aynı isimli tek bir operatör metodu bulunabileceğinden dolayı bu işlem tür kontrolleriyle gerçekleştirilir. Örneğin
+biz bir ``Complex`` sayının hem bir ``Complex`` sayı ile hem de ``int`` ya da ``float`` türden bir sayı ile
+toplanabilmesini şöyle sağlayabiliriz:
+
+.. code-block:: python
+
+    class Complex:
+        def __init__(self, real, imag):
+            self.real = real
+            self.imag = imag
+
+        def __add__(self, z):
+            if isinstance(z, int|float):
+                real = self.real + z
+                imag = self.imag
+            else:
+                real = self.real + z.real
+                imag = self.imag + z.imag
+            return Complex(real, imag)
+
+        def __str__(self):
+            return f'{self.real}+{self.imag}i'
+
+Burada ``__add__`` metodunda önce sağ taraftaki operand'ın türüne bakılmış ona uygun bir işlem yapılmıştır.
