@@ -32026,3 +32026,3737 @@ Burada tüm exception'lar zaten ``Exception`` parametreli ``except`` bloğu tara
 parametreli ``except`` bloğu boşuna yerleştirilmiştir. Yukarıda da belirttiğimiz gibi bu tür durumlarda türemiş sınıfa
 ilişkin ``except`` blokları taban sınıfa ilişkin ``except`` bloklarının yukarısında bulundurulmalıdır.
 
+Exception Mekanizmasının Devamı
+===============================
+
+İç İçe try Blokları
+-------------------
+
+Programın akışı birden fazla kez try bloğuna girebilir. Bu durumda bir exception oluşursa try bloklarının except
+blokları içten dışa doğru (yani son girilen try bloğundan ilk girilene doğru) gözden geçirilir. Eğer exception bir try
+bloğunun except bloğu tarafından yakalanırsa orada ele alınmış olur. Artık dış try bloklarına bu exception yansıtılmaz.
+Eğer exception dış try bloklarının except blokları tarafından da yakalanamazsa program çöker.
+
+Aşağıdaki örnekte ``main`` fonksiyonu ``foo`` fonksiyonunu, ``foo`` fonksiyonu ``bar`` fonksiyonunu, ``bar`` fonksiyonu
+da ``tar`` fonksiyonunu çağırmaktadır.
+
+.. image:: _static/main-foo-bar-tar.png
+   :align: center
+
+Örneğimizde ``tar`` fonksiyonunda exception oluşmuştur. Programın akışı iki kez try bloğuna girmiştir. Örneğimizde
+oluşan ValueError exception'ı için önce son girilen (``bar``'daki) try bloğunun except bloklarına bakılır. Bu exception
+burada yakalanamadığı için bu kez ``foo`` fonksiyonundaki except bloklarına bakılacaktır. ValueError exception'ı ``foo``
+fonksiyonunda yakalanmıştır. Artık sanki exception oluşmamış gibi programın çalışması oradan devam edecektir. Programı
+çalıştırdığınızda ekranda şu yazıları göreceksiniz:
+
+.. code-block:: text
+
+    main begins...
+    foo begins...
+    bar begins...
+    tar begins...
+    parameter may not be negative!...
+    foo ends
+    main ends...
+
+.. code-block:: python
+
+    def foo(a):
+        print('foo begins...')
+        try:
+            bar(a)
+        except ValueError as e:
+            print(e)
+        print('foo ends')
+
+    def bar(a):
+        print('bar begins...')
+        try:
+            tar(a)
+        except TypeError as e:
+            print(e)
+        print('bar ends')
+
+    def tar(a):
+        print('tar begins...')
+        if a < 0:
+            raise ValueError('parameter may not be negative!...')
+        print('tar begin...')
+
+    def main():
+        print('main begins...')
+        foo(-2)
+        print('main ends...')
+
+    main()
+
+Parametresiz except Bloğu
+-------------------------
+
+Özel bir except bloğu da parametresiz except bloğudur. Parametresiz except bloğu tüm exception'ları yakalar. Ancak
+parametresiz except blokları bulundurulacaksa tüm except bloklarının sonunda bulundurulmak zorundadır. Aksi takdirde
+*sentaks hatası* ile programın çalıştırılması da başlamaz. Örneğin:
+
+.. code-block:: python
+
+    try:
+        foo()
+    except ValueError:
+        pass
+    except TypeError:
+        pass
+    except:
+        pass
+
+Burada ValueError ve TypeError ayrı except bloklarıyla yakalanacaktır. Ancak diğer tüm exception'lar parametresiz except
+bloğu ile yakalanır. Parametresiz except bloğunda bir as cümleceği bulunamaz.
+
+.. code-block:: python
+
+    import math
+
+    def disp_sqrt(val):
+        if not isinstance(val, int|float):
+            raise TypeError('argument must be int or float!')
+        if val < 0:
+            raise ValueError('argumant must be positive or zero')
+
+        result = math.sqrt(val)
+        print(result)
+
+    try:
+        disp_sqrt(10)
+        disp_sqrt('ankara')
+    except ValueError as e:
+        print(e)
+    except:
+        print('argument error')
+
+Parametresiz except Bloğu ile BaseException Farkı
+-------------------------------------------------
+
+Peki BaseException parametreli except bloğu parametresiz except bloğu gibi de zaten işlev görmüyor mu? Yani tüm
+exception'lar BaseException sınıfından türetildiğine göre BaseException parametreli (ya da Exception parametreli) except
+bloğu ile parametresiz except bloğu arasında ne fark vardır. Yani örneğin:
+
+.. code-block:: python
+
+    try:
+        pass
+    except BaseException:
+        pass
+
+ile aşağıdaki kod arasında işlevsel bir farklılık var mıdır?
+
+.. code-block:: python
+
+    try:
+        pass
+    except:
+        pass
+
+İşte aslında parametresiz except bloğu toplamda BaseException parametreli except bloğundan daha geneldir. Biz başka
+dillerde yazılan kodları Python'dan belirli koşullar çerçevesinde çağırabilmekteyiz. O dillerin exception mekanizması
+farklıdır. Dolayısıyla oradaki exception'lar BaseException ya da Exception parametreli except blokları tarafından
+yakalanamazlar.
+
+finally Bloğu
+-------------
+
+try bloğunun bir de finally bloğu olabilmektedir. finally bloğu parametresiz olmak zorundadır. finally bloğu except
+blokları ile birlikte ya da except blokları olmadan kullanılabilir. Her durumda finally bloğu en sonda olmak zorundadır.
+Aksi takdirde sentaks hatası oluşur. Örneğin:
+
+.. code-block:: python
+
+    try:
+        foo()
+    except ValueError:
+        pass
+    except TypeError:
+        pass
+    except:
+        pass
+    finally:
+        pass
+
+Exception konusuna girişte try bloklarının tek başlarına bulunamadığını belirtmiştik. Geçerli blok dizilimleri şöyleydi:
+
+* try, except blokları
+* try, except blokları, finally
+* try, finally
+
+finally bloğu exception oluşsa da oluşmasa da çalıştırılır. Yani exception oluşursa önce exception'ı yakalayan except
+bloğu çalıştırılır sonra finally bloğu çalıştırılır. Eğer exception oluşmazsa yine finally bloğu çalıştırılır.
+
+Bu durumu aşağıdaki programla test ediniz.
+
+.. code-block:: python
+
+    import math
+
+    def disp_sqrt(val):
+        if not isinstance(val, int|float):
+            raise TypeError('argument must be int or float!')
+        if val < 0:
+            raise ValueError('argumant must be positive or zero')
+
+        result = math.sqrt(val)
+        print(result)
+
+    try:
+        val = float(input('Bir sayı giriniz:'))
+        result = disp_sqrt(val)
+    except TypeError as e:
+        print(e)
+    except ValueError as e:
+        print(e)
+    finally:
+        print('finally')
+
+    print('program ends...')
+
+Peki madem ki finally bloğu exception oluşsa da oluşmasa da çalıştırılmaktadır. O halde finally bloğu yerine oradakileri
+except bloklarının sonuna taşırsak değişen ne olacaktır? Örneğin:
+
+.. code-block:: python
+
+    try:
+        foo()
+    except:
+        print('exception oluştu')
+    finally:
+        print('finally bloğunda bir işlem yapılıyor')
+
+Bununla aşağıdaki kod arasında işlevsel ne farklılık vardır?
+
+.. code-block:: python
+
+    try:
+        foo()
+    except:
+        print('exception oluştu')
+    print('finally bloğunda bir işlem yapılıyor')
+
+İşte finally bloğu her zaman çalıştırılmaktadır. Yani try bloğu nasıl sonlandırılmış olursa olsun finally bloğu
+çalıştırılır. Örneğin bir döngü içerisinde bir try bloğu olabilir. Bu try bloğunun da finally bloğu olabilir. Bu
+döngüden ve dolayısıyla try bloğundan break ya da continue deyimleriyle çıkılmış olabilir. Bu durumda yine finally bloğu
+çalıştırılır. Örneğin:
+
+.. code-block:: python
+
+    while True:
+        try:
+            val = int(input('Bir değer giriniz:'))
+            if val == 0:
+                break
+            print(val * val)
+        except:
+            print('giriş geçersiz!')
+        finally:
+            print('finally işlemi yapılıyor')
+
+    print('program devam ediyor')
+
+Burada try bloğundan break ile çıkılmış olsa da finally bloğu çalıştırılacaktır. Halbuki kod aşağıdaki gibi olsaydı
+finally kodu çalıştırılmayacaktı:
+
+.. code-block:: python
+
+    while True:
+        try:
+            val = int(input('Bir değer giriniz:'))
+            if val == 0:
+                break
+            print(val * val)
+        except:
+            print('giriş geçersiz!')
+        print('finally işlemi yapılıyor')
+
+    print('program devam ediyor')
+
+Tabii return işleminde de aynı durum söz konusudur. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        try:
+            val = int(input('Bir değer giriniz:'))
+            if val == 0:
+                return
+            print(val * val)
+        except:
+            print('giriş geçersiz!')
+        finally:
+            print('finally işlemi yapılıyor')
+
+    foo()
+
+Görüldüğü gibi try bloğundan nasıl çıkılmış olursa olsun her zaman finally bloğu çalıştırılmaktadır.
+
+Ayrıca iç içe try bloklarının olduğu durumda iç try bloklarında exception oluştuğunda exception dış try bloğu tarafından
+yakalansa bile iç try bloklarının finally blokları yine çalıştırılmaktadır. Yani try bloğundan raise ile çıkılsa bile
+finally bloğu yine çalıştırılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    def disp_sqrt(val):
+        try:
+            if not isinstance(val, int|float):
+                raise TypeError('argüman int ya da float olmak zorunda!')
+            if val < 0:
+                raise ValueError('argüman negatif olamaz!')
+
+            result = math.sqrt(val)
+            print(result)
+        finally:
+            print('finally bölümü çalıştıtılıyor...')
+
+    def main():
+        try:
+            val = float(input('Bir değer giriniz:'))
+            disp_sqrt(val)
+        except Exception as e:
+            print(e)
+
+    main()
+
+Burada iç try bloğunda TypeError ya da ValueError oluştuğunda bu exception dış try bloğunun except bloğu tarafından
+yakalanacaktır. Ancak exception'ın yakalandığı yere kadar içeriden dışarıya doğru tüm try bloklarının finally blokları
+yine çalıştırılacaktır.
+
+finally Bloğuna Neden Gereksinim Duyulur?
+-----------------------------------------
+
+Peki finally bloğuna neden gereksinim duyulmaktadır? finally bloğu *yapılmış tahsisatların garantili bir biçimde geri
+bırakılması amacıyla* kullanılmaktadır. Burada *tahsisat* demekle bir kaynak kullanımından bahsediyoruz. Bazı kaynaklar
+sınırlı ölçüdedir. Kaynak kullanıldıktan sonra onun geri bırakılması gerekir. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        ...
+        <kaynak tahsisatı yapılıyor>
+        ...
+        ...         <tahsis edilen kaynak kullanılıyor>
+        ...
+        <kaynak geri bırakılıyor>
+        ...
+
+Burada kaynak tahsis edildikten sonra bir exception oluşursa bu exception dış bir try bloğu tarafından ele alınıyorsa
+artık bu kaynağın geri bırakılma olanağı kalmayacaktır. Halbuki bu geri bırakma işlemini otomatize etmek için finally
+bloğundan faydalanılabilir:
+
+.. code-block:: python
+
+    def foo():
+        try:
+            ...
+            <kaynak tahsisatı yapılıyor>
+            ...
+            ...         <tahsis edilen kaynak kullanılıyor>
+            ...
+        finally:
+            <kaynak geri bırakılıyor>
+
+Burada kaynak tahsis edildikten sonra bir exception oluşsa da kaynağın geri bırakılması finally bloğu sayesinde mümkün
+olmaktadır. Örneğin bir fonksiyon içerisinde bir dosya açılmış olabilir. Ancak dosya kapatılmadan exception oluşabilir.
+İşte dosya finally bloğunda kapatılırsa bir sorun oluşmaz:
+
+.. code-block:: python
+
+    def foo():
+        f = None
+        try:
+            f = open('test.txt')
+            s = f.read()
+            #...
+            s = f.read()
+            #...
+        finally:
+            if f:
+                f.close()
+
+Burada programcının ``read`` metodundaki IO hatalarını dışarıda ortak bir yerde ele aldığını düşünelim. ``read``
+metotlarının birinde IO hatası olduğunda akış başka bir faaliyet alanına gidecek dolayısıyla dosyanın kapatılma imkanı
+kalmayacaktır. (Gerçi dosya bu tür sınıfların ``__del__`` metotlarında da kapatılmaktadır ancak çöp toplayıcı
+mekanizmanın da nasıl gerçekleştirileceği belli değildir.) İşte bu tür durumlarda kaynakların finally bloğunda
+boşaltılması en uygun durumdur. Özellikle çöp toplama mekanizmasının etkili olmadığı Python dünyasının dışındaki
+tahsisatların garantili boşaltılması için finally bloğuna gereksinim duyulmaktadır. Programcı herhangi bir noktada
+exception oluştuğunda o zamana kadar yapılan birtakım işlemleri geri almak istiyorsa bunu finally bloğunda yapmalıdır.
+
+raise Deyimi ve Reraise İşlemi
+------------------------------
+
+raise deyiminde raise anahtar sözcüğünün yanına ifade getirilmeyebilir. Örneğin:
+
+.. code-block:: python
+
+    except:
+        .....
+        raise
+
+Bu biçimdeki raise işlemine *reraise* denilmektedir. Bu biçimdeki reraise deyimi ancak except bloklarında
+kullanılabilmektedir. Reraise işlemi aslında *exception'ı yakalanmamış hale getirmektedir*. Başka bir deyişle reraise
+işlemi aynı exception aynı parametreyle yeniden fırlatılıyor gibi bir etki oluşturmaktadır. Reraise işlemleri tipik
+olarak iç içe try bloklarında exception'ın içteki try bloğunun except blokları tarafından yakalanması durumunda aynı
+yakalamanın dışarıda da yapılması amacıyla kullanılmaktadır.
+
+Aşağıdaki örnekte ``main`` fonksiyonu ``foo`` fonksiyonunu, ``foo`` fonksiyonu da ``bar`` fonksiyonunu çağırmaktadır.
+Burada iç içe iki try bloğu kullanılmıştır. try bloklarından biri ``main`` içerisinde diğeri ise ``foo`` içerisindedir.
+Exception ``foo`` içerisindeki try bloğu tarafından yakalandığında reraise işlemi uygulanmıştır. Bu durumda sanki
+exception aynı exception nesnesiyle yeniden fırlatılmış gibi bir etki oluşacaktır. Klavyeden negatif bir değer
+girdiğinizde ekranda şu yazıları göreceksiniz:
+
+.. code-block:: text
+
+    main başlıyor
+    Bir değer giriniz:-1
+    foo başlıyor
+    bar başlıyor
+    exception foo'da yakalandı: argüman negatif olamaz!
+    exception main'de yakalandı: argüman negatif olamaz!
+    main bitiyor
+
+.. code-block:: python
+
+    def foo(a):
+        print('foo başlıyor')
+        try:
+            bar(a)
+        except ValueError as e:
+            print(f"exception foo'da yakalandı: {e}")
+            raise
+        print('foo bitiyor')
+
+    def bar(a):
+        print('bar başlıyor')
+        if a < 0:
+            raise ValueError('argüman negatif olamaz!')
+        print('bar bitiyor')
+
+    def main():
+        print('main başlıyor')
+        try:
+            val = int(input('Bir değer giriniz:'))
+            foo(val)
+        except ValueError as e:
+            print(f"exception main'de yakalandı: {e}")
+
+        print('main bitiyor')
+
+    main()
+
+sys.exc_info Fonksiyonu
+-----------------------
+
+Python'un standart sys modülünde ``exc_info`` isimli exception mekanizması ile ilgili bir fonksiyon vardır. Bu fonksiyon
+bir except bloğu içerisinde çağrılmalıdır. Bu fonksiyon bize üçlü bir demet verir. Demetin ilk elemanı oluşan
+exception'ın türünü, ikinci elemanı exception nesnesini ve üçüncü elemanı da trace bilgisini belirtmektedir. Programcı
+isterse as cümleciği ile elde edebileceği exception nesnesini bu fonksiyonla da elde edebilir. Örneğin parametresiz
+except bloklarında as cümleciği kullanılamayacağından dolayı exception nesnesi ve türü bu yolla elde edilebilmektedir.
+Fonksiyonun except bloğunun dışında çağrılmasının bir anlamı yoktur. Eğer fonksiyon except bloğunun dışında çağrılırsa
+fonksiyonun verdiği demetin üç elemanı da ``None`` olmaktadır. Örneğin:
+
+.. code-block:: python
+
+    def foo(a):
+        print('foo begins')
+        if a < 0:
+            raise ValueError('parameter must not be zero')
+        print('foo ends')
+
+    try:
+        foo(-2)
+    except:
+        exc_type, exc_obj, exc_trace = sys.exc_info()
+        print(exc_type, exc_obj, exc_trace)
+
+Burada exception parametresiz except bloğu tarafından yakalanmıştır. Ancak exception yakalandıktan sonra ``exc_info``
+fonksiyonu ile exception bilgileri elde edilmiştir.
+
+.. code-block:: python
+
+    import sys
+
+    def foo(a):
+        print('foo begins')
+        if a < 0:
+            raise ValueError('parameter must not be zero')
+        print('foo ends')
+
+    try:
+        foo(-2)
+    except:
+        exc_type, exc_obj, exc_trace = sys.exc_info()
+        print(exc_type, exc_obj, exc_trace)
+
+Trace Bilgileri
+---------------
+
+``sys.exc_info`` fonksiyonundan elde edilen trace bilgisi bir bağlı liste biçimindedir. Bu bağlı liste bize exception'ın
+oluştuğu noktaya kadarki fonksiyon akışlarını vermektedir. trace nesnelerinin tb_next öznitelikleri bir sonraki trace
+nesnesini belirtir. tb_lineno özniteliği ise exception oluşumuna ilişkin fonksiyon çağrılarının kaynak koddaki satır
+numaralarını belirtmektedir. Bu bilgiler genellikle debugger gibi, REPL gibi ortamlar tarafından kullanılmaktadır. Trace
+bilgilerinin dolaşımı tipik olarak aşağıdaki gibi bir döngüyle yapılabilir:
+
+.. code-block:: python
+
+    _, _, trace = sys.exc_info()
+    while trace:
+        print(trace.tb_lineno)
+        trace = trace.tb_next
+
+Burada tb_next özniteliği ile sonraki trace nesnelerine geçiş yapılmıştır. Bağlı listenin son elemanına gelindiğinde
+artık bu elemanın tb_next özniteliği ``None`` durumda olur. Yukarıdaki döngüde ``None`` görülene kadar ilerlenmiştir:
+
+.. image:: _static/trace-bagli-liste.png
+   :align: center
+
+Aşağıdaki exception satır numaralarının ekrana yazdırılmasına yönelik bir örnek görüyorsunuz.
+
+.. code-block:: python
+
+    import sys
+
+    def foo():
+        bar()
+
+    def bar():
+        tar()
+
+    def tar():
+        raise ValueError()
+
+    def main():
+        try:
+            foo()
+        except:
+            _, _, trace = sys.exc_info()
+            while trace:
+                print(trace.tb_lineno)
+                trace = trace.tb_next
+
+    main()
+
+Bir exception yakalanmadığında program çökerken bu trace bilgileri de ekrana basılmaktadır. Böylece programcı buradaki
+bilgileri izleyerek çökmenin akıştaki yerini tespit edebilir. Aşağıdaki programda oluşan exception ele alınmadığından
+program çökecektir. Program çöktüğünde ekrana çıkan yazılara dikkat ediniz:
+
+.. code-block:: text
+
+    Traceback (most recent call last):
+
+    File ~\anaconda3\lib\site-packages\spyder_kernels\py3compat.py:356 in compat_exec
+        exec(code, globals, locals)
+
+    File c:\dropbox\shared\kurslar\python\src\sample.py:15
+        main()
+
+    File c:\dropbox\shared\kurslar\python\src\sample.py:13 in main
+        foo()
+
+    File c:\dropbox\shared\kurslar\python\src\sample.py:4 in foo
+        bar()
+
+    File c:\dropbox\shared\kurslar\python\src\sample.py:7 in bar
+        tar()
+
+    File c:\dropbox\shared\kurslar\python\src\sample.py:10 in tar
+        raise ValueError()
+
+    ValueError
+
+.. code-block:: python
+
+    import sys
+
+    def foo():
+        bar()
+
+    def bar():
+        tar()
+
+    def tar():
+        raise ValueError()
+
+    def main():
+        foo()
+
+    main()
+
+Exception Group
+---------------
+
+Python 3.11 ile birlikte exception mekanizmasına oldukça ayrıntılı bir özellik olan *exception group* özelliği de
+eklenmiştir. Biz kursumuzda henüz çok yeni olduğu gerekçesiyle bu konuyu ele almayacağız.
+
+Dosya İşlemleri
+===============
+
+Bu bölümde Python'da dosya işlemleri üzerinde duracağız.
+
+Dosya ve Dosya Sistemi
+----------------------
+
+İçerisinde bilgilerin bulunduğu ikincil belleklerdeki bölgelere *dosya (file)* denilmektedir. Dosya aslında işletim
+sistemleri tarafından oluşturulan yüksek seviyeli bir organizasyona ilişkin bir terimdir. İşletim sistemlerinin dosya
+işlemlerini yapan alt sistemlerine *dosya sistemi (file system)* denilmektedir. Dosyaların parçaları aslında disklerdeki
+bloklarda bulunur. İşletim sistemi bir biçimde hangi dosyaların hangi parçalarının diskte hangi bloklarda olduğunu
+tutmaktadır. Bu tutuş biçimine göre dosya sistemleri çeşitli isimlerle anılmaktadır. Örneğin NTFS, Ext-2, HFS gibi.
+İşletim sistemleri uygulama programcılarına dosyaları sanki ardışıl byte topluluklarından oluşan varlıklarmış gibi
+göstermektedir. Dosya işlemleri hangi dille yapılıyor olursa olsun eninde sonunda işletim sistemlerinin sistem
+fonksiyonları yoluyla gerçekleştirilmektedir. Çünkü dosya işlemlerinden birincil derecede işletim sistemleri sorumludur.
+
+İşletim sistemlerinin çoğu diskleri sanki dizinlerden (directories) ve dosyalardan oluşan varlıklar biçiminde
+göstermektedir. Bir dosya bir volümdeki dizinlerin içerisinde bulunur. Bir disk volümlerden oluşabilmektedir.
+Microsoft'un kullandığı dosya sistemlerinde (NTFS, FAT gibi) her volümün ayrı bir kök dizini bulunmaktadır. Örneğin
+elimizde fiziksel bir disk olsun. Biz bu fiziksel diski kendi içerisinde üç ayrı volüme ayırabiliriz. Microsoft her
+volüme bir sürücü ismi atamaktadır. Örneğin *C sürücüsü*, *D sürücüsü*, *E sürücüsü* gibi. Böylece Microsoft dosya
+sistemlerinde bir dosya belli bir volümün (yani sürücünün) belli bir dizini içerisinde bulunur. Volümdeki en dışta
+bulunan dizine *kök dizin (root directory)* denilmektedir. Ancak UNIX/Linux sistemlerinde ve macOS sistemlerinde *sürücü
+(drive)* diye bir kavramı yoktur. Bu sistemlerde toplamda tek bir kök dizin vardır. UNIX/Linux ve macOS sistemlerinde
+disk yine birden fazla volümden oluşabilir. Ancak bu volümler ayrı sürücüler biçiminde değil tek bir kökteki dizinler
+biçiminde organize edilmektedir.
+
+Yol İfadeleri
+-------------
+
+Bir dosyanın dizinler içerisindeki yerini belirten yazısal ifadelere *yol ifadesi (path)* denilmektedir. Yol
+ifadelerindeki dizin geçişlerinde Microsoft sistemleri ``\`` karakterini, UNIX/Linux ve macOS sistemleri ise ``/``
+karakterini kullanmaktadır. Microsoft sistemleri programlama söz konusu olduğunda UNIX/Linux uyumunu korumak için dizin
+geçişlerinde ``/`` karakterini de kabul etmektedir.
+
+Yol ifadeleri *mutlak (absolute)* ve *göreli (relative)* olmak üzere ikiye ayrılmaktadır. Eğer bir yol ifadesinin ilk
+karakteri UNIX/Linux sistemlerinde ``/``, Windows sistemlerinde ``\`` ise böyle yol ifadelerine mutlak yol ifadeleri,
+değilse göreli yol ifadeleri denilmektedir. Örneğin:
+
+* `/home/kaan/study/test.txt` ---> Mutlak yol ifadesi
+* `a/b/c.txt` ---> Göreli yol ifadesi
+* `test.txt` ---> Göreli yol ifadesi
+* `\\a.txt` ---> Mutlak yol ifadesi (Windows)
+
+Mutlak yol ifadeleri her zaman kök dizinden itibaren yer belirtmektedir. Göreli yol ifadeleri ise prosesin *çalışma
+dizininden (current working directory)* itibaren yer belirtir. İşletim sistemleri dünyasında çalışmakta olan programlara
+*proses (process)* denilmektedir. İşletim sistemleri her proses için bir çalışma dizini (current working directory)
+tutmaktadır. İşte göreli yol ifadeleri bu çalışma dizininden itibaren bir yer belirtir. Örneğin programımızın çalışma
+dizini `C:\\temp` olsun. Biz de `a\\b\\test.txt` biçiminde göreli bir yol ifadesi vermiş olalım. Bu dosya işletim
+sistemi tarafından `C:\\temp\\a\\b\\test.txt` biçiminde ele alınacaktır. Eğer yol ifadesi `\\a\\b\\c.txt` biçiminde
+olsaydı prosesin çalışma dizininin bir önemi kalmayacaktı. Çünkü mutlak yol ifadeleri her zaman kök dizinden itibaren
+bir yer belirtmektedir. Örneğin `test.txt` biçimindeki bir yol ifadesi göreli bir yol ifadesidir. Bu yol ifadesindeki
+`test.txt` dosyası prosesin çalışma dizininde aranır.
+
+Windows sistemlerinde yol ifadesine sürücü ismi de dahil edilebilir. Örneğin `C:\\temp\\test.txt` gibi. Bu tür yol
+ifadelerine Microsoft *tam yol ifadeleri (full path)* demektedir. Microsoft proseslerin çalışma dizinlerini göreli yol
+ifadeleri biçiminde tutmaktadır. Microsoft sistemlerinde mutlak bir yol ifadesinde sürücü belirtilmezse bu durumda bu
+yol ifadesinin prosesin çalışma dizinine ilişkin sürücüdeki bir yol ifadesi olduğu sonucu çıkartılır. Örneğin
+prosesimizin çalışma dizini `F:\\test\\study` olsun. Biz `\\a\\b\\c.txt` biçiminde mutlak bir yol ifadesi belirtirsek
+buradaki kök F sürücüsünün köküdür.
+
+Windows sistemlerinde sürücü içeren göreli yol ifadeleri de söz konusu olabilmektedir. Örneğin `C:a\\b\\test.txt` gibi.
+Bu özel bir durumdur. Bu durumda işletim sistemi proseste bazı çevre değişkenlerine bakıp göreli yol ifadesi için
+orijini belirlemeye çalışır. Ancak proseste bu çevre değişkenleri yoksa (ki genellikle yoktur) bu durumda bu yol ifadesi
+tam yol ifadesi biçiminde yani `C:\\a\\b\\test.txt` biçiminde ele alınır.
+
+Bir yol ifadesindeki ters bölüler ya da düz bölüler arasındaki bileşene *yol bileşeni (path component)* denilmektedir.
+Örneğin:
+
+`/ali/veli/selami/test.txt`
+
+Burada `ali`, `veli`, `selami` ve `test.txt` yol bileşenleridir.
+
+Özel Yol Bileşenleri
+--------------------
+
+Windows, UNIX/Linux ve macOS sistemlerinde yol bileşenlerinde ``.`` ve ``..`` ifadeleri özel bir anlama gelmektedir.
+``.`` ifadesi *o andaki dizin* anlamına, ``..`` ifadesi ise o andaki dizinin üst dizini anlamına gelir. Örneğin:
+
+`/a/b/c/../test.txt`
+
+Bu yol ifadesi aşağıdakiyle eşdeğerdir:
+
+`/a/b/test.txt`
+
+Örneğin:
+
+`/a/b/./c.txt`
+
+Bu yol ifadesi de aşağıdaki yol ifadesi ile tamamen aynıdır:
+
+`/a/b/c.txt`
+
+Ayrıca Windows, UNIX/Linux ve macOS sistemlerinde dizin geçişlerinde birden fazla ``\`` ya da ``/`` karakteri
+kullanılabilmektedir. Örneğin `/home//////kaan////Study/////test.txt` gibi bir yol ifadesi geçerlidir.
+
+Prosesin Çalışma Dizini
+-----------------------
+
+Prosesin çalışma dizini Python Standart Kütüphanesinde bulunan *os* modülündeki ``getcwd`` fonksiyonu ile bir string
+biçiminde elde edilebilir. Örneğin:
+
+.. code-block:: python
+
+    import os
+
+    cwd = os.getcwd()
+    print(cwd)
+
+Peki bir Python programının çalışma dizini default durumda neresidir? Spyder IDE'si hangi program çalıştırılıyorsa o
+program dosyasının bulunduğu dizini programın default çalışma dizini yapmaktadır. Zaten bu dizin aynı zamanda IDE'de sağ
+üst köşede görüntülenmektedir. PyCharm IDE'si ise proje dizinini programın default çalışma dizini yapmaktadır. Eğer biz
+bir Python programını komut satırından çalıştırıyorsak programın default çalışma dizini o anda çalıştırmayı yaptığımız
+dizin olur.
+
+.. code-block:: python
+
+    import os
+
+    cwd = os.getcwd()
+    print(cwd)
+
+Dosya İşlemleri (Devamı)
+========================
+
+Prosesin Çalışma Dizinini Değiştirmek
+-------------------------------------
+
+Bir program (yani proses) çalışırken onun çalışma dizini değiştirilebilmektedir. Prosesin çalışma dizinini değiştirmek
+için os modülü içerisindeki ``chdir`` fonksiyonu kullanılır. Eğer bu fonksiyonda geçersiz bir dizin girilirse
+FileNotFoundError isimli exception oluşmaktadır. Örneğin:
+
+.. code-block:: python
+
+    import os
+
+    os.chdir(r'c:\windows')
+
+Burada prosesin çalışma dizini `c:\\windows` biçiminde ayarlanmıştır.
+
+.. code-block:: python
+
+    import os
+
+    cwd = os.getcwd()
+    print(cwd)
+
+    try:
+        os.chdir(r'C:\xxxx')
+    except Exception as e:
+        print(e)
+
+    print('program continues...')
+
+    cwd = os.getcwd()
+    print(cwd)
+
+Dosyanın Açılması
+-----------------
+
+Bir dosya ile işlem yapmadan önce dosyanın açılması gerekir. İşlemler bitince de dosya kapatılmalıdır. Eğer dosya
+kapatılmazsa program bittiğinde zaten otomatik olarak dosya işletim sistemi tarafından kapatılır. Dosyanın açılması
+sırasında işletim sistemi dosya ile ilgili bazı hazırlık işlemlerini yapmaktadır. Bir dosya açılırken *açılacak dosya*
+yol ifadesiyle belirtilir. Aynı zamanda açım sırasında programcı o dosya üzerinde hangi işlemleri yapacağını da
+belirtmektedir. Buna dosyanın *açış modu* denilmektedir.
+
+Python'da dosyalar built-in ``open`` fonksiyonu ile açılmaktadır. ``open`` fonksiyonunun parametrik yapısı şöyledir:
+
+.. code-block:: python
+
+    open(file, mode='r', buffering=- 1, encoding=None, errors=None, newline=None, closefd=True, opener=None)
+
+Fonksiyonun ilk iki parametresi çok önemlidir. Diğer parametrelere özel durumlarda gereksinim duyulmaktadır. Fonksiyonun
+birinci parametresi açılacak dosyanın yol ifadesini, ikinci parametresi ise açış modunu belirtmektedir. Açım işlemi
+başarısız olursa ``open`` fonksiyonu OSError sınıfından türetilmiş çeşitli exception sınıflarıyla raise işlemi
+yapmaktadır. OSError sınıfı da Exception sınıfından türetilmiştir.
+
+Açış Modları
+------------
+
+Dosyanın açış modu bir yazı biçiminde belirtilmektedir. Açış modu aşağıdakilerden biri olabilir:
+
+* 'r': Bu modda ancak var olan dosyalar açılabilir. Açılan dosyadan yalnızca okuma yapılabilir. Yani bu mod *olan
+  dosyayı yalnızca okuma amacıyla aç* anlamına gelmektedir. Dosya yoksa FileNotFoundError exception'ı oluşur. Açış modu
+  hiç girilmezse default durum 'r' kabul edilmektedir.
+* 'r+': Bu modda yine var olan dosya açılabilir. Ancak dosyadan hem okuma hem de dosyaya yazma yapılabilir. Dosya yoksa
+  yine FileNotFoundError exception'ı oluşmaktadır. Açış modlarındaki '+' karakteri *read/write* anlamına gelmektedir.
+* 'w': Bu modda dosya yoksa yaratılır ve açılır, dosya varsa sıfırlanarak açılır (yani dosyanın içerisindekiler
+  silinir). Bu modda dosyaya yalnızca yazma yapılabilir. Olan bir dosyanın içinin sıfırlanmasına işletim sistemleri
+  terminolojisinde dosyanın *truncate edilmesi* denilmektedir.
+* 'w+': Bu modda yine dosya yoksa yaratılır ve açılır, dosya varsa sıfırlanarak açılır. Ancak dosyadan okuma ve dosyaya
+  yazma yapılabilir.
+* 'a': Bu modda eğer dosya yoksa yaratılır ve açılır, dosya varsa olan dosya açılır (sıfırlanmaz). Ancak bu modda
+  dosyaya her yazılan hep sona eklenir. Dosyanın başka bir yerine bir şey yazmak mümkün değildir. Bu modda dosyadan
+  okuma yapılamaz.
+* 'a+': Bu modda eğer dosya yoksa yine yaratılır ve açılır, dosya varsa yine olan dosya açılır (sıfırlanmaz). Yine bu
+  modda dosyaya her yazılan hep sona eklenir. Dosyanın başka bir yerine bir şey yazmak mümkün değildir. Bu modda
+  dosyanın herhangi bir yerinden okuma yapılabilir.
+
+Genel olarak dosyaların gereksinimi karşılayacak en dar modda açılması tavsiye edilmektedir. Örneğin:
+
+* Var olan bir dosyanın bir yerindeki yazının bir kısmını değiştirmek isteyelim. Bu durumda dosyayı 'r+' modunda
+  açmalıyız.
+* Sıfırdan bir dosyanın içerisine bir şeyler yazmak isteyelim. Bu durumda dosyayı 'w' modunda açmalıyız. Ancak dosya
+  varsa dosyanın içeriği silinecektir. Dikkat etmemiz gerekir.
+* *A* dosyasının içerisindekileri okuyup yeni bir *B* dosyasına yazmak isteyelim. Başka bir deyişle *A* dosyasının *B*
+  isminde bir kopyasını oluşturmak isteyelim. Bu durumda *A* dosyasını 'r' modunda *B* dosyasını ise 'w' modunda
+  açmalıyız.
+
+Dosya başarılı bir biçimde açılmışsa ``open`` fonksiyonu bir *dosya nesnesine (file object)* geri döner. Artık programcı
+işlemleri bu geri döndürülen sınıf nesnesinin metotlarıyla yapar. Örneğin:
+
+.. code-block:: python
+
+    f = open('test.txt', 'r')
+
+Dosya işlemlerinde exception çok karşılaşılabilecek bir durumdur. Eğer programınızın çökmesini istemiyorsanız dosya
+işlemlerini exception kontrolü içerisinde yapabilirsiniz. Örneğin:
+
+.. code-block:: python
+
+    try:
+        f = open('test.txt', 'r')
+        ...
+    except OSError as e:
+        print(e)
+    ...
+
+.. code-block:: python
+
+    try:
+        f = open('test.txt', 'r')
+        print('Ok')
+    except OSError as e:
+        print(e)
+
+    print('continues...')
+
+Dosyanın Kapatılması
+--------------------
+
+Yukarıda da belirttiğimiz gibi dosyayı açıp kullandıktan sonra artık o dosyayla ilgili işlem yapmayacaksak dosyayı
+kapatmalıyız. Aslında çöp toplayıcı dosya nesnesini toplarken de ``__del__`` metodunda zaten ``close`` işlemi
+uygulanmaktadır. Ancak programcının dosyayı ilgili dosya nesnesinin ``close`` metoduyla kapatması uygun olur. ``close``
+metodunun parametresi yoktur. Örneğin:
+
+.. code-block:: python
+
+    try:
+        f = open('test.txt', 'r')
+        ...
+        f.close()
+    except OSError as e:
+        print(e)
+    ...
+
+Dosya işlemi yaparken başka bir exception oluşup akış dış bir try bloğunun except bloğuna geçebiliyorsa kapatmanın
+finally bloğunda yapılması uygun olur. Tabii ``open`` içerisinde exception oluşursa yine finally bloğu çalıştırılacağı
+için açılmamış dosya ``close`` edilmeye çalışılmamalıdır. Bu işlem şöyle yapılabilir:
+
+.. code-block:: python
+
+    f = None
+    try:
+        f = open('test.txt', 'r')
+        ...             ===> bu kısımda exception oluşup akış bir yere gidecekse dosya kapatılarak gitmelidir
+        f.close()
+    except OSError as e:
+        print(e)
+    finally:
+        if f:           ===> open içerisinde exception oluşursa dosya açılmadığı için kapatılmamalıdır
+            f.close()
+    ...
+
+Dosya Göstericisi
+-----------------
+
+İşletim sistemi bir dosyadaki her bir byte'a ilk byte 0 olmak üzere ardışıl bir pozisyon numarası vermektedir. Buna
+*ilgili byte'ın offset'i* ya da *offset numarası* denilmektedir. Dosya işlemleri adeta kalemin ucu görevini yapan *dosya
+göstericisi (file pointer)* denilen bir offset'ten itibaren yapılmaktadır. Dosya göstericisi bir offset belirtir. Okuma
+ve yazma işlemleri o offset'ten itibaren yapılır. Dosya açıldığında dosya göstericisi 0'ıncı offset'tedir. Yani dosyanın
+başındadır. Okuma ve yazma yapıldığında okunan ya da yazılan byte miktarı kadar dosya göstericisi otomatik
+ilerletilmektedir. Örneğin:
+
+.. image:: _static/dosya-gostericisi-01.png
+   :align: center
+
+Burada dosya göstericisi 0'ıncı offset'te olsun. Biz dosyaya iki byte yazdığımızda artık 0 ve 1 numaralı offset'lerdeki
+byte'lar güncellenecektir. Bu işlemden sonra dosya göstericisi otomatik olarak 2 artırılacak ve artık 2 numaralı
+offset'i gösterir duruma gelecektir.
+
+.. image:: _static/dosya-gostericisi-02.png
+   :align: center
+
+Şimdi dosya göstericisi aşağıdaki durumda olsun:
+
+.. image:: _static/dosya-gostericisi-03.png
+   :align: center
+
+Buradan biz 2 byte okursak 3'üncü ve 4'üncü offset'lerdeki byte'ları okuruz. Tabii dosya göstericisi bundan sonra artık
+5'inci offset'i gösterir duruma gelir:
+
+.. image:: _static/dosya-gostericisi-04.png
+   :align: center
+
+Şimdi dosya göstericisinin 6'ıncı offset'i gösterdiğini düşünelim:
+
+.. image:: _static/dosya-gostericisi-05.png
+   :align: center
+
+Buradan 1 byte okumak isteyelim. Artık dosya göstericisi dosyanın son byte'ından sonraki byte'ı (yani aslında dosyada
+olmayan byte'ı) gösteriyor durumda olur:
+
+.. image:: _static/dosya-gostericisi-06.png
+   :align: center
+
+İşte dosya göstericisinin dosyanın son byte'ından sonraki byte'ı göstermesi durumunda *EOF (End of File) durumu*
+denilmektedir. EOF durumundan okuma yapamayız. Ancak EOF durumunda açış modu da uygunsa dosyaya yazma yapabiliriz. Bu
+durumda yazılanlar dosyaya eklenecektir. Örneğin yukarıdaki durumda 3 byte dosyaya yazmak isteyelim. Şöyle bir durum
+oluşacaktır:
+
+.. image:: _static/dosya-gostericisi-07.png
+   :align: center
+
+Dosyayı *w* modunda ya da *w+* modunda açtığımızı varsayalım. Dosya yoksa yaratılacak ve açılacak, dosya varsa
+sıfırlanacak ve açılacaktır:
+
+.. image:: _static/dosya-gostericisi-08.png
+   :align: center
+
+Biz bu dosyaya 5 byte yazmak isteyelim. Şöyle bir durum oluşacaktır:
+
+.. image:: _static/dosya-gostericisi-09.png
+   :align: center
+
+Bir dosyaya ekleme yapabilmek için dosyanın ötesine yazma yapmak gerekir. Örneğin:
+
+.. image:: _static/dosya-gostericisi-10.png
+   :align: center
+
+Burada dosyaya 6 byte yazmak isteyelim. Şöyle bir durum oluşacaktır:
+
+.. image:: _static/dosya-gostericisi-11.png
+   :align: center
+
+Genel olarak işletim sistemlerinde (dolayısıyla programlama dillerinde) dosya göstericisinin gösterdiği yerden itibaren
+dosyanın sonuna kadar olan byte sayısından daha fazla byte okunmak istenebilir. Bu durum patolojik kabul edilmemektedir.
+Dolayısıyla exception oluşturmaz. Bu tür durumlarda okunabilen kadar byte okunur. Örneğin:
+
+.. image:: _static/dosya-gostericisi-12.png
+   :align: center
+
+Burada dosyadan 10 byte okumak isteyelim. Bu durum exception oluşturmayacaktır. 3 byte okunacak ve okuma işlemi başarı
+ile sonuçlanacaktır. Şöyle bir durum elde edilecektir:
+
+.. image:: _static/dosya-gostericisi-13.png
+   :align: center
+
+Bir dosyanın istenilen bir yerinden okuma yapmak için ya da istenilen bir yerine yazma yapmak için önce dosya
+göstericisinin uygun biçimde konumlandırılması gerekir. Programlama dillerinde dosya göstericisini konumlandıran
+programlar ya da metotlar bulunmaktadır.
+
+İşletim sistemleri her dosya açıldığında o açışa ilişkin ayrı bir dosya göstericisi oluşturmaktadır. Aynı dosyayı iki
+kere açtığımızda iki farklı dosya nesnesi elde ederiz. Dolayısıyla iki farklı dosya göstericisi söz konusu olur.
+Örneğin:
+
+.. code-block:: python
+
+    f1 = open('test.txt)
+    f2 = open('test.txt)
+
+Burada örneğin ``f1`` nesnesi ile okuma yaptığımızda ``f1`` nesnesine ilişkin dosya göstericisi ilerletilecektir. Bu
+işlemden ``f2`` nesnesine ilişkin dosya göstericisi etkilenmeyecektir.
+
+Text ve Binary Dosyalar
+-----------------------
+
+Dosyalar *text* ve *binary* olmak üzere ikiye ayrılmaktadır. (Aslında işletim sistemi böyle bir ayrım yapmamaktadır.
+Ancak bazı programlama dilleri işlemleri kolaylaştırmak için bu ayrımı yaparlar.) İçerisinde yalnızca yazıların
+bulunduğu dosyalara *text* dosyalar, içerisinde yazıların dışında başka bilgilerin de bulunduğu dosyalara *binary*
+dosyalar denilmektedir. Örneğin bir Python kaynak dosyası, bir notepad dosyası text dosyadır. Ancak örneğin bir *jpeg*
+dosyası, bir *exe* dosyası binary dosyadır. Text dosyaların içerisinde yalnızca yazılar bulunmaktadır. Örneğin bir
+*html* dosyası onu bilmeyenlere tuhaf gelebilir. Ancak *html* dosyaları aslında yazı tutmaktadır ve dolayısıyla bu
+dosyalar text dosyalardır.
+
+Dosyalar Python'da text ya da binary modda açılabilmektedir. Yukarıda açıkladığımız default açış modları text moddur.
+Binary modda açış yapmak için açış modunun sonuna 'b' harfi getirilir. Örneğin:
+
+.. code-block:: python
+
+    f = open('text.txt', 'r')       # text modda açılıyor
+
+Fakat örneğin:
+
+.. code-block:: python
+
+    f = open('test.jpg', 'rb')      # binary modda açılıyor
+
+Bir dosyayı text modda açtığımızda ondan yazı okuruz ona yazı yazarız. Ancak binary modda açtığımızda ondan byte'lar
+okuyup byte'lar yazarız.
+
+Dosyadan Okuma
+--------------
+
+Dosya nesnesine ilişkin sınıfın ``read`` metodu dosya göstericisinin gösterdiği yerden n byte ya da n karakter okumak
+için kullanılır. ASCII yazılarda ve ASCII karakterlerinin kullanıldığı UTF-8 yazılarda yazının her bir karakteri 1
+byte'tır. Eğer dosya text modda açılmışsa ``read`` metodu n karakter okur ve bize onu bir str nesnesi olarak verir. Eğer
+dosya binary modda açılmışsa ``read`` metodu n byte okur ve bize onu bytes nesnesi olarak verir. Yukarıda da
+belirttiğimiz gibi ``read`` metodu ile dosya göstericisinin gösterdiği yerden dosya sonuna kadar olan karakter ya da
+byte sayısından daha fazla okuma yapmak istenirse bu durum normal karşılanmaktadır. Bu durumda okunabilen kadar karakter
+ya da byte okunur. Dosya göstericisi EOF konumuna gelir. Eğer dosya göstericisi EOF durumundaysa ``read`` metodu hiçbir
+karakter ya da byte okuyamaz. Bu durumda dosya text modda açılmışsa boş string, binary modda açılmışsa boş bytes nesnesi
+elde edilir. Eğer okuma sırasında bir IO hatası oluşursa exception fırlatılmaktadır.
+
+``read`` fonksiyonu text modda okuma yaparken default olarak *utf-8* encoding'ini kullanmaktadır. Bu encoding'te
+İngilizce karakterler 1 byte, Türkçe karakterler 2 byte yer kaplamaktadır. (Diğer bazı ülkelerin karakterleri 2 byte'tan
+da daha fazla yer kaplayabilmektedir.) Örneğin `test.txt` dosyasının UTF-8 encoding'ine sahip olduğunu varsayalım ve
+içerisinde *ağrıdağı* yazısının bulunduğunu düşünelim:
+
+.. code-block:: pycon
+
+    >>> f = open('test.txt', 'r')
+    >>> s = f.read(2)
+    >>> s
+    'ağ'
+    >>> s = f.read(2)
+    >>> s
+    'rı'
+    >>> s = f.read(2)
+    >>> s
+    'da'
+    >>> s = f.read(2)
+    >>> s
+    'ğı'
+    >>> s = f.read(2)
+    >>> s
+    ''
+
+Burada hep yazıdan ikişer karakter okunarak okunanlar yazdırılmıştır. Eğer ``read`` metoduna okunacak miktar girilmezse
+(yani ``read`` metodu argümansız çağrılırsa) bu durumda dosya göstericisinin gösterdiği yerden EOF durumuna kadar bütün
+karakterler okunur. Örneğin:
+
+.. code-block:: pycon
+
+    >>> f = open('test.txt', 'r')
+    >>> s = f.read()
+    >>> s
+    'ağrıdağı'
+    >>> s = f.read()
+    >>> s
+    ''
+
+.. code-block:: python
+
+    f = None
+
+    try:
+        f = open('sample.py', 'r')
+        s = f.read()
+        print(s)
+    except OSError as e:
+        print(e)
+    finally:
+        if f:
+            f.close()
+
+Bir dosyanın içerisindekileri tek hamlede değil de bir döngü içerisinde okumak isteyelim. Yani her defasında örneğin
+1024 karakter okuya okuya dosyanın tamamını okumak isteyelim. Bunu şöyle yapabiliriz:
+
+.. code-block:: python
+
+    whie True:
+        s = f.read(1024)
+        if s == '':
+            break
+        print(s, end='')
+
+.. code-block:: python
+
+    SIZE = 1024
+
+    f = open(r'F:\Dropbox\Kurslar\Python\Doc\Python-Examples.txt', 'r')
+
+    while True:
+        s = f.read(SIZE)
+        if s == '':
+            break
+        print(s, end='')
+
+    f.close()
+
+Tabii yukarıdaki kod walrus operatörüyle aşağıdaki gibi daha sade yazılabilirdi:
+
+.. code-block:: python
+
+    whie s = f.read(1024):
+        print(s, end='')
+
+.. code-block:: python
+
+    SIZE = 1024
+
+    f = open(r'F:\Dropbox\Kurslar\Python\Doc\Python-Examples.txt', 'r')
+
+    while s := f.read(SIZE):
+        print(s, end='')
+
+    f.close()
+
+Binary Dosyalardan Okuma
+------------------------
+
+Yukarıda da belirttiğimiz gibi bir binary dosyadan ``read`` metodu ile okuma yapmak için binary dosyayı açarken açış
+moduna 'b' eklememiz gerekir. Bundan sonra artık biz ``read`` işlemi yaptığımızda ``read`` metodu bize str nesnesi değil
+bytes nesnesi verecektir. Tabii biz istersek text dosyaları da binary modda açabiliriz. Bu durumda ``read`` metodu bize
+yine bytes nesnesi verir. Ancak binary bir dosyanın text modda açılması çoğu kez anlamsızdır. Örneğin bir PDF dosyası
+binary bir dosyadır. Bizim onu binary modda açıp okumamız uygun olur. Bu durumda ``read`` metodu bize bytes nesnesi
+verecektir. Ancak pdf dosyasının içerisindeki byte'ları yazı gibi yorumlayıp yazdırmaya çalışırsak anlamlı şeyler
+göremeyiz. Aşağıda dosya hangi modda açılırsa ``read`` metodunun ne geri döndüreceğini bir tablo halinde veriyoruz:
+
++-------------+-------------+--------------------------------------+
+| Dosya türü  | Açış Modu   | ``read`` Metodunun Geri Dönüş Değeri |
++=============+=============+======================================+
+| text        | text        | str                                  |
++-------------+-------------+--------------------------------------+
+| text        | binary      | bytes                                |
++-------------+-------------+--------------------------------------+
+| binary      | binary      | bytes                                |
++-------------+-------------+--------------------------------------+
+| binary      | text        | str ama anlamsız                     |
++-------------+-------------+--------------------------------------+
+
+Aşağıda bir pdf dosyasından 10 byte okuma örneği verilmiştir. Tabii pdf gibi jpg gibi bmp gibi binary dosyaları okuyup
+birtakım faydalı işlemleri yapabilmemiz için bizim bu dosyalara ilişkin dosya formatları hakkında bilgi sahibi olmamız
+gerekir.
+
+.. code-block:: python
+
+    f = open('../doc/python.pdf', 'rb')
+    b = f.read(10)
+    print(b)
+    f.close()
+
+Dosyaya Yazma
+-------------
+
+Bir dosyaya yazma yapmak için ``write`` metodu kullanılmaktadır. ``write`` metodunun tek bir parametresi vardır. Dosya
+text modda açılmışsa ``write`` metodu bir string argüman alır, dosya binary modda açılmışsa bir bytes nesnesini argüman
+olarak alır. Tabii dosyaya yazma yapılabilmesi için açış modunun uygun olması gerekir. Örneğin:
+
+.. code-block:: python
+
+    f = open('test.txt', 'w')
+    f.write('this is a test')
+    f.close()
+
+Dosyaya yazma yapıldığında dosya göstericisinin gösterdiği offset'te zaten birtakım bilgiler varsa ``write`` onları
+ezerek yazma yapmaktadır. Dosya işlemlerinde *insert etme* diye bir işlem yoktur. Dosyaya ekleme ancak sona
+yapılabilmektedir.
+
+.. code-block:: python
+
+    f = open('test.txt', 'w')
+
+    f.write('this is a test')
+    f.close()
+
+Text Dosyalarda Satır Kavramı
+-----------------------------
+
+Bir text dosyada aslında satır (line) kavramı yoktur. Satır kavramı dosyaya ``\n`` karakterinin yazılmasıyla
+sağlanmaktadır. Örneğin:
+
+.. code-block:: python
+
+    f.write('ali\nveli')
+
+Burada dosyadaki tüm karakterler aslında yan yanadır. Ancak dosya editöre çekildiğinde editör ``\n`` (LF) karakterini
+görünce imleci aşağı satırın başına geçirdiği için *sanki dosya satırlardan oluşuyormuş gibi* bir görüntü elde
+edilmektedir. Tersten gidersek text dosyanın içini aşağıdaki gibi görmüş olalım:
+
+.. code-block:: text
+
+    ankara
+    izmir
+
+Aslında dosyanın içerisindeki gerçek dizilim UNIX/Linux ve macOS sistemlerinde şöyledir:
+
+``ankara\nizmir``
+
+Windows sistemlerinde biz dosyaya ``\n`` karakterini yazdığımızda Windows dosyaya yalnızca ``\n`` karakterini basmaz.
+``\r\n`` karakter çiftini basar. Bu çifte CR/LF çifti denilmektedir. Dolayısıyla yukarıda iki satır görünümündeki
+dosyanın içeriği Windows sistemlerinde şöyle olacaktır:
+
+``ankara\r\nizmir``
+
+Ancak UNIX/Linux ve macOS sistemlerinde biz text dosyaya ``\n`` karakterini bastığımızda dosyaya yalnızca ``\n``
+karakteri basılmaktadır. ``\n`` karakterinin byte olarak hex karşılığı 0A, ``\r`` karakterinin byte olarak hex karşılığı
+ise 0D biçimindedir.
+
+Binary Dosyaya Yazma
+--------------------
+
+Aşağıdaki örnekte binary modda açılan bir dosyaya ``write`` metodu ile 5 byte'lık bir bilgi yazdırılmıştır
+
+.. code-block:: python
+
+    f = None
+
+    try:
+        f = open('test.dat', 'wb')
+        f.write(b'\x12\x56\xFC\x1B\x32')
+    except Exception as e:
+        print(e)
+    finally:
+        if f:
+            f.close()
+
+Dosyalar ister text olsun ister binary olsun ardışıl byte topluluklarından oluşmaktadır. Dolayısıyla bir dosyanın
+arasına bir şey insert etmek ya da dosyanın arasından bir şeyler silmek otomatik yapılabilecek işlemler değildir. Bir
+dosyanın sonuna ekleme ancak EOF ötesine yazma yapmakla mümkün olur. Bir dosyanın belirli bölümüne bir şeyler insert
+etmek zor bir işlemdir. Bu tür işlemlerin başka bir dosya kullanılarak o dosya üzerinde yapılması uygun olur.
+
+Dosya Nesnelerinin Dolaşılması
+------------------------------
+
+Dosya nesneleri (file objects) dolaşılabilir nesnelerdir. Bir dosya nesnesi dolaşıldığında dosyadaki satırlar elde
+edilir. Tabii elde edilen satırların sonunda ``'\n'`` karakterleri de vardır. (Yani satırları ``print`` fonksiyonuyla
+yazdırırken imleci iki kere aşağı satıra geçirmemek için end parametresini '' biçiminde geçebilirsiniz.) Dosyanın
+satırları bittiğinde dolaşma da biter. Dosya nesneleri bir kez dolaşıldığında dosya göstericisi sona geldiği için biz
+bunu ikinci dolaşamayız.
+
+Her ne kadar binary dosyalar da bu biçimde dolaşılabiliyorsa da binary dosyaların bu biçimde satır satır dolaşılması
+genellikle anlamsızdır.
+
+.. code-block:: python
+
+    f = open('test.txt')
+
+    for line in f:
+        print(line, end='')
+    f.close()
+
+    f = open('test.txt')
+    a = list(f)
+    print(a)
+
+Satır Satır Okuma
+-----------------
+
+Dosya nesnesine ilişkin sınıfın ``readline`` isimli metodu da vardır. Bu metot dosya göstericisinin gösterdiği yerden
+satır sonuna kadar (``'\n'`` karakteri de dahil olmak üzere) karakterleri okur ve o satır yazısıyla geri döner. Eğer
+dosya sonuna gelinirse metot boş string'le geri dönmektedir. Bu durumda biz bir text dosyayı ``readline`` metotlarını
+çağırarak da satır satır aşağıdaki gibi okuyabiliriz:
+
+.. code-block:: python
+
+    f = open('test.txt', 'r')
+
+    while True:
+        s = f.readline()
+        if s == '':
+            break
+        print(s, end='')
+
+    f.close()
+
+Tabii bu işlem yine Walrus operatörü ile daha pratik yapılabilir:
+
+.. code-block:: python
+
+    f = open('test.txt', 'r')
+
+    while s := f.readline():
+        print(s, end='')
+
+    f.close()
+
+Dosya Göstericisinin Konumlandırılması
+--------------------------------------
+
+Bazen dosyanın herhangi bir yerinden okuma yapmak ya da herhangi bir yerine yazma yapmak istenebilir. Bunun için önce
+dosya göstericisinin istenilen yere konumlandırılması gerekir. Konumlandırma işlemi için ``seek`` metodu
+kullanılmaktadır. ``seek`` metodunun iki parametresi vardır:
+
+.. code-block:: python
+
+    seek(offset, origin)
+
+``seek`` metodunun birinci parametresi offset belirtir. İkinci parametresi ise konumlandırmanın nereden itibaren
+yapılacağını anlatan orijin belirtmektedir. İkinci parametre 0, 1 ya da 2 değerini alır. Bu değerler için sırasıyla os
+modülündeki ``SEEK_SET``, ``SEEK_CUR`` ve ``SEEK_END`` sembolik sabitleri de kullanılabilmektedir. 0 konumlandırmanın
+baştan itibaren yapılacağını, 1 konumlandırmanın o anda dosya göstericisinin gösterdiği yerden itibaren yapılacağını, 2
+ise konumlandırmanın EOF pozisyonundan itibaren yapılacağını belirtir. İkinci parametre 0 ise birinci parametre >= 0
+olmak zorundadır. İkinci parametre 1 ise birinci parametre pozitif, negatif ya da 0 olabilir. Pozitif bulunulan yerden
+ileriye, negatif bulunulan yerden geriye ve 0 ise bulunulan yere konumlandırma anlamına gelir. İkinci parametre 2 ise
+birinci parametre <= 0 olmak zorundadır. Bu durumda konumlandırma EOF'tan itibaren geriye yapılır. Metodun ikinci
+parametresi 0 default değerini almıştır. Dosya text modda açıldığında göreli konumlandırma (yani ikinci parametre için 1
+değerinin geçilmesi) yapılamamaktadır. Ancak göreli konumlandırma bulunulan yere (yani ``f.seek(0, 1)`` biçiminde)
+yapılabilmektedir. (Bulunulan yere konumlandırma okumadan yazmaya, yazmadan okumaya geçişte zorunlu olarak
+gerekmektedir.) Benzer biçimde text modda EOF'a göre konumlandırmada da negatif offset kullanılamamaktadır. Ancak binary
+modda istenilen offset'e göre istenildiği biçimde konumlandırma yapılabilmektedir.
+
+Aşağıda bazı örnekler ve anlamları verilmiştir:
+
+* ``f.seek(100, 0)`` ya da ``f.seek(100)`` burada konumlandırma dosyanın başından itibaren 100'üncü offset'e yapılır.
+* ``f.seek(-1, 1)`` burada konumlandırma dosya göstericisi neredeyse onun bir gerisine yapılır. Ancak text modda bu
+  çağrı exception oluşturacaktır.
+* ``f.seek(0, 2)`` burada konumlandırma EOF pozisyonuna yapılır.
+* ``f.seek(-1, 2)`` burada konumlandırma son byte'a yapılır. Ancak text modda bu çağrı exception oluşturacaktır.
+* ``f.seek(0, 1)`` burada konumlandırma bulunulan offset'e yapılır. Bulunulan offset'e konumlandırma tuhaf ve saçma gibi
+  geliyorsa da okumadan yazmaya, yazmadan okumaya geçişte yapılması gerekmektedir.
+
+Aşağıdaki örnekte bir text dosyanın 20'inci offset'inden itibaren 10 karakter okunmuştur.
+
+.. code-block:: python
+
+    f = open('test.txt', 'r')
+
+    f.seek(20, 0)
+    s = f.read(10)
+    print(s)
+    f.close()
+
+Dosyanın sonuna bir şeyler eklenmek isteniyorsa önce dosya göstericisi ``f.seek(0, 2)`` çağrısı ile EOF pozisyonuna
+konumlandırılmalıdır. Anımsanacağı gibi EOF durumunda dosyaya yazma yapıldığında bu durum dosyaya ekleme anlamına
+gelmektedir. Örneğin:
+
+.. code-block:: python
+
+    f = open('test.txt', 'r+')
+
+    f.seek(0, 2)
+    f.write('ankara')
+
+    f.close()
+
+Eğer dosya 'a' modunda açılırsa her yazılan dosyanın sonuna eklenir. Yani başka bir deyişle 'a' modunda yazma yapılmadan
+önce zaten işletim sistemi dosya göstericisini atomik bir biçimde EOF durumuna çekmektedir. 'a' modunda dosya
+göstericisinin konumlandırılmasının bir anlamı yoktur. Çünkü her yazma işleminden önce zaten otomatik olarak dosya
+göstericisi EOF durumuna çekilmektedir. 'a+' modunda ise her yazılan dosyanın sonuna yazılmakta ancak dosyanın herhangi
+bir yerinden okuma yapılabilmektedir.
+
+Dosya Göstericisinin Konumunun Elde Edilmesi
+--------------------------------------------
+
+Dosya nesnesine ilişkin sınıfın ``tell`` isimli metodu dosya göstericisinin baştan itibaren konumunu geri
+döndürmektedir. Örneğin bir dosyanın uzunluğunu aşağıdaki gibi elde edebiliriz:
+
+.. code-block:: python
+
+    f.seek(0, 2)
+    size = f.tell()
+    print(size)
+
+.. code-block:: python
+
+    f = open('test.txt', 'r')
+
+    f.seek(0, 2)
+
+    result = f.tell()
+    print(result)
+
+    f.close()
+
+Karakter Tabloları ve Encoding
+------------------------------
+
+Biz dosyaları text dosyalar ve binary dosyalar olmak üzere ikiye ayırmıştık. Ancak text dosyalar da içerisindeki
+karakterlerin kodlanma biçimine göre farklılıklar gösterebilmektedir. Text dosyalarda karakterler belli bir karakter
+tablosuna göre kodlanmaktadır. Aslında karakterler de birer sayı gibi tutulmaktadır. Bilgisayarın belleğinde yalnızca
+sayılar (ikilik sistemde) tutulmaktadır. Dolayısıyla aslında bir yazı bir sayı dizilimi gibidir. Yazının her bir
+elemanına programlamada *karakter (character)* denilmektedir. Bilgisayarların ilk günlerinden bu yana çeşitli kurumlar
+ve şirketler tarafından çeşitli karakter tabloları geliştirilmiştir. Bu karakter tablolarında sembollerin
+numaralandırmaları birbirinden farklı olabilmektedir.
+
+Bir karakter tablosu oluşturulurken dört kavram kullanılmaktadır:
+
+* Karakter Repertuarı (Character Repertoire): Bir karakter tablosundaki karakterlerin kümesine denilmektedir.
+* Sembol (Glyph): Karakter tablosundaki karakterlerin görüntüsüne yani şekline denilmektedir.
+* Kod Numarası (Code Point): Karakter tablosu içerisindeki karakterlere tek tek 0'dan başlanarak numaralar verilmiştir.
+  Bu numaralara İngilizce *code point* denilmektedir.
+* Karakter Kodlaması (Character Encoding): Karakter tablosundaki bir code point'in ikilik sisteme yani byte formatına
+  dönüştürülme biçimidir.
+
+Dünyanın ilk karakter tablosu ASCII (American Standard Code for Information Interchange) denilen tablodur. ASCII
+tablosunun karakter repertuarı 128 karakterden oluşmaktadır. Yani ASCII tablosu 128 karakterden oluşmaktadır ve
+karakterlerin kod numaraları (code points) 0-127 arasındadır. ASCII tablosunda her kod numarası doğrudan 2'lik sisteme
+dönüştürülmektedir. Yani ASCII tablosunun özel bir karakter kodlaması yoktu.
+
+ASCII tablosu Amerika için yani İngilizce için oluşturulmuş bir tabloydu. Bilgisayarlar yaygınlaşıp Avrupa ülkelerinde
+kullanılmaya başlanınca o ülkelerdeki özel karakterler sorun yaratmaya başladı. Bu problemi ortadan kaldırmak için ASCII
+tablosu 256 karaktere yükseltildi. (Orijinal ASCII tablosu hiçbir zaman kendini 256 karaktere yükseltmedi. Bu girişim
+değişik kurumlar tarafından ASCII tablosuna bir ek olarak yapıldı.) Ancak ASCII tablosuna çeşitli ülkeler ve çeşitli
+kurumlar bir koordinasyon sağlamadan 128 karakteri eklediler. ASCII tablosunun bu genişletilmiş biçimlerine *code page*
+denilmektedir. İşte zamanla ilk 128 karakteri standart ASCII tablosundaki karakterler olan ancak sonraki 128 karakteri
+birbirinden farklı olan pek çok code page'ler ortaya çıktı. Farklı latin dilleri için farklı code page'lerin ortaya
+çıkması karışıklığı hepten artırmıştır. Üstelik aynı dil için bile farklı code page'ler de bulunmaktadır. Örneğin Türkçe
+için ASCII tablosunun üç farklı code page'i vardır: OEM 754, Microsoft 1254 ve ISO 8859-9. ISO geç kalmış olsa da bu
+code page'leri zamanla standart hale getirmiştir. ISO'nun ASCII code page'lerini tanımladığı standartlara 8859
+denilmektedir. 8859-1 code page'ine *Latin 1* code page'i denilmektedir. Türkçe code page ISO 8859-9 code page'idir.
+
+ASCII tablosunun değişik code page'leri oluşturulmuş olsa da temel bazı problemler bu yöntemle çözülememiştir. Bazı
+dillerin karakter sayıları 256'dan fazladır. Örneğin Japonca ve Çince gibi uzak doğu dillerinde 4000'e yakın *kanji*
+denilen karakter bulunmaktadır. İşte bu karışıklığı engellemek için ismine UNICODE denilen bir karakter tablosu
+geliştirilmiştir. Eski devirlerde bellekler çok küçük olduğu için karakterlerin bir byte ile ifade edilmesi anlamlıydı.
+Ancak zamanla bellek miktarları üstel bir biçimde artınca artık karakterlerin bir byte alanda tutulması konusu da
+sorgulanmaya başlandı. İşte bunun sonucu olarak ismine UNICODE tablo denilen yeni bir karakter tablosu oluşturulmuştur.
+UNICODE özünde her karakterin 2 byte yer kapladığı dolayısıyla içerisine çok fazla karakterin yerleştirildiği bir
+tablodur. Dünyanın bütün dillerinin karakterleri bu tabloya yerleştirilmiştir.
+
+UNICODE tablonun ilk 128 code point'ine karşı gelen karakterleri standart ASCII tablosu ile aynı karakterlerdir. Sonraki
+128 code point'ine karşı gelen karakterler ise ASCII Latin-1 code page'inin (ISO 8859-1) karakterleridir.
+
+UNICODE tablonun değişik encoding'leri vardır. En yaygın kullanılan encoding'i UTF-8'dir. UTF-8 encoding'inde UNICODE'un
+ilk 128 code point'i 1 byte ile kodlanır. Sonraki code point'leri 2 byte, 3 byte, 4 byte ile kodlanmaktadır. Bunun bir
+algoritması vardır. UTF-8 kodlaması adeta UNICODE tablonun sıkıştırılmış bir kodlaması gibidir. Ayrıca standart ASCII
+metinler tamamen UTF-8 encoding'i ile aynı olmaktadır. Yani UTF-8 encoding'i ASCII uyumludur. UTF-8 encoding'inde Türkçe
+karakterler 2 byte yer kaplamaktadır. Örneğin:
+
+*ağrı dağı*
+
+bu yazı 1 + 2 + 1 + 2 + 1 + 1 + 1 + 2 + 2 = 13 byte yer kaplar.
+
+Programcı üzerinde çalıştığı text dosyasının encoding'ini bilmek zorundadır. Bir yazının farklı bir encoding ile
+okunması tamamen yanlış karakterlerin elde edilmesine yol açabilmektedir. Örneğin biz UTF-8 olarak kodlanmış bir yazıyı
+ISO 8859-9 olarak okumak istersek tuhaf karakterler elde edebiliriz. Peki bir text dosyanın encoding'ini nasıl
+bilebiliriz? UNICODE text dosyaların başında encoding için bir BOM (Byte of Order Marker) marker bulundurulabilmektedir.
+Böylece programlar bu BOM marker'a bakarak encoding tespitini yapmaya çalışabilmektedir. Ancak BOM marker yalnızca
+UNICODE encoding'ler için söz konusudur ve BOM marker'lar UNICODE bir text dosyaların başında bulunmak da zorunda
+değildir. (Yani UNICODE text bir dosyanın başında BOM marker bulunmak zorunda değildir.) Text editörler genellikle BOM
+marker'a bakarlar eğer bu BOM marker'ı göremezlerse default bir encoding ile yazıyı yorumlarlar. Tabii en iyi durum
+zaten kullanıcının bunu biliyor olması ve ona göre dosyayla ilgili işlem yapmasıdır.
+
+Dosyalarda Encoding Belirtilmesi
+--------------------------------
+
+Python'da bir dosya text modda ``open`` fonksiyonuyla açılırken ``open`` fonksiyonunun encoding parametresi ile encoding
+belirtilebilmektedir. Örneğin:
+
+.. code-block:: python
+
+    f = open('test.txt', 'r', encoding='utf-8')
+
+Dosyalar ``open`` fonksiyonuyla açılırken ``open`` fonksiyonunun kullandığı default encoding sistemden sisteme
+değişebilmektedir. Bu durum işletim sistemindeki locale ayarlarına bağlıdır. Default encoding standart locale
+modülündeki ``getpreferredencoding`` fonksiyonuyla ya da Python 3.11 ile eklenen ``getencoding`` fonksiyonuyla elde
+edilebilmektedir. Örneğin kursun yapıldığı Windows makinede default encoding *cp1254* biçimindedir. Linux sistemlerinde
+genellikle default encoding *utf-8* olmaktadır.
+
+encoding parametresi için encoding belirten pek çok yazı girilebilir. Örneğin 'cp1254', 'iso8859_9' gibi. Encoding
+parametresi için kullanılabilecek encoding belirten yazıların listesini aşağıdaki bağlantıdan elde edebilirsiniz:
+
+https://docs.python.org/3.11/library/codecs.html#standard-encodings
+
+Binary modda açarken encoding parametresi kullanılmaz. Zaten binary dosyalarda yazı olmadığına göre encoding parametresi
+de anlamsızdır.
+
+Örnekler
+--------
+
+Aşağıdaki örnekte her defasında klavyeden bir satırlık yazı okunup dosyaya yazdırılmıştır. Dosya *utf-8* encoding'i
+kullanılarak açılmıştır.
+
+.. code-block:: python
+
+    f = None
+    try:
+        f = open('test.txt', 'w', encoding='utf-8')
+
+        while True:
+            s = input('Bir satır giriniz:')
+            if s == 'quit':
+                break
+            f.write(s + '\n')
+    finally:
+        if f: f.close()
+
+Aşağıdaki örnekte bir dosya parça parça okunup başka bir dosyaya yazılarak kopyalama yapılmıştır. Tabii aslında ``read``
+metodu argümansız girildiğinde tüm dosyayı okuyabilmektedir. Ancak dosyaların parça parça okunması bellek kullanımı
+açısından daha uygundur.
+
+.. code-block:: python
+
+    SIZE = 8192
+
+    spath = input('Kopyalanacak dosyanın yol ifadesini giriniz:')
+    dpath = input('Kopyanın yol ifadesini giriniz:')
+
+    fs = fd = None
+    try:
+        fs = open(spath, 'rb')
+        fd = open(dpath, 'wb')
+
+        while (buf := fs.read(SIZE)) != b'':
+            fd.write(buf)
+    finally:
+        if fs:
+            fs.close()
+        if fd:
+            fd.close()
+
+with Deyimi
+===========
+
+with Deyiminin Genel Biçimi
+---------------------------
+
+Bu bölümde Python programlarında sıkça karşılaşılan with deyimini ele alacağız. Bir exception oluştuğunda exception
+başka bir yerde ele alınıyor olabilir. Ancak bu tür durumlarda exception'ın oluştuğu noktadan önce bir kaynak tahsis
+edilmişse akış başka bir yere gitmeden o kaynağın geri bırakılması gerekmektedir. Biz bunun için daha önce try deyiminin
+finally bölümünü kullanmıştık. Örneğin:
+
+.. code-block:: python
+
+    f = None
+    try:
+        f = open(...)
+        ...
+        ... <burada bir exception oluşup akış başka bir try bloğunun except bloğuna aktarılmış olsun>
+        ...
+    finally:
+        if f:
+            f.close()           # finally bölümü her zaman çalıştırılacağı için dosya her zaman kapatılacaktır
+
+İşte genel olarak with deyimi bu tür durumlarda kolay bir yazım sağlamak için kullanılmaktadır. with deyiminin genel
+biçimi şöyledir:
+
+.. code-block:: text
+
+    with <ifade> [ as <değişken_ismi>]:
+        <suite>
+
+Burada ifade as anahtar sözcüğünün yanındaki değişkene atanır ve suite çalıştırılır. Örneğin:
+
+.. code-block:: python
+
+    with open('test.txt') as f:
+        s = f.read()
+        print(s)
+
+Burada ``open`` fonksiyonunun geri dönüş değeri ``f`` değişkenine atanıp ilgili suite çalıştırılmaktadır. with deyiminde
+as kısmı olmak zorunda değildir. Yani with deyimi şöyle de kullanılabilir:
+
+.. code-block:: text
+
+    with <ifade>:
+        <suite>
+
+Örneğin:
+
+.. code-block:: python
+
+    f = open('test.txt')
+    with f:
+        s = f.read()
+        print(s)
+
+with benzeri deyimler diğer nesne yönelimli programlama dillerinin bazılarında da bulunmaktadır. Örneğin bu deyim C#'ta
+karşımıza using deyimi biçiminde çıkmaktadır.
+
+Bağlam Yönetim Protokolü
+------------------------
+
+Bir ifadenin with deyimi ile kullanılabilmesi için o ifadenin türünün *bağlam yönetim protokolüne (context management
+protocol)* uygun olması gerekir. Python'un temel türleri bağlam yönetim protokolüne uymamaktadır. Ancak örneğin ``open``
+fonksiyonundan elde ettiğimiz dosya nesnesine ilişkin sınıf bağlam yönetim protokolüne uymaktadır. Biz de kendi
+sınıflarımızın bağlam yönetim protokolüne uymasını sağlayabiliriz.
+
+Bir sınıfın bağlam yönetim protokolüne uygun olması için sınıfta ``__enter__`` ve ``__exit__`` isimli iki metodun
+bulunuyor olması gerekir. ``__enter__`` metodunun yalnızca self parametresi vardır. Ancak ``__exit__`` metodunun self
+dışında üç parametresi daha bulunur. Bu parametreler istenildiği gibi isimlendirilebilir. Ancak programcılar genellikle
+bunları exc_type, exc_value, traceback biçiminde isimlendirirler. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __enter__(self):
+            pass
+        def __exit__(self, xc_type, exc_value, traceback):
+            pass
+
+    with Sample() as s:
+        pass
+
+with deyimi kabaca şöyle çalışmaktadır: Önce with anahtar sözcüğünün yanındaki ifade yapılır ve buradan bir sınıf
+nesnesi elde edilir. Sonra bu nesne ile ``__enter__`` metodu çağrılır, ``__enter__`` metodunun geri dönüş değeri as
+değişkenine atanır. Akış with deyiminden hangi yolla çıkarsa çıksın (exception dahil olmak üzere) with deyiminin
+yanındaki nesne ile ``__exit__`` metodu çağrılır.
+
+Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            print('__init__')
+        def __enter__(self):
+            print('__enter__')
+        def __exit__(self, xc_type, exc_value, traceback):
+            print('__exit__')
+
+    with Sample() as s:
+        print('suite')
+    print('ends')
+
+Burada ekrana şu yazılar çıkacaktır:
+
+.. code-block:: text
+
+    __init__
+    __enter__
+    suite
+    __exit__
+    ends
+
+with Deyimi ve Kaynakların Boşaltılması
+---------------------------------------
+
+with deyimi bir sınıf nesnesi yaratılırken yapılan bazı tahsisatların otomatik bırakılmasını mümkün hale getirmek için
+düşünülmüştür. Tabii bu tür kaynaklar genellikle Python dünyasının dışında tahsis edilen *unmanaged* denilen
+kaynaklardır. Fakat herhangi bir kaynak bu deyimle otomatik bırakılabilir. Örneğin:
+
+.. code-block:: python
+
+    with open('test.txt') as f:
+        s = f.read()
+        print(s)
+
+Burada ``open`` fonksiyonunun geri döndürdüğü dosya nesnesine ilişkin sınıf *bağlam yönetim protokolünü*
+desteklemektedir. Bu nedenle with deyiminden çıkılırken yorumlayıcı tarafından adeta ``f.__exit__(...)`` biçiminde
+sınıfın ``__exit__`` metodu çağrılacaktır. İşte bu metotta sınıfı yazanlar dosyayı zaten kapatmışlardır. O halde biz
+``open`` fonksiyonunu bu biçimde kullanırsak with deyiminden çıkılırken dosya otomatik kapatılacaktır. Bizim ayrıca
+dosyayı ``close`` ile kapatmamıza gerek kalmayacaktır.
+
+with deyimi try-finally gibi düşünülmelidir. with deyimi ile exception ele alınmamaktadır. Yalnızca otomatik boşaltım
+mekanizması oluşturulmaktadır. Exception ele alınmak isteniyorsa ayrıca try deyimi uygulamalıdır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            print('kaynak tahsis ediliyor')
+
+        def __enter__(self):
+            print('__enter__ called')
+
+        def __exit__(self, xc_type, exc_value, traceback):
+            print('kaynak boşaltılıyor')
+
+    def foo():
+        print('bir')
+        with Sample() as s:
+            print('s suit içerisinde kullanılıyor ve exception oluşuyor')
+            raise ValueError()
+        print('iki')
+
+    def main():
+        try:
+            foo()
+        except:
+            print('exception yakalandı')
+
+    main()
+
+Yukarıdaki kod çalıştırıldığında ekrana aşağıdaki yazılar basılacaktır:
+
+.. code-block:: text
+
+    bir
+    kaynak tahsis ediliyor
+    __enter__ called
+    s suit içerisinde kullanılıyor ve exception oluşuyor
+    kaynak boşaltılıyor
+    exception yakalandı
+
+Programcı bağlam yönetim protokolüne uygun bir sınıf yazarken gerekli boşaltım işlemlerini ``__exit__`` metodu
+içerisinde yapmalıdır.
+
+with Deyiminin Eşdeğeri
+-----------------------
+
+Aslında with deyiminin çalışması biraz ayrıntılara sahiptir. *Python Language Reference* dokümanına göre:
+
+.. code-block:: text
+
+    with EXPRESSION as TARGET:
+        SUITE
+
+deyiminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    manager = (EXPRESSION)
+    enter = type(manager).__enter__
+    exit = type(manager).__exit__
+    value = enter(manager)          # manager.__enter__()
+    hit_except = False
+
+    try:
+        TARGET = value
+        SUITE
+    except:
+        hit_except = True
+        if not exit(manager, *sys.exc_info()):      # if not manager.__exit__(*sys.exc_info()):
+            raise
+    finally:
+        if not hit_except:
+            exit(manager, None, None, None)         # manager.__exit__(None, None, None)
+
+Yukarıdaki kod daha basit bir biçimde şöyle de ifade edilebilirdi:
+
+.. code-block:: python
+
+    manager = (EXPRESSION)
+    value = manager.__enter__()
+
+    hit_except = False
+
+    try:
+        TARGET = value
+        SUITE
+    except:
+        hit_except = True
+        if not manager.__exit__(*sys.exc_info()):
+            raise
+    finally:
+        if not hit_except:
+            manager.__exit__(None, None, None)
+
+Bu eşdeğerlilikten deyimin çalışması hakkında şunlar söylenebilir:
+
+1\) Öncelikle with anahtar sözcüğünün yanındaki ifade işletilir.
+
+2\) with anahtar sözcüğünün yanındaki ifadenin değeri ile sınıfın ``__enter__`` metodu çağrılır. Bu ``__enter__``
+metodunun geri dönüş değeri as anahtar sözcüğünün yanındaki değişkene atanmaktadır. Yani:
+
+.. code-block:: text
+
+    with EXPRESSION as TARGET:
+        SUITE
+
+Burada aslında ``TARGET = EXPRESSION.__enter__()`` ataması yapılmaktadır. Görüldüğü gibi aslında with deyiminde with
+anahtar sözcüğünün yanındaki ifade as ile belirtilen değişkene atanmamaktadır. ``__enter__`` metodunun geri dönüş değeri
+as ile belirtilen değişkene atanmaktadır.
+
+O halde bizim en azından ``__enter__`` metodu içerisinde self ile geri dönmemiz gerekir. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __enter__(self):
+            return self
+        ...
+
+Böylece gerçekten artık with anahtar sözcüğünün yanındaki ifadenin sonucu as ile belirtilen değişkene atanmış olur.
+
+3\) with deyimindeki suite'ten bir exception ile çıkıldığında exception'ın bilgileri ile ``__exit__`` metodu
+çağrılmaktadır. Ancak with deyiminden exception ile çıkılmadıysa bu durumda ``__exit__`` metodu ``None``, ``None``,
+``None`` parametreleriyle çağrılmaktadır.
+
+4\) Eğer with deyiminden exception ile çıkılmışsa bu durumda ``__exit__`` metodunun geri dönüş değerine bakılmaktadır.
+Eğer ``__exit__`` metodu ``True`` ile geri dönmüşse sanki exception oluşmamış gibi akış with deyiminden sonra devam
+etmektedir. Yani bu durumda adeta oluşan exception yakalanmış gibi işlem yapılmaktadır. Ancak ``__exit__`` metodundan
+``False`` ile geri dönülmüşse exception yakalanmamış gibi davranış oluşmaktadır. Bu durumda ``__exit__`` metodunun geri
+dönüş değeri önemli olmaktadır. Bir fonksiyonda return kullanmadıysanız fonksiyonun ``None`` değeriyle geri döndüğünü
+anımsayınız. ``None`` değeri de if deyiminde ``False`` olarak ele alınmaktadır. Genellikle ``__exit__`` fonksiyonu
+``False`` ile (ya da ``None`` ile) geri döndürülmektedir.
+
+with deyimi bazı potansiyel olanakları programcı kullanabilsin diye bu biçimde biraz karışık tasarlanmıştır. Ancak
+programcılar çoğunlukla bu protokolü desteklerken oldukça yalın bir kod kullanırlar. Programcılar genellikle
+``__enter__`` metodundan self ile geri dönerler. ``__exit__`` metodunda kaynak boşaltımını yaparlar ve ``__exit__``
+metodunda return kullanmazlar. Bu durumda ``__exit__`` metodu ``None`` ile geri döner ve exception oluşursa exception
+dışarıya verilir.
+
+Peki ``__enter__`` metoduna neden gereksinim duyulmuştur? İşte bazen programcı ``__enter__`` metodunda aslında başka bir
+sınıf türünden nesne vermek isteyebilir. Ancak böylesi durumlarla çok seyrek karşılaşılmaktadır.
+
+with anahtar sözcüğünün yanındaki ifadede exception oluşursa ``__enter__`` ve ``__exit__`` metodunun çağrılmayacağına
+dikkat ediniz. Bu ifade semantik olarak with deyimi ile bağlantılı değildir. Örneğin:
+
+.. code-block:: python
+
+    with open('test.txt) as f:
+        pass
+
+Burada ``open`` fonksiyonunda bir exception oluşursa bu exception dıştaki bir try bloğu tarafından yakalanabilir. Çünkü
+henüz with deyiminin içerisine girilmemiştir.
+
+Aşağıdaki örnekte bir dosyayı sarmalayan bir sınıf örneği verilmiş ve ``__exit__`` metodunda dosyanın kapatılması
+sağlanmıştır.
+
+.. code-block:: python
+
+    class FileWrapper:
+        def __init__(self, *args, **kwargs):
+            self.f = open(*args, **kwargs)
+
+        def __enter__(self):
+           return self
+
+        def __exit__(self, xc_type, exc_value, traceback):
+            self.f.close()
+
+        def read(self, *args, **kwargs):
+            return self.f.read(*args, **kwargs)
+
+        def write(self, *args, **kwargs):
+            return self.f.write(*args, **kwargs)
+
+        def seek(self, *args, **kwargs):
+            return self.f.seek(*args, **kwargs)
+
+    with FileWrapper('test.txt', 'r', encoding='cp1254') as fw:
+        s = fw.read()
+        print(s)
+
+with Deyiminde Birden Fazla İfade
+---------------------------------
+
+Aslında with deyiminde birden fazla ifade de kullanılabilmektedir. Yani örneğin:
+
+.. code-block:: text
+
+    with ifade1 as değişken1, ifade2 as değşken2, ifade3 as değişken3:
+        <suit>
+
+Bu biçimde bir with deyimi geçerlidir. Birden fazla ifadenin bulunduğu with deyimleri *iç içe* gibi ele alınmaktadır.
+Yani yukarıdaki with deyiminin eşdeğeri şöyledir:
+
+.. code-block:: text
+
+    with ifade1 as değişken1:
+        with ifade2 as değişken2:
+            with ifade3 değişken3:
+                <suite>
+
+Dolayısıyla örneğin:
+
+.. code-block:: text
+
+    with ifade1 as değişken1, ifade2 as değşken2, ifade3 as değişken3:
+        <suit>
+
+Bu biçimdeki with deyiminde ifadelere ilişkin sınıfların ``__enter__`` metotları soldan sağa çağrılacaktır. ``__exit__``
+metotları da ters sırada sağdan sola çağrılacaktır. Ayrıca burada sağ taraftaki ifadelerde exception oluşursa artık sol
+taraftaki nesneler için ``__exit__`` metodunun çağrılacağına dikkat ediniz. Örneğin:
+
+.. code-block:: python
+
+    try:
+        with open(spath, 'rb') as fs, open(dpath, 'wb') as fd:
+            while b := fs.read(SIZE):
+                fd.write(b)
+        except Exception as e:
+                print(e)
+
+Burada her iki dosya da sırasıyla açılmış ve ters sırada kapatılmıştır.
+
+.. code-block:: python
+
+    SIZE = 8192
+
+    spath = input('Kopyalanacak dosyanın yol ifadesini giriniz:')
+    dpath = input('Kopyanın yol ifadesini giriniz:')
+
+    try:
+        with open(spath, 'rb') as fs, open(dpath, 'wb') as fd:
+            while b := fs.read(SIZE):
+                fd.write(b)
+    except Exception as e:
+        print(e)
+
+Dolaşılabilir Sınıfların Yazılması
+==================================
+
+Dolaşılabilir ve Dolaşım Nesneleri
+----------------------------------
+
+Biz şimdiye kadar dolaşılabilir (iterable) nesneler ve dolaşım nesneleri üzerinde çalıştık. Onları for döngüsüyle
+doğrudan, list gibi tuple gibi sınıflarla dolaylı olarak dolaştık. Peki kendimiz nasıl dolaşılabilir bir sınıf
+yazabiliriz? Bu bölümde bu konu ele alınacaktır.
+
+Öncelikle *dolaşılabilir (iterable)* nesne ile *dolaşım (iterator)* nesnesi kavramları arasındaki farkı yeniden
+anımsatmak istiyoruz. Bir nesne *dolaşılabilir (iterable)* ise onu her defasında yeniden dolaşabiliriz. Örneğin list,
+tuple, set, dict gibi sınıflar türünden nesneler dolaşılabilir nesnelerdir. Bir nesne *dolaşım (iterator)* nesnesi ise
+onu bir kez dolaştığımızda bitirmiş oluruz. İkinci kez dolaşamayız. Python'un ``zip`` gibi, ``map`` gibi, ``enumerate``
+gibi metotları bize dolaşılabilir bir nesne değil bir dolaşım nesnesi vermektedir. Hem dolaşılabilir nesne hem de
+dolaşım nesnesi for döngüsü ile dolaşılabilmektedir. *Python Language Reference* iteratör nesnelerinin aynı zamanda
+dolaşılabilir (iterable) nesne gibi de kullanılabileceğini belirtmektedir.
+
+Dolaşılabilir ve Dolaşım Sınıflarının Metotları
+-----------------------------------------------
+
+Bir sınıfın dolaşılabilir olması için sınıfın içerisinde ``__iter__`` isimli bir metodun bulunuyor olması gerekir.
+``__iter__`` metodunun self parametresi dışında başka bir parametresi yoktur. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __iter__(self):
+            pass
+
+Burada artık Sample dolaşılabilir (iterable) bir sınıftır. ``__iter__`` metodunun bir *dolaşım (iterator)* nesnesiyle
+geri döndürülmesi gerekmektedir. Bu durumda dolaşılabilir bir sınıf bize bir dolaşım nesnesi vermelidir. Asıl dolaşım
+işlemi bu dolaşım nesnesiyle yapılmaktadır. Bu durumda iki sınıf söz konusudur:
+
+1\) Dolaşılabilir (iterable) sınıf
+
+2\) Dolaşım (iterator) sınıfı
+
+Yukarıda da belirttiğimiz gibi bir sınıfın dolaşılabilir olması için ``__iter__`` metoduna sahip olması gerekir. Ancak
+sınıfın dolaşım sınıfı olması için ``__next__`` metoduna sahip olması gerekmektedir. ``__next__`` metodunun da self
+dışında bir parametresi yoktur. Dolaşılabilir sınıf ile dolaşım sınıfları farklı olabilmektedir. Ancak çoğu kez bunlar
+aynı sınıf olurlar. Bu durumda sınıfın hem ``__iter__`` hem de ``__next__`` metotları bulunur. ``__iter__`` metodu self
+ile geri döndürülür. Aşağıdaki örnekte dolaşılabilir sınıf ile dolaşım sınıfı farklı sınıflar olarak oluşturulmuştur.
+Dolaşılabilir sınıfın ``__iter__`` metodunda dolaşım sınıfı türünden bir nesne ile geri dönülmüştür:
+
+.. code-block:: python
+
+    class SampleIterator:
+        def __next__(self):
+            pass
+
+    class SampleIterable:
+        def __iter__(self):
+            si = SampleIterator()
+            return si
+
+Burada dolaşılabilir sınıfının ``__iter__`` metodunun dolaşım sınıfı türünden bir nesneye geri döndüğüne dikkat ediniz.
+``__iter__`` ve ``__next__`` metotları yalnızca self parametresine sahiptir.
+
+Yukarıda da belirttiğimiz gibi Python Language Reference dokümanlarına göre dolaşım sınıflarının yalnızca ``__next__``
+metoduna değil aynı zamanda ``__iter__`` metoduna da sahip olması gerekmektedir. Yani dolaşım nesnelerinin aynı zamanda
+dolaşılabilir bir nesne gibi de kullanılabilmesi gerekmektedir. Bunun nedenini izleyen paragraflarda anlayacaksınız.
+Genellikle dolaşım sınıflarının ``__next__`` metotları self ile geri döndürülür. Örneğin:
+
+.. code-block:: python
+
+    class SampleIterator:
+        def __next__(self):
+            pass
+
+        def __iter__(self):
+            return self
+
+    class SampleIterable:
+        def __iter__(self):
+            si = SampleIterator()
+            return si
+
+Aşağıda ise dolaşılabilir sınıf ile dolaşım sınıfı aynı sınıf yapılmıştır:
+
+.. code-block:: python
+
+    class SampleIterable:
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            pass
+
+Burada SampleIterable sınıfı hem dolaşılabilir bir sınıftır hem de dolaşım sınıfıdır.
+
+for Döngüsünün Eşdeğeri
+-----------------------
+
+Dolaşılabilir nesneler en genel olarak for döngüsüyle dolaşılmaktadır. Aşağıdaki gibi bir for döngüsü olsun:
+
+.. code-block:: text
+
+    for x in iterable:
+        <suite>
+
+Bu döngünün tam eşdeğeri aslında şöyledir:
+
+.. code-block:: text
+
+    iterator = iterable.__iter__()
+    try:
+        while True:
+            x = iterator.__next__()
+            <suite>
+    except StopIteration:
+        pass
+
+Buradaki eşdeğer kodun sözel açıklaması şöyle yapılabilir. Python yorumlayıcısı tarafından önce dolaşılabilir nesne ile
+``__iter__`` metodu çağrılır ve ondan dolaşım nesnesi elde edilir. Sonra sürekli olarak bu dolaşım nesnesi ile dolaşım
+sınıfının ``__next__`` metodu çağrılmaktadır. Her ``__next__`` çağrısı bir değer verir ve o değer döngü değişkenine
+yerleştirilerek suite çalıştırılır. Bu döngüden çıkış StopIteration exception ile yapılmaktadır. Başka bir deyişle
+programcı dolaşım sınıfının ``__next__`` metodu ile vereceklerini verir. Artık verecek bir şeyi kalmayınca StopIteration
+exception'ını fırlatır.
+
+Aşağıdaki örnekte Counter isimli sınıf ``__init__`` metodunda bir stop değeri almıştır. Bu sınıf türünden nesne her
+dolaşıldığında 0'dan bu stop değerine kadar tamsayılar elde edilecektir:
+
+.. code-block:: python
+
+    class Counter:
+        def __init__(self, stop):
+            self.stop = stop
+
+        def __iter__(self):
+            self.count = 0
+            return self
+
+        def __next__(self):
+            if self.count == self.stop:
+                raise StopIteration()
+            self.count += 1
+            return self.count - 1
+
+Burada her ``__next__`` çağrıldığında nesnenin count özniteliğinin içerisindeki değerle geri dönülmüştür. Eğer bu count
+değeri stop değerine ulaşmışsa dolaşımın sonlandırılması için StopIteration exception'ı raise edilmiştir. Örneğin:
+
+.. code-block:: python
+
+    c = Counter(10)
+
+    for x in c:
+        print(x)
+
+Bu kodun eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    c = Counter(10)
+
+    iterator = c.__iter__()
+    try:
+        while True:
+            x = iterator.__next__()
+            print(x)
+    except StopIteration:
+        pass
+
+Burada count örnek özniteliğinin ``__iter__`` metodu içerisinde sıfırlandığına dikkat ediniz. Böylece her dolaşımda
+``__iter__`` metodu çağrılacağı için dolaşım baştan başlayacaktır.
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, stop):
+            self.stop = stop
+
+        def __iter__(self):
+            self.i = 0
+            return self
+
+        def __next__(self):
+            if self.i == self.stop:
+                raise StopIteration()
+            self.i += 1
+            return self.i - 1
+
+    s = Sample(5)
+
+    for x in s:
+        print(x)
+
+Örnekler
+--------
+
+Şimdiye kadar gördüğümüz bütün dolaşılabilir sınıflar da aslında burada belirttiğimiz gibi yazılmıştır. Aşağıda bir list
+nesnesinin for döngüsü ve eşdeğer döngü ile dolaşımına örnek veriyoruz.
+
+.. code-block:: python
+
+    names = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+    for name in names:
+        print(name)
+
+    print('----------------')
+
+    iterator = names.__iter__()
+    try:
+        while True:
+            name = iterator.__next__()
+            print(name)
+    except StopIteration:
+        pass
+
+Aşağıdaki örnekte bir sınıf ``__init__`` metodu ile aldığı argümanları bir demet biçiminde nesnenin örnek özniteliğinde
+saklamaktadır. Daha sonra her ``__next__`` metodunda sırasıyla bunları vermektedir.
+
+.. code-block:: python
+
+    class Args:
+        def __init__(self, *args):
+            self.args = args
+
+        def __iter__(self):
+            self.i = 0
+            return self
+
+        def __next__(self):
+            if self.i == len(self.args):
+                raise StopIteration()
+            self.i += 1
+            return self.args[self.i - 1]
+
+    args = Args('ali', 'veli', 123, True)
+
+    for x in args:
+        print(x)
+
+list gibi, tuple gibi sınıfların tür fonksiyonları (``__init__`` metotları) dolaşılabilir nesneyi parametre olarak alıp
+bu nesneyi dolaşarak ilgili türden nesne oluşturmaktadır. Bu durumda yukarıdaki Args sınıfı türünden nesneyi örneğin biz
+``list`` fonksiyonuna verirsek bu nesne dolaşılıp elde edilen değerlerden list nesnesi oluşturulacaktır. Örneğin:
+
+.. code-block:: python
+
+    args = Args(10, 20, 30, 40, 50)
+    a = list(args)
+    print(a)
+
+.. code-block:: python
+
+    class Args:
+        def __init__(self, *args):
+            self.args = args
+
+        def __iter__(self):
+            self.i = 0
+            return self
+
+        def __next__(self):
+            if self.i == len(self.args):
+                raise StopIteration()
+            self.i += 1
+            return self.args[self.i - 1]
+
+    args = Args('ali', 'veli', 123, True)
+    a = list(args)
+    print(a)
+
+İki değer arasında rastgele n tane değer veren dolaşılabilir bir sınıf örneğini aşağıdaki gibi yazabiliriz. Bu örnekte
+sınıfın ``__next__`` metodu random modülündeki ``randint`` fonksiyonunu kullanarak rastgele değer üretmektedir.
+
+.. code-block:: python
+
+    import random
+
+    class RandomIterable:
+        def __init__(self, beg, end, n):
+            self.beg = beg
+            self.end = end
+            self.n = n
+
+        def __iter__(self):
+            self.count = 0
+            return self
+
+        def __next__(self):
+            if self.count == self.n:
+                raise StopIteration
+            self.count += 1
+            return random.randint(self.beg, self.end)
+
+    ri = RandomIterable(0, 100, 10)
+
+    for x in ri:
+        print(x, end=' ')
+
+    print()
+
+    a = list(ri)
+    print(a)
+
+Dolaşılabilir (iterable) sınıf ile dolaşım (iterator) sınıfı aynı sınıf olmak zorunda değildir. Ancak daha önce de
+belirttiğimiz gibi *Python Language Reference* dokümanına göre dolaşım sınıfı aynı zamanda dolaşılabilir bir sınıf gibi
+de davranmak zorundadır. Yani dolaşım sınıfının ``__next__`` metodunun yanı sıra ``__iter__`` metodu da bulunmalıdır.
+Tabii bu ``__iter__`` metodu tipik olarak self ile geri dönmelidir.
+
+Aşağıda dolaşılabilir sınıf ile dolaşım sınıflarının farklı sınıflar olduğu bir örnek verilmiştir. Bu örnekte
+SqrtIterable sınıfı bir değer almaktadır. Sınıf nesnesi dolaşıldığında 0'dan bu değere kadar (bu değer dahil değil)
+sayıların karekökleri elde edilmektedir. Örneğin:
+
+.. code-block:: python
+
+    si = SqrtIterable(10)
+
+    for x in si:
+        print(x)
+
+Burada 0'dan 10'a kadar sayıların karekökleri yazdırılmıştır.
+
+.. code-block:: python
+
+    import math
+
+    class SqrtIterator:
+        def __init__(self, si):
+            self.i = 0
+            self.si = si
+
+        def __next__(self):
+            if self.i > self.si.n:
+                raise StopIteration
+            self.i += 1
+            return math.sqrt(self.i - 1)
+
+        def __iter__(self):
+            return self
+
+    class SqrtIterable:
+        def __init__(self, n):
+            self.n = n
+
+        def __iter__(self):
+            return SqrtIterator(self)
+
+    for x in SqrtIterable(100):
+        print(x)
+
+Aşağıdaki örnekte orijinal built-in range sınıfının myrange isminde bir benzeri yazılmıştır. Orijinal range nesnesi
+``len`` fonksiyonuna sokulabilmekte ve [] operatörü ile belli indeksteki değeri verebilmektedir. Biz de aşağıdaki
+örnekte bu özellikleri korumak istedik.
+
+.. code-block:: python
+
+    import math
+
+    class myrange:
+        def __init__(self, start, stop=None, step=1):
+            if stop is not None:
+                self.start = start
+                self.stop = stop
+            else:
+                self.start = 0
+                self.stop = start
+            self.step = step
+
+        def __iter__(self):
+            self.i = self.start
+            return self
+
+        def __next__(self):
+            if self.step > 0:
+                if self.i >= self.stop:
+                    raise StopIteration
+            else:
+                if self.i <= self.stop:
+                    raise StopIteration
+            self.i += self.step
+            return self.i - self.step
+
+        def __len__(self):
+            math.ceil((self.stop - self.start) // 2)
+
+        def __getitem__(self, index):
+            if not isinstance(index, int|slice):
+                raise TypeError('range indices must be integers or slices, not float')
+            if isinstance(index, slice):
+                return myrange(index.start * self.step + self.start, index.stop * self.step + self.start,
+                        self.step if index.step is None else index.step * self.step)
+
+            val = self.start + index * self.step
+            if val >= self.stop:
+                raise IndexError('range object index out of range')
+            return val
+
+        def __repr__(self):
+            if self.step == 1:
+                return f'myrange({self.start}, {self.stop})'
+            return f'myrange({self.start}, {self.stop}, {self.step})'
+
+    mr = myrange(10, 20, 2)
+    for x in mr:
+        print(x, end=' ')
+
+Tabii dolaşılabilir bir nesne dolaşılırken dolaşım sırasında nesne bize tek bir değer vermek zorunda değildir. Örneğin
+bir demet nesnesi de verebilir. Aşağıdaki örnekte SqrtIterable sınıfında nesne dolaşıldığında ilgili sayı ve onun
+karekökünden oluşan bir demet elde edilmektedir.
+
+.. code-block:: python
+
+    import math
+
+    class SqrtIterable:
+        def __init__(self, n):
+            self.n = n
+
+        def __iter__(self):
+            self.i = 0
+            return self
+
+        def __next__(self):
+            if self.i == self.n:
+                raise StopIteration()
+            self.i += 1
+            return self.i - 1, math.sqrt(self.i - 1)
+
+    si = SqrtIterable(10)
+    for val, root in si:
+        print(val, root)
+
+Built-in ``enumerate`` fonksiyonunu biz de basit bir biçimde aşağıdaki gibi yazabiliriz.
+
+.. code-block:: python
+
+    class myenumerate:
+        def __init__(self, iterable, start=0):
+            self.iterator = iterable.__iter__()
+            self.start = start
+            self.index = self.start
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            self.index += 1
+            return self.index - 1, self.iterator.__next__()
+
+    a = [10, 20, 30, 40, 50]
+
+    for i, x in myenumerate(a):
+        print(i, x)
+    a = ['ali', 'veli', 'selami', 'ayşe', 'fatma']
+
+    me = myenumerate(a, 10)
+
+    for index, name in me:
+        print(index, name)
+
+    for index, name in me:
+        print(index, name)
+
+Dolaşım Nesneleri ve Dolaşılabilir Sınıflar (Devamı)
+====================================================
+
+Manuel Dolaşım
+--------------
+
+Yukarıdaki örnekte olduğu gibi bazen manuel bir biçimde ``__next__`` metodunun çağrılması gerekebilir. Örneğin elimizde
+dolaşılabilir bir nesne olsun. Biz bu nesneyi for döngüsü ile dolaşmak isteyelim. Ancak ilk elemanı da pas geçmek
+isteyelim. Ya da elimizde yine bir dolaşılabilir nesne olsun. Biz bu nesnenin elemanlarını bir list nesnesine ilk
+elemanı pas geçerek yerleştirmek isteyelim. Bu tür durumlarda iteratörün ``__next__`` çağrılarak manuel bir biçimde
+ilerletilmesi gerekir. Dolaşım nesnelerinin de dolaşılabilir nesneler gibi de davrandığını anımsayınız. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60]
+
+    iterator = a.__iter__()
+    iterator.__next__()     # ilk elemanı pas geçmek için
+
+Biz burada a listesine ilişkin iteratör'ü bir ilerlettik. Artık bu iteratörü for döngüsüne sokarsak ilk elemandan
+sonraki elemanları elde ederiz.
+
+.. code-block:: python
+
+    for x in iterator:
+        print(x)
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50, 60]
+
+    iterator = a.__iter__()
+    iterator.__next__()     # ilk elemanı pas geçmek için
+
+    for x in iterator:
+        print(x)
+
+En Büyük Elemanın Bulunması
+---------------------------
+
+Örneğin dolaşılabilir bir nesnenin en büyük elemanını bulan bir fonksiyon yazmak isteyelim. Bilindiği gibi bu fonksiyon
+aslında built-in biçimde ``max`` ismiyle bulunmaktadır. Biz en büyük elemanı bulurken ilk elemanın en büyük olduğunu
+kabul edip sonraki elemanlarla karşılaştırırız. Bu tür durumlarda manuel ``__next__`` işlemi gerekebilmektedir.
+Aşağıdaki örnekte böyle bir ``mymax`` fonksiyonu yazılmıştır. (Orijinal ``max`` fonksiyonu eğer dolaşılabilir nesnede
+eleman yoksa ValueError ile raise işlemi yapmaktadır.)
+
+.. code-block:: python
+
+    import random
+
+    class RandomIterable:
+        def __init__(self, low, high, n):
+            self.low = low
+            self.high = high
+            self.n = n
+
+        def __iter__(self):
+            self.i = 0
+            return self
+
+        def __next__(self):
+            if self.i == self.n:
+                raise StopIteration
+            self.i += 1
+            return random.randint(self.low, self.high)
+
+    def mymax(iterable):
+        iterator = iterable.__iter__()
+        try:
+            maxval = iterator.__next__()
+            for x in iterator:
+                if x > maxval:
+                    maxval = x
+        except StopIteration:
+            pass
+        return maxval
+
+    ri = RandomIterable(0, 100, 5)
+
+    maxval = mymax(ri)
+    print(maxval)
+
+iter ve next Fonksiyonları
+--------------------------
+
+Python standart kütüphanesinde ``iter`` ve ``next`` isimli iki built-in fonksiyon bulunmaktadır. Bu fonksiyonlar aslında
+parametresiyle verilen nesne üzerinde ``__iter__`` ve ``__next__`` metotlarını çağırmaktadır. Başka bir deyişle
+``iterable.__iter__()`` çağrısı ile ``iter(iterable)`` çağrısı eşdeğerdir. Benzer biçimde ``iterator.__next__()``
+çağrısı ile de ``next(iterator)`` çağrısı eşdeğerdir. Yani bu fonksiyonların aşağıdaki gibi yazılmış olduğunu
+varsayabilirsiniz:
+
+.. code-block:: python
+
+    def iter(iterable):
+        return iterable.__iter__()
+
+    def next(iterator):
+        return iterator.__next__()
+
+Aslında burada eşdeğerlik tam olarak böyle değildir. Bu konuda çok küçük ayrıntılar vardır. Biz bunların üzerinde
+durmayacağız.
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    iterator = iter(a)                  # a.__iter__()
+
+    try:
+        while True:
+            val = next(iterator)        # iterator.__next__()
+            print(val)
+    except StopIteration:
+        pass
+
+Tersten Dolaşım
+---------------
+
+Dolaşılabilir nesnelerdeki dolaşım işlemi ileriye doğru yapılmaktadır. Peki geriye doğru dolaşım yapılamaz mı? İşte
+Python'da bunun için built-in global ``reversed`` isimli bir fonksiyon bulundurulmuştur. Biz bu fonksiyonu daha önce
+yüzeysel bir biçimde görmüştük. ``reversed`` fonksiyonu bizden dolaşılabilir bir nesneyi alır, bize tersten dolaşıma
+izin veren yeni bir dolaşım nesnesi verir. Yani kullanımı şöyledir:
+
+.. code-block:: python
+
+    ri = reversed(iterable)
+
+Biz bu nesneyi dolaşırsak elemanları tersten elde ederiz. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    ri = reversed(a)
+    for x in ri:
+        print(x)
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40, 50]
+
+    ri = reversed(a)
+
+    for x in ri:
+        print(x, end=' ')
+
+    print()
+
+    for x in ri:                # bu dolaşımdan bir şey elde edilmeyecek
+        print(x, end=' ')
+
+Ancak her dolaşılabilir nesne ``reversed`` fonksiyonuyla tersten dolaşılamamaktadır. Nesnenin ``reversed`` fonksiyonuyla
+tersten dolaşılabilmesi için o sınıfı yazanların bunu sağlamış olmaları gerekir. İşte aslında ``reversed`` fonksiyonu
+ilgili dolaşılabilir nesne üzerinde ``__reversed__`` isimli metodu çağırmaktadır. Sınıfı yazan programcı da eğer tersten
+dolaşıma izin verecekse bu ``__reversed__`` metodunu yazar ve bu metottan tersten dolaşım yapabilecek bir iterator
+nesnesi ile geri döner. Başka bir deyişle aslında ``reversed(iterable)`` çağrısı ile ``iterable.__reversed__`` çağrısı
+bazı ayrıntılar dışında eşdeğerdir. ``reversed`` built-in fonksiyonunun şöyle yazılmış olduğunu varsayabilirsiniz:
+
+.. code-block:: python
+
+    def reversed(iterable):
+        return iterable.__reversed__()
+
+Bu durumda bizim bir sınıf nesnesini ``reversed`` fonksiyonuyla kullanabilmemiz için sınıfın ``__reversed__`` isimli
+metodunun bulunuyor olması gerekir.
+
+Aşağıdaki örnekte daha önce yazmış olduğumuz SqrtIterable sınıfını tersten dolaşılabilir hale getiriyoruz. Bu örnekte
+sınıfın ``__reversed__`` metodu ReverseSqrtIterator isimli tersten dolaşımı yapan bir sınıf nesnesiyle geri
+döndürülmüştür. Böylece tersten dolaşım için artık bu sınıfın ``__next__`` metodu çağrılacaktır. Bu sınıfa dolaşımın son
+değeri olan n değerinin aktarıldığına dikkat ediniz.
+
+.. code-block:: python
+
+    import math
+
+    class ReverseSqrtIterator:
+        def __init__(self, n):
+            self.i = n
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if self.i < 0:
+                raise StopIteration
+            self.i -= 1
+            return math.sqrt(self.i + 1)
+
+    class SqrtIterable:
+        def __init__(self, n):
+            self.n = n
+
+        def __iter__(self):
+            self.i = 0
+            return self
+
+        def __next__(self):
+            if self.i > self.n:
+                raise StopIteration
+            self.i += 1
+            return math.sqrt(self.i - 1)
+
+        def __reversed__(self):
+            return ReverseSqrtIterator(self.n)
+
+    for x in SqrtIterable(10):
+        print(x)
+
+    print()
+
+    for x in reversed(SqrtIterable(10)):
+        print(x)
+
+Yukarıdaki örnekte olduğu gibi geriye doğru dolaşımı sağlamak için ``__reversed__`` metodunda farklı bir iterator
+sınıfının oluşturulması gerekir. Aynı sınıfın hem ileriye doğru hem de geriye doğru dolaşım yapabilmesi bazen mümkün
+olsa da karmaşık bir tasarımı gerektirir. Bu nedenle siz de yukarıdaki örnekte olduğu gibi tersten dolaşım yapan
+Iterator sınıfını ayrı bir sınıf olarak yazınız.
+
+Tersten Dolaşılabilen Sınıflar
+------------------------------
+
+Python'un temel veri yapılarını gerçekleştiren sınıflarından hangileri tersten dolaşılabilmektedir?
+
+list sınıfı, tuple sınıfı ve str sınıfı tersten dolaşılabilir sınıflardır. Örneğin:
+
+.. code-block:: python
+
+    a = [10, 20, 30, 40 , 50]
+
+    for x in reversed(a):
+        print(x, end=' ')
+
+    print()
+
+    t = (10, 20, 30, 40 , 50)
+
+    for x in reversed(t):
+        print(x, end=' ')
+
+    print()
+
+    s = 'ankara'
+
+    for c in reversed(s):
+        print(c, end=' ')
+
+    print()
+
+set sınıfının tersten dolaşımı mümkün değildir. Zaten set sınıfında dolaşım yapıldığında dolaşımın hangi sırada
+yapılacağı hakkında bir belirlemede bulunulmamıştır. Hal böyleyken bu sınıf için tersten dolaşımın da zaten anlamı
+yoktur.
+
+dict sınıfı dolaşıldığında anahtarların elde edildiğini anımsayınız. Önceden de belirttiğimiz gibi dict sınıfının
+dolaşılmasının hangi sırada yapılacağı Python 3.7'ye kadar belirli değildi. Dolayısıyla set sınıfıyla aynı gerekçeler
+yüzünden dict sınıfı da Python 3.7'ye kadar tersten dolaşılamıyordu. Ancak Python 3.7 ve sonrasında artık dict sınıfının
+dolaşılması sırasında anahtarların eklenme sırasına göre elde edileceği garanti edilmiştir. Dolayısıyla 3.7 ve
+sonrasında dict sınıfı da tersten dolaşılabilir hale getirilmiştir.
+
+Daha önce görmüş olduğumuz ``map`` gibi, ``filter`` gibi ``enumerate`` gibi fonksiyonların verdiği sınıf nesneleri de
+tersten dolaşılabilir değildir. Yani bu nesneleri biz ``reversed`` fonksiyonuyla tersten dolaşamayız.
+
+map Fonksiyonunun Yazılması
+---------------------------
+
+Anımsanacağı gibi ``map`` isimli built-in fonksiyon bizden bir fonksiyon ve dolaşılabilir nesneyi parametre olarak alıp
+bize bir dolaşım nesnesi veriyordu. Biz bu nesneyi dolaştığımızda dolaşılabilir nesnedeki elemanların bu fonksiyona
+argüman olarak geçilmesi sonucunda elde edilen değerleri elde ediyorduk. Örneğin:
+
+.. code-block:: python
+
+    def foo(x):
+        return x ** 2
+
+    a = [1, 2, 3, 4, 5]
+
+    result = map(foo, a)
+
+    for x in result:
+        print(x, end= ' ')
+
+Built-in ``map`` fonksiyonu aşağıdaki gibi basit bir biçimde yazılabilir. Bu örnekte biz mymap sınıfının ``__next__``
+metodunda StopIteration uygulamadık. Çünkü zaten aldığımız dolaşılabilir nesne üzerinde ``__next__`` işlemi yaptığımızda
+StopIteration oluşacaktır.
+
+.. code-block:: python
+
+    class mymap:
+        def __init__(self, f, iterable):
+            self.f = f
+            self.iterator = iter(iterable)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            return self.f(next(self.iterator))
+
+    a = [[10, 20, 30], [40, 50], ['ali', 'veli', 'selami', 'ayşe']]
+
+    for x in mymap(len, a):
+        print(x, end=' ')
+
+    a = [3, 6, 2, 8, 9]
+
+    def square(val):
+        return val * val
+
+    for x in  mymap(square, a):
+        print(x, end=' ')
+
+filter Fonksiyonunun Yazılması
+------------------------------
+
+Python Standart Kütüphanesinde daha önce de bahsettiğimiz gibi ``filter`` isimli built-in bir fonksiyon bulunmaktadır.
+Bu fonksiyon tıpkı ``map`` fonksiyonunda olduğu gibi bir fonksiyonu ve dolaşılabilir nesneyi parametre olarak alır ve
+bize bir dolaşım nesnesi verir. (Tabii ``filter`` aslında bir sınıf biçiminde yazılmıştır. Ancak anlatımlarda bir
+fonksiyonmuş gibi ele alınmaktadır.) ``filter`` fonksiyonunun verdiği dolaşım nesnesi dolaşıldığında şunlar olmaktadır:
+``filter`` fonksiyonuna verilen dolaşılabilir nesnenin elemanları ``filter`` fonksiyonuna verilen fonksiyona tek tek
+sokulur, ``True`` değerini veren elemanlar dolaşım sürecinde elde edilir. Örneğin:
+
+.. code-block:: python
+
+    a = [34, 12, 15, 9, 26, 41]
+
+    def iseven(val):
+        return val % 2 == 0
+
+    for x in  filter(iseven, a):
+        print(x, end=' ')
+
+Burada a listesi içerisindeki çift olan elemanlar elde edilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def isgreater20(x):
+        return x > 20
+
+    for x in filter(isgreater20, a):
+        print(x)
+
+Burada a listesindeki 20'den büyük elemanlar elde edilmektedir. Örneğin:
+
+.. code-block:: python
+
+    names = ['ali', 'veli', 'selami', 'ayşe', 'fatma', 'ece', 'sinem']
+
+    def contains_a(name):
+        return 'a' in name
+
+    for x in filter(contains_a, names):
+        print(x)
+
+Burada biz içerisinde 'a' karakteri geçen isimleri elde etmiş olduk.
+
+.. code-block:: python
+
+    a = [12, 11, 24, 23, 18]
+
+    def iseven(x):
+        return x % 2 == 0
+
+    for x in filter(iseven, a):
+        print(x)
+
+    print('-' * 20)
+
+    def isgreater20(x):
+        return x > 20
+
+    for x in filter(isgreater20, a):
+        print(x)
+
+    print('-' * 20)
+
+    names = ['ali', 'veli', 'selami', 'ayşe', 'fatma', 'ece', 'sinem']
+
+    def contains_a(name):
+        return 'a' in name
+
+    for x in filter(contains_a, names):
+        print(x)
+
+``filter`` sınıfını basit bir biçimde aşağıdaki gibi yazabiliriz:
+
+.. code-block:: python
+
+    class myfilter:
+        def __init__(self, f, iterable):
+            self.f = f
+            self.iterator = iter(iterable)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            while True:
+                val = next(self.iterator)
+                if self.f(val):
+                    return val
+
+Burada ``__next__`` metodu her çağrıldığında iterable nesnedeki elemanlar verilen fonksiyona sokulmuş bu fonksiyon
+``True`` değerine geri dönmüşse ``__next__`` metodu da bu elde ettiği değerle geri döndürülmüştür. Burada dolaşımın
+sonlanması ``next(self.iterator)`` çağrısının oluşturduğu StopIteration yoluyla yapılmaktadır. Bizim ayrıca
+StopIteration uygulamamıza gerek yoktur.
+
+.. code-block:: python
+
+    class myfilter:
+        def __init__(self, f, iterable):
+            self.f = f
+            self.iterator = iter(iterable)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            while True:
+                val = next(self.iterator)
+                if f(val):
+                    return val
+
+    names = ['ali', 'veli', 'selami', 'ayşe', 'fatma', 'sibel']
+
+    def f(s):
+        return 'a' in s
+
+    for name in myfilter(f, names):
+        print(name, end=' ')
+
+Dolaşılabilir Nesnelere Neden Gereksinim Duyulur?
+-------------------------------------------------
+
+Peki dolaşılabilir nesnelere neden gereksinim duyarız? Örneğin 0'dan n'e kadar sayıların kareköklerini elde eden ve bunu
+bize bir liste olarak veren (neticede liste de dolaşılabilir bir nesnedir) fonksiyon ile aynı işlem için oluşturulan
+dolaşılabilir sınıf arasında ne fark vardır? Biz bu işlemi bir işlem içeren bir fonksiyonla da aşağıdaki gibi
+yapabilirdik:
+
+.. code-block:: python
+
+    def get_sqrts(n):
+        return [math.sqrt(i) for i in range(n + 1)]
+
+    a = get_sqrts(100000)
+    for x in a:
+        print(x, end=' ')
+
+İşte sonucu bir liste biçiminde veren fonksiyonlar sonucu baştan oluşturup bir listeye yerleştirmek zorundadırlar. Eğer
+bizim amacımız bu değerler üzerinde işlem yapmaksa bütün değerlerin işin başında listeye yerleştirilmesine ve onların
+bellekte yer kaplamasına gerek yoktur. Dolaşılabilir nesneler değerleri dolaşım sırasında vermektedir. Böylece
+değerlerin baştan liste gibi bir nesnede depolanmasına gerek kalmamaktadır. Bu tür durumlarda değerlerin bir listeyle
+geri döndürülmesi aynı zamanda bu listenin baştan oluşturulması sırasında uzun beklemelere de neden olabilmektedir.
+Halbuki değerler talep edildiğinde verildiği zaman bu uzun bekleme parçalara bölünmüş olacaktır. Tabii bazen değerlerin
+bir liste biçiminde elde edilmesi de istenebilir. Programcı bu listenin elemanları üzerinde işlemler yapmak isteyebilir.
+Bu tür durumlarda ilgili dolaşılabilir nesneden liste de oluşturulabilir.
+
+Örneğin 1'den belli bir sayıya kadar asal sayılar üzerinde işlem yapacak olalım. Bunu bir liste biçiminde oluşturursak
+listenin oluşturulması uzun zaman alabilir. Üstelik de bu asal sayılar gereksiz bir biçimde listede yer kaplayacaktır.
+Ancak bu işlemi dolaşılabilir bir sınıfa yaptırırsak asal sayılar o anda kalınan yerden itibaren dolaşım sırasında
+bulunup verilecektir. Bir listenin belli bir biçimde doldurulduğunu ve sonra da o listenin elemanları üzerinde işlemler
+yaptığımızı düşünelim. Eğer bu işlemleri yaparken döngüden break ile çıkarsak geri kalan elemanlar boşuna doldurulmuş
+olacaktır. Halbuki aynı işlem dolaşılabilir bir sınıfla yapılırsa elemanlar talep edildiğinde verilecek ve bunlar boşuna
+yer kaplamayacaktır.
+
+Örneğin diskimizdeki tüm dosyalar üzerinde işlemler yapmak isteyelim. Yani kök dizinden başlayarak her dizine tek tek
+geçip tüm dosyaları elde etmek isteyelim. Bu çok yorucu ve uzun zaman alan bir işlemdir. Diskimizde binlerce dosya
+bulunuyor olabilir. Bunların hepsinin elde edilmesi ve bize bir liste olarak verilmesi oldukça zordur. Oysa biz
+istediğimizde bize kalınan yerden devam edilerek dosyalar verilse bu işlem çok daha verimli biçimde yürütülür. İşte
+dolaşılabilir nesneler bir işi adım adım yapmak için tercih edilmektedir. Eğer dizin ağacını dolaşan bir fonksiyonu
+dolaşılabilir bir nesne yoluyla gerçekleştirmezsek hem bizim tüm dosyaları bir listede saklamamız gerekir hem de bu
+işlem çok uzun zaman alabilir. Gerçekten de os modülü içerisindeki ``walk`` fonksiyonu dolaşılabilir bir nesne
+vermektedir. Biz bu nesneyi dolaştıkça dizin ağacında sıradaki dosyayı elde ederiz:
+
+.. code-block:: python
+
+    import os
+
+    for root, dirs, files in os.walk('f:\\'):
+        print(root)
+
+Üretici Fonksiyonlar (Generators)
+=================================
+
+Üretici Fonksiyonlar ve Üretici Nesneler
+----------------------------------------
+
+Bu bölümde Python'da *üretici fonksiyonların (generators)* kullanımları üzerinde duracağız.
+
+Üretici fonksiyonlara (generators) özellikle yorumlayıcılarla çalışılan dillerde karşılaşılmaktadır. Ancak derleyici
+temelli bazı dillerde de özellikle son yıllarda üretici fonksiyonlar özelliği eklenmiştir. Örneğin Ruby, C#, Kotlin, Go
+gibi dillerde üretici fonksiyonlar bulunmaktadır.
+
+Python'da bir fonksiyonda en az bir tane yield isimli deyim kullanılırsa artık o fonksiyona *üretici fonksiyon
+(generator)* denilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('one')
+        yield 1
+        print('two')
+        yield 2
+        print('three')
+        yield 3
+        print('ends')
+
+Burada ``foo`` fonksiyonu bir üretici fonksiyondur.
+
+yield deyiminin genel biçimi şöyledir:
+
+.. code-block:: text
+
+    yield [ifade]
+
+Bir üretici fonksiyonun türü normal bir fonksiyondur. Ancak üretici fonksiyon çağrıldığında bir *üretici nesne
+(generator object)* elde edilmektedir. Bu üretici nesneye Python Language Reference dokümanlarında *generator iterator*
+da denilmektedir. Örneğin:
+
+.. code-block:: python
+
+    g = foo()
+
+Burada g bir üretici nesnedir. Yani bir üretici fonksiyon çağrıldığında fonksiyonun kodları çalıştırılmamaktadır. Bu
+çağrı ifadesi ismine *üretici nesne (generator object)* denilen bir nesne vermektedir. Üretici fonksiyonlar normal bir
+fonksiyon gibidir. Üretici nesneler ise *generator* isimli bir sınıf türünden nesnelerdir.
+
+.. code-block:: python
+
+    def foo():
+        print('one')
+        yield 1
+        print('two')
+        yield 2
+        print('three')
+        yield 3
+        print('ends')
+
+    print(type(foo))        # <class 'function'>
+
+    g = foo()
+
+    print(type(g))          # <class 'generator'>
+
+Üretici Nesnelerin Dolaşılması
+------------------------------
+
+Üretici nesneler birer dolaşım (iterator) nesnesidir dolayısıyla da dolaşılabilir nesnelerdir. Yani biz bir üretici
+nesneyi for döngüsüyle dolaşabiliriz. İstersek ``next`` metodunu sürekli çağırarak da (``__iter__`` metodunu çağırmadan)
+da dolaşabiliriz. Bir üretici nesne dolaşılmak istendiğinde (``next`` yapıldığında) üretici fonksiyonun kodları
+çalıştırılır ve yield deyiminin olduğu yerde çalışma geçici olarak durur. yield deyiminin yanındaki ifadenin değeri
+``next`` işleminden elde edilen değer olur. Yani biz bir üretici nesneyi dolaşırsak aslında yield deyimlerinde
+belirtilen ifadelerin değerlerini elde ederiz. Üretici nesneler dolaşılırken yield deyimi fonksiyonu geçici olarak
+durdurmaktadır. Yeni bir yinelemede akış durdurulmanın yapıldığı yield deyiminden itibaren devam eder ve sonraki yield
+deyimine kadar çalışır, sonraki yield deyiminde yeniden durdurulur. yield deyiminin *fonksiyonu sonlandırmadığına geçici
+olarak durdurduğuna* dikkat ediniz. Üretici fonksiyon bittiğinde (akış üretici fonksiyonun sonuna geldiğinde ya da
+üretici fonksiyonda return kullanıldığında) StopIteration oluşturulmaktadır. Yani üretici nesnenin dolaşımı üretici
+fonksiyon bittiğinde sona ermektedir. Örneğin aşağıdaki gibi bir üretici fonksiyon olsun:
+
+.. code-block:: python
+
+    def foo():
+        print('one')
+        yield 1
+        print('two')
+        yield 2
+        print('three')
+        yield 3
+        print('ends')
+
+Biz şimdi bir üretici nesne elde edelim:
+
+.. code-block:: python
+
+    g = foo()
+
+Bu üretici nesne bir dolaşım nesnesi dolayısıyla da dolaşılabilir bir nesnedir. Şimdi onu bir adım dolaşalım:
+
+.. code-block:: python
+
+    val = next(g)
+    print(f'next return value: {val}')
+
+Burada ``foo`` fonksiyonu ilk yield görülene kadar çalıştırılıp yield deyiminde durdurulacaktır ve ``next`` işleminden
+yield deyiminin yanındaki değer elde edilecektir. Dolayısıyla ekranda şunlar görünecektir:
+
+.. code-block:: text
+
+    one
+    next return value: 1
+
+Şimdi ``next`` fonksiyonu ile bir adım daha dolaşım uygulayalım:
+
+.. code-block:: python
+
+    val = next(g)
+    print(f'next return value: {val}')
+
+Bu durumda akış durdurulan yield deyiminden devam eder ve ilk yield deyimi görüldüğünde yeniden durdurulur. Ekranda
+şunlar görünecektir:
+
+.. code-block:: text
+
+    two
+    next return value: 2
+
+Şimdi bir adım daha dolaşalım. Ekranda şunları göreceksiniz:
+
+.. code-block:: text
+
+    three
+    next return value: 3
+
+Akış yield 3 deyiminde durdurulmuştur. Şimdi bir adım daha dolaşmak isteyelim. Artık fonksiyon gerçekten bitmektedir.
+İşte bu durumda StopIteration oluşacaktır.
+
+Tabii biz üretici nesneyi aşağıdaki gibi for döngüsüyle de dolaşabilirdik:
+
+.. code-block:: python
+
+    g = foo()
+
+    for x in g:
+        print(f'x: {x}')
+
+Bu dolaşımda akış her yield deyiminde durduğunda o yield deyiminin yanındaki ifadenin değeri x'e atanacaktır.
+StopIteration oluştuğunda da for döngüsünden çıkılacaktır. Ekranda şunları göreceksiniz:
+
+.. code-block:: text
+
+    one
+    x: 1
+    two
+    x: 2
+    three
+    x: 3
+    ends
+
+.. code-block:: python
+
+    def foo():
+        print('one')
+        yield 1
+        print('two')
+        yield 2
+        print('three')
+        yield 3
+        print('ends')
+
+    g = foo()
+
+    for x in g:
+        print(f'x: {x}')
+
+Üretici Fonksiyonlarla Dolaşılabilir Nesneler Oluşturmak
+--------------------------------------------------------
+
+Üretici fonksiyonlar sayesinde biz dolaşılabilir nesneleri çok daha kolay oluşturabiliriz. Örneğin:
+
+.. code-block:: python
+
+    def sqrt_iterable(n):
+        for i in range(n):
+            yield math.sqrt(i)
+
+    for x in sqrt_iterable(10):
+        print(x)
+
+Burada üretici nesne dolaşıldığında her yinelemede 0'dan itibaren n değerine kadar (n değeri dahil değil) sayıların
+karekökleri elde edilmektedir. Biz bu işlemi yapan dolaşılabilir sınıfı daha önce yazmıştık. Aşağıda aynı işlemi yapan
+dolaşılabilir sınıf ile üretici fonksiyon bir arada verilmiştir. İkisini karşılaştırarak üretici fonksiyonların yazım
+kolaylığına dikkat ediniz.
+
+.. code-block:: python
+
+    import math
+
+    class SqrtIterable:
+        def __init__(self, n):
+            self.n = n
+
+        def __iter__(self):
+            self.i = 0
+            return self
+
+        def __next__(self):
+            if self.i == self.n:
+                raise StopIteration
+            self.i += 1
+            return math.sqrt(self.i - 1)
+
+    for x in SqrtIterable(10):
+        print(x)
+
+    print('------------------')
+
+    def sqrt_iterable(n):
+        for i in range(n):
+            yield math.sqrt(i)
+
+    for x in sqrt_iterable(10):
+        print(x)
+
+    print('------------------')
+
+    a = list(sqrt_iterable(10))
+    print(a)
+
+Biz daha önce ``range`` fonksiyonunu dolaşılabilir bir sınıf olarak yazmıştık. Standart kütüphanedeki ``range``
+fonksiyonu da aslında dolaşılabilir bir sınıftır. Ancak istersek bu ``range`` işlemini yapan dolaşılabilir nesneyi bir
+üretici fonksiyon kullanarak da yazabiliriz. Tabii ``range`` fonksiyonunu üretici fonksiyon olarak yazdığımızda artık
+üretici nesneyle [] operatörünü kullanamayız. Aşağıda ``range`` fonksiyonunun temel işlevini yapan üretici bir fonksiyon
+verilmiştir.
+
+.. code-block:: python
+
+    def myrange(start, stop=None, step=1):
+        if step == 0:
+            raise ValueError('myrange() arg 3 must not be zero')
+        if stop is None:
+            stop = start
+            start = 0
+        while start < stop if step > 0 else start > stop:
+            yield start
+            start += step
+
+    for x in myrange(10, 20):
+        print(x, end=' ')
+
+2'den itibaren parametresiyle belirtilen sayıya kadarki asal sayıları veren üretici fonksiyon aşağıdaki gibi
+yazılabilir.
+
+.. code-block:: python
+
+    import math
+
+    def prime_generator(n):
+        def isprime(val):
+            if val % 2 == 0:
+                return val == 2
+            stop_val = int(math.sqrt(val))
+            for i in range(3, stop_val + 1, 2):
+                if val % i == 0:
+                    return False
+            return True
+
+        if n < 2:
+            raise ValueError('argument must greater or equal 2')
+
+        for x in range(2, n + 1):
+            if isprime(x):
+                yield x
+
+    for x in prime_generator(100):
+        print(x, end=' ')
+
+Dolaşılabilir Sınıflar mı, Üretici Fonksiyonlar mı?
+---------------------------------------------------
+
+Peki dolaşılabilir bir nesne oluşturabilmek için dolaşılabilir sınıflar mı yoksa üretici fonksiyonlar mı tercih
+edilmelidir? İşte bu tercih içinde bulunulan duruma göre değişebilmektedir:
+
+* Dolaşılabilir sınıflar her ``__next__`` metodunda bize yeni değeri verirler. Oysa üretici fonksiyonlar her yield
+  işleminde bize değer verirler. Üretici fonksiyonların durdurulması ve o noktadan çalışma devam ettirilmesi daha uzun
+  zaman almaktadır. Oysa dolaşılabilir sınıflarda değerler ``__next__`` çağrısı ile daha hızlı elde edilmektedir. Yani
+  dolaşılabilir sınıflar üretici fonksiyonlara göre daha hızlı olma eğilimindedir.
+* Üretici fonksiyonları yazmak çok daha kolaydır. Çünkü herhangi bir fonksiyon hemen üretici fonksiyon haline
+  getirilebilir. Oysa dolaşılabilir sınıfları yazmak daha zordur. Dolaşılabilir sınıflarda akış durdurulmadığı için her
+  ``__next__`` metodunda durumsal bilginin saklanarak o noktadan devam ettirilmesi gerekmektedir. Bu da daha fazla çaba
+  anlamına gelir. Üretici fonksiyonlar çok daha pratik yazılabilmektedir.
+
+enumerate ve map Fonksiyonlarının Üretici Fonksiyonla Yazılması
+---------------------------------------------------------------
+
+Daha önce biz built-in ``enumerate`` fonksiyonunu dolaşılabilir bir sınıf biçiminde yazmıştık. Şimdi de bu fonksiyonu
+üretici fonksiyon olarak yazalım:
+
+.. code-block:: python
+
+    def myenumerate(iterable, start = 0):
+        index = start
+        for val in iterable:
+            yield index, val
+            index += 1
+
+Aşağıda daha önce yazmış olduğumuz sınıf gerçekleştirimi ile üretici fonksiyon gerçekleştirimini birlikte veriyoruz.
+
+.. code-block:: python
+
+    class myenumerate1:
+        def __init__(self, iterable, index):
+            self.iterator = iterable.__iter__()
+            self.index = index
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            self.index += 1
+            return self.index - 1, self.iterator.__next__()
+
+    def myenumerate2(iterable, start=0):
+        index = start
+        for x in iterable:
+            yield index, x
+            index += 1
+
+    a = [10, 20, 30, 40, 50]
+
+    for index, val in myenumerate1(a, 10):
+        print(index, '=>', val)
+
+    print('-' * 20)
+
+    for index, val in myenumerate2(a, 10):
+        print(index, '=>', val)
+
+Daha önce biz built-in ``map`` fonksiyonunu dolaşılabilir bir sınıf biçiminde yazmıştık. Gerçekten de standart
+kütüphanedeki ``map`` fonksiyonu aslında bir sınıf biçiminde yazılmıştır. Şimdi de bu ``map`` fonksiyonunu bir üretici
+fonksiyon biçiminde yazalım. Bu fonksiyonun ne kadar kolay yazıldığına dikkat ediniz:
+
+.. code-block:: python
+
+    def mymap(f, iterable):
+        for x in iterable:
+            yield f(x)
+
+.. code-block:: python
+
+    a = [3, 6, 2, 8, 4, 9]
+
+    def square(val):
+        return val * val
+
+    def mymap(f, iterable):
+        for x in iterable:
+            yield f(x)
+
+    for x in map(square, a):
+        print(x, end=' ')
+
+    print()
+
+    for x in mymap(square, a):
+        print(x, end=' ')
+
+yield Deyiminin Değer Üretmesi ve send Metodu
+---------------------------------------------
+
+Üretici nesneler birer dolaşım nesnesi belirtiyordu. Dolayısıyla o nesnelerle ``__next__`` metodunu çağırsak ya da
+eşdeğer olarak ``next`` fonksiyonuna o nesneleri versek akış ilk yield deyimine kadar çalışıyor ve yield değerini bize
+veriyordu. Ancak bu işlemin tersi de mümkündür. Yani yield deyimi de bir değer üretebilmektedir. Sonraki yinelemeye
+geçildiğinde akış yield deyiminden devam ederken yield deyimi ürettiği değeri vermektedir. Default durumda ``next``
+işlemleri sırasında yield deyimi ``None`` değer üretir. Örneğin:
+
+.. code-block:: python
+
+    def foo():
+        print('one')
+        val = yield 1
+        print(f'yield returns {val}')
+
+        print('two')
+        val = yield 2
+        print(f'yield returns {val}')
+
+        print('three')
+        val = yield 3
+        print(f'yield returns {val}')
+
+    g = foo()
+
+    try:
+        val = g.__next__()
+        print(f'{val} gets from yield')
+
+        print('----------------')
+
+        val = g.__next__()
+        print(f'{val} gets from yield')
+
+        print('----------------')
+
+        val = g.__next__()
+        print(f'{val} gets from yield')
+
+        print('----------------')
+
+        val = g.__next__()
+        print(f'{val} gets from yield')
+
+    except StopIteration:
+        pass
+
+Örneğimizde akış yield deyiminde durdurulduktan sonra devam ettirilirken yield deyiminin ürettiği değer val değişkenine
+atanmıştır. Hem yield deyiminin ürettiği değer hem de yield deyiminden elde edilen değer ekrana yazdırılmıştır. Örnek
+programdan şöyle bir çıktı elde edilecektir:
+
+.. code-block:: text
+
+    one
+    1 gets from yield
+    ----------------
+    yield returns None
+    two
+    2 gets from yield
+    ----------------
+    yield returns None
+    three
+    3 gets from yield
+    ----------------
+    yield returns None
+
+İşte biz üretici nesne ile ``send`` metodunu çağırırsak aslında hem akışı durduğu yerden devam ettirmiş oluruz hem de
+yield işleminden istediğimiz bir değerin elde edilmesini sağlarız. Ancak ``send`` metodu yield'de durmuş akış için
+kullanılır. Dolayısıyla üretici nesne üzerinde dolaşım ``send`` ile başlatılmaz. Ancak devam ettirilebilir. Yukarıdaki
+örneği ``send`` metodunu kullanarak aşağıdaki gibi değiştirelim:
+
+.. code-block:: python
+
+    def foo():
+        print('one')
+        val = yield 1
+        print(f'yield returns {val}')
+
+        print('two')
+        val = yield 2
+        print(f'yield returns {val}')
+
+        print('three')
+        val = yield 3
+        print(f'yield returns {val}')
+
+    g = foo()
+
+    try:
+        val = g.__next__()
+        print(f'{val} gets from yield')
+
+        print('----------------')
+
+        val = g.send(100)
+        print(f'{val} gets from yield')
+
+        print('----------------')
+
+        val = g.send(200)
+        print(f'{val} gets from yield')
+
+        print('----------------')
+
+        val = g.send(300)
+        print(f'{val} gets from yield')
+
+    except StopIteration:
+        pass
+
+Artık ekrana şunlar çıkacaktır:
+
+.. code-block:: text
+
+    one
+    1 gets from yield
+    ----------------
+    yield returns 100
+    two
+    2 gets from yield
+    ----------------
+    yield returns 200
+    three
+    3 gets from yield
+    ----------------
+    yield returns 300
+
+``send`` metodu üretici nesnenin ilişkin olduğu *generator* isimli sınıfın bir metodudur. ``send`` metodunun kullanımına
+dikkat ediniz:
+
+.. code-block:: text
+
+    g.send(ifade)
+
+metoda verilen argüman akışın yield deyiminden devam ettirilmesi sırasında yield deyiminin üreteceği değeri
+belirtmektedir.
+
+Yukarıda da belirttiğimiz gibi her ``send`` işlemi yield'de duran akışı devam ettirmektedir. ``send`` işleminin ``next``
+işleminden farkı akış devam ettirilirken yield deyiminin bir değer üretmesini sağlamasıdır. Yani biz yield'de duran
+akışı devam ettirirken aynı zamanda yield'den bir değer de elde edilmesini istiyorsak bu durumda ``send`` uygulamalıyız.
+
+Üretici fonksiyonu ``next`` ile kaldığı yerden devam ettirirsek yield ``None`` üretmektedir. Başka bir deyişle:
+
+``g.__next__()`` ya da ``next(g)`` işlemi ile aşağıdaki işlem eşdeğerdir:
+
+.. code-block:: python
+
+    g.send(None)
+
+Üretici fonksiyon nesnesinin ilişkin olduğu sınıfta (generator sınıfı) bir ``__send__`` metodu yoktur. Bu metot ``send``
+ismindedir. Anımsanacağı gibi ``next`` isimli built-in fonksiyon aslında ``__next__`` metodunu çağırmaktadır. Yani şöyle
+yazılmıştır:
+
+.. code-block:: python
+
+    def next(iterator):
+        return iterator__next__()
+
+Ancak built-in bir ``send`` fonksiyonu yoktur. Yani ``send`` üretici nesneyle kullanılmalıdır.
+
+Üretici fonksiyonlarda yield deyiminin değer üretme özelliği Python'a sonradan eklenmiştir. Bu özelliğin kullanım alanı
+oldukça sınırlıdır. Bazen durmuş durumda olan üretici fonksiyonları kaldığı yerden devam ettirirken üretici fonksiyona
+değer iletmek gerekebilmektedir. İşte bu tür seyrek durumlarda ``send`` metodu kullanılmaktadır.
+
+Üretici nesnelerle ``send`` yapma çok karşılaşılan bir işlem değildir. Genellikle üretici fonksiyonun davranışını
+dışarıdan değiştirmek amacıyla kullanılmaktadır. Aşağıdaki üretici fonksiyona dikkat ediniz:
+
+.. code-block:: python
+
+    def do_something():
+        while True:
+            val = yield
+            match val:
+                case 0:
+                    break
+                case 1:
+                    pass
+                case 2:
+                    pass
+                case 3:
+                    pass
+
+Burada yield deyiminin sağına bir ifade yazılmamıştır. Bu durumda yield deyiminden ``None`` elde edilir. Ancak burada
+amaçlanan şey zaten üretici fonksiyonun bir şey vermesi değil bizim istediğimiz işlemi yapmasıdır. Biz burada ``send``
+ile ona değişik işlemleri yaptırabiliriz. Örneğin:
+
+.. code-block:: python
+
+    r = do_something()
+    next(r)
+
+    r.send(1)
+    r.send(2)
+    r.send(3)
+    ...
+
+Üretici İfadeler
+================
+
+Anımsanacağı gibi liste içlemleri, küme içlemleri ve sözlük içlemleri vardı ancak demet içlemleri biçiminde bir içlem
+yoktu. Bunun ana nedeni demetlerin değiştirilebilir nesneler olmamasıdır. Ancak demet içlemi sentaksı Python'da
+bulunmaktadır fakat başka bir anlama gelmektedir. Demet içlemi sentaksına Python'da *üretici ifadeler (generator
+expressions)* denilmektedir. Örneğin:
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+
+    b = [x * x for x in a]      # liste içlemi
+    print(b)
+
+    g = (x * x for x in a)      # üretici ifade (generator expression)
+
+Bir üretici ifade aslında üretici bir fonksiyonun basit bir yazım biçimidir. Üretici ifade bize aslında bir üretici
+nesne vermektedir. Yani:
+
+.. code-block:: text
+
+    g = (ifade for değişken in dolaşılabilir_nesne)
+
+İşleminin eşdeğeri şöyledir:
+
+.. code-block:: text
+
+    def some_generator_name():
+        for x in dolaşılabilir_nesne:
+            yield ifade
+
+    g = some_generator_name()
+
+Üretici ifadelerin doğrudan üretici nesne verdiğine dikkat ediniz. Halbuki üretici fonksiyonlardan üretici nesne elde
+edebilmek için onların çağrılması gerekmektedir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> g = (i * i for i in range(10))
+    >>> type(g)
+    <class 'generator'>
+    >>> a = list(g)
+    >>> a
+    [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
+
+Örneğin aşağıdaki gibi bir üretici ifade olsun:
+
+.. code-block:: python
+
+    g = (i * i for i in range(10))
+
+Bunun üretici fonksiyon karşılığı şöyle oluşturulabilir:
+
+.. code-block:: python
+
+    def some_name():
+        for i in range(10):
+            yield i * i
+
+    g = some_name()
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 5]
+
+    g = (x * x for x in a)      # üretici ifade (generator expression)
+
+    for x in g:
+        print(x, end=' ')
+    print()
+
+Üretici İfadeler ile Üretici Fonksiyonlar Arasındaki Fark
+---------------------------------------------------------
+
+Peki üretici ifade de aslında üretici fonksiyon belirttiğine göre arada ne fark vardır? Yani örneğin:
+
+.. code-block:: python
+
+    g = (i * i for i in range(100))
+
+gibi bir üretici ifade ile aşağıdaki arasında ne farklılık vardır?
+
+.. code-block:: python
+
+    def some_name():
+        for i in range(100):
+            yield i * i
+
+    g = some_name()
+
+İşte üretici ifadeler *ifade (expression)* tanımına uymaktadır. Dolayısıyla başka ifadelerin içerisinde
+kullanılabilirler. Örneğin biz 0'dan 1000000'a kadar sayıların karelerinin ortalamasını hesaplamak isteyelim. Bunun için
+önce bu sayıları liste biçiminde oluşturup sonra onları Python Standart Kütüphanesindeki ``mean`` fonksiyonuna
+sokabiliriz. Ancak bu durumda sayılar için büyük bir liste oluşturulur:
+
+.. code-block:: python
+
+    import statistics
+
+    result = statistics.pstdev([i * i for i in range(1000000)])
+    print(result)
+
+Oysa aynı şeyi benzer sentaksla üretici ifade ile yaparsak sayılar talep edildiğinde verileceği için onların baştan
+biriktirilmesine gerek kalmayacaktır:
+
+.. code-block:: python
+
+    import statistics
+
+    result = statistics.mean((i * i for i in range(1000000)))
+    print(result)
+
+Biz burada üretici ifadeyi doğrudan fonksiyon çağırma işleminde argüman olarak kullandık. Halbuki aynı işlemi üretici
+fonksiyonlarla yapmak isteseydik daha zor olacaktı:
+
+.. code-block:: python
+
+    def some_name():
+        for i in range(10):
+            yield i * i
+
+    result = statistics.mean(some_name())
+    print(result)
+
+.. code-block:: python
+
+    import statistics
+
+    result = statistics.mean((i * i for i in range(1000000)))
+    print(result)
+
+Üretici İfadelerde Dış Parantezlerin Atılması
+---------------------------------------------
+
+Üretici ifadeler eğer bir fonksiyon ya da metot çağrılırken argüman olarak kullanılıyorsa ve çağrım işleminde başka da
+bir argüman bulundurulmuyorsa dıştaki parantezler hiç kullanılmayabilir. Örneğin:
+
+.. code-block:: python
+
+    import statistics
+
+    result = statistics.mean((i * i for i in range(10)))
+    print(result)
+
+Yukarıdaki çağrımda dıştaki parantezler hiç kullanılmayabilirdi:
+
+.. code-block:: python
+
+    result = statistics.mean(i * i for i in range(10))
+
+Ancak eğer çağrımda başka bir argüman da kullanılıyorsa bu durumda dıştaki parantezler ihmal edilemez. Örneğin:
+
+.. code-block:: python
+
+    for index, val in enumerate(i * i for i in range(10), 100):     # geçersiz!
+        print(f'{index} => {val}')
+
+Burada ``enumerate`` fonksiyonu iki argümanla çağrıldığı için üretici ifadedeki dış parantezler ihmal edilemez. Tabii
+``enumerate`` fonksiyonu tek argümanla çağrılsaydı dıştaki parantezler ihmal edilebilirdi:
+
+.. code-block:: python
+
+    for index, val in enumerate(i * i for i in range(10)):     # geçerli!
+        print(f'{index} => {val}')
+
+Üretici İfadelerin Faydası
+--------------------------
+
+Peki üretici ifadeler bize ne fayda sağlamaktadır? İşte yukarıda da belirttiğimiz gibi üretici ifadeler aslında
+dolaşılabilir nesneleri oluşturmanın en kolay yollarından biridir. Dolaşılabilir nesneler içlemlerle de kolay bir
+biçimde oluşturulabilmektedir. Ancak içlemler liste, küme ya da sözlük nesnesi yaratmaktadır. Dolayısıyla bazı
+durumlarda bu nesnelerin yer kaplaması istenmeyebilir. Değerlerin talep edildiğinde oluşturulması gereksiz bellek
+tahsisatını elimine edebilir. Yukarıda verdiğimiz örneği yeniden inceleyiniz:
+
+.. code-block:: python
+
+    result = statistics.mean([i * i for i in range(1000000)])
+
+Burada ortalama elde edildikten sonra oluşturulan bu liste nesnesi zaten yok edilmektedir. Biz burada boşuna 1000000
+elemandan oluşan bir liste yaratmış olduk. Aynı işlemi üretici ifadelerle daha etkin biçimde gerçekleştirebilirdik:
+
+.. code-block:: python
+
+    result = statistics.mean((i * i for i in range(1000000)))
+
+Artık burada 1000000 eleman gereksiz bir biçimde yer kaplamayacaktır. Değerler talep edildiğinde verilecektir.
+
+Üretici İfadelerin Yıldızlı Kullanımı
+-------------------------------------
+
+Aşağıdaki örnekte ``print`` fonksiyonuna dolaşılabilir bir üretici ifade ``*``'lı bir biçimde verilmiştir. Bu durumda bu
+üretici ifade dolaşılıp elde edilen değerler ekrana yazdırılacaktır.
+
+.. code-block:: python
+
+    print(*(i for i in range(100) if i % 7 == 0))
+
+Lambda İfadeleri
+================
+
+Lambda İfadelerinin Genel Biçimi
+--------------------------------
+
+Bu bölümde pek çok programlama dilinde bulunan bazılarına sonradan eklenmiş olan *lambda ifadeleri* üzerinde duracağız.
+
+Bir fonksiyonun bir ifade içerisinde tanımlanarak o ifade içerisinde kullanılmasına programlama dillerinde *lambda
+ifadeleri (lambda expressions)* denilmektedir. Aslında lambda ifadeleri eskiden yalnızca fonksiyonel dillerde karşımıza
+çıkan yapılardı. Ancak son yıllarda pek çok dile fonksiyonel özellikler katmak için lambda ifadeleri sokulmuştur. C++,
+C# ve Java gibi dillerde lambda ifadeleri daha geniş bir sentaks yapısına dolayısıyla kullanım alanına sahiptir.
+Python'daki lambda ifadeleri bu dillerdekilere göre oldukça kısıtlı ve minimalist bir yapıdadır. Lambda ifadelerinin
+genel biçimi şöyledir:
+
+.. code-block:: text
+
+    lambda [parametre_listesi]: <ifade>
+
+Örneğin:
+
+.. code-block:: python
+
+    f = lambda a: a * a
+    result = f(10)
+    print(result)
+
+lambda ifadeleri aslında bir fonksiyon oluşturmaktadır. lambda anahtar sözcüğünün yanındaki değişken listesi fonksiyonun
+parametrelerini belirtir. Burada fonksiyon tanımlamasında olduğu gibi (...) atomları kullanılmaz. İki nokta üst üste
+atomunun yanında bir ifadenin olması gerekir. Bu ifade de aslında fonksiyonun geri dönüş değerini belirtir. Burada
+return anahtar sözcüğü kullanılmaz. Zaten bu ifade return ifadesi anlamına gelmektedir. lambda ifadelerinden elde edilen
+değer bir fonksiyon nesnesinin adresidir. Dolayısıyla biz onu bir değişkene atarsak o değişken fonksiyon nesnesini
+gösterecektir. Bu da tamamen fonksiyon ile aynı etkinin yaratılması anlamına gelir. Örneğin:
+
+.. code-block:: pycon
+
+    >>> f = lambda a: a * a
+    >>> type(f)
+    <class 'function'>
+    >>> f(10)
+    100
+    >>> f(5)
+    25
+
+Bu durumda:
+
+.. code-block:: python
+
+    f = lambda a: a * a
+
+işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    def f(a):
+        return a * a
+
+Örneğin:
+
+.. code-block:: python
+
+    f = lambda a, b: a + b
+
+Bu işlemin eşdeğeri de şöyledir:
+
+.. code-block:: python
+
+    def f(a, b):
+        return a + b
+
+Tabii lambda ifadeleri deyim değil ifade belirtmektedir. Dolayısıyla başka ifadelerin içerisinde kullanılabilir.
+Örneğin:
+
+.. code-block:: python
+
+    for x in map(lambda val: val * val, range(100)):
+        print(x, end=' ')
+
+Burada biz ``map`` fonksiyonuna bir fonksiyon oluşturup onu vermiş olduk. Bu işlemin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    def square(val):
+        return val * val
+
+    for x in map(square, range(100)):
+        print(x, end=' ')
+
+Örneğin:
+
+.. code-block:: python
+
+    a = [12, 23, 14, 81, 64, 72, 17, 48]
+
+    for x in filter(lambda val: val % 2 == 0, a):
+        print(x, end=' ')
+
+Burada biz listenin koşulu sağlayan elemanlarını elde etmiş olduk.
+
+Lambda ifadelerindeki ':' atomundan sonraki ifadede içinde bulunulan fonksiyonun yerel değişkenleri ve global
+değişkenler kullanılabilir. Yani lambda ifadeleri bir fonksiyonun içerisinde kullanılmışsa adeta bir iç fonksiyon
+(nested function) gibi işlem görmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(val):
+        for x in map(lambda a: a * val, [1, 2, 3, 4, 5]):
+            print(x, end=' ')
+        print()
+    foo(5)
+    foo(10)
+
+Bu durumda yukarıdaki kodun eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    def foo(val):
+        def f(a):
+            return a * val
+        for x in map(f, [1, 2, 3, 4, 5]):
+            print(x, end=' ')
+        print()
+
+    foo(5)
+    foo(10)
+
+lambda ifadelerinin parametresi olmak zorunda değildir. Ancak genellikle lambda ifadeleri parametreli olur. Örneğin:
+
+.. code-block:: python
+
+    f = lambda: 100
+    result = f()
+    print(result)
+
+lambda ifadelerinin birden fazla parametresi de olabilir. Örneğin:
+
+.. code-block:: python
+
+    f = lambda a, b: a + b
+    result = f(10, 20)
+    print(result)       # 30
+
+Lambda ifadelerinde ':' atomunun sağında bir deyim olamaz. (Yani if, for, return gibi deyimler kullanılamaz.) ':'
+atomunun sağında yalnızca bir ifade olabilir. Tabii koşul operatörü bir operatör olduğu için lambda ifadelerinde
+kullanılabilir. Örneğin:
+
+.. code-block:: python
+
+    f = lambda a, b: a if a > b else b
+
+    result = f(10, 20)
+    print(result)       # 20
+
+Buradaki if deyim değildir, bir operatör görevindedir. Örneğin:
+
+.. code-block:: python
+
+    a = [3, 6, 1, 8, 9, 2, 4, 7]
+
+    for x in map(lambda val: 1 if val % 2 == 0 else 0, a):
+        print(x, end=' ')
+
+Burada listenin çift elemanları için 1 değeri tek elemanları için 0 değeri elde edilmektedir.
+
+Lambda ifadeleri fonksiyon belirttiğine göre hiç ara değişken kullanılmadan fonksiyon çağırma operatörü ile
+çağrılabilir. Ancak tabii dıştan bir parantez zorunludur. Örneğin:
+
+.. code-block:: python
+
+    result = (lambda a, b: a if a > b else b)(10, 20)
+
+    print(result)       # 20
+
+Madem ki aslında metotlar birer sınıf değişkenidir. O halde bir lambda ifadesi ile bir metot da oluşturabiliriz.
+Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a):
+            self.a = a
+
+        get_a = lambda self: self.a
+
+    s = Sample(10)
+
+    result = s.get_a()
+    print(result)
+
+Python'daki Lambda İfadelerinin Sınırlılığı
+-------------------------------------------
+
+Python'daki lambda ifadeleri diğer dillerdeki lambda ifadeleriyle kıyaslandığında oldukça basit bir yapıdadır. Diğer
+dillerin bazılarında lambda ifadelerinde deyimler kullanılabilmektedir. Python'daki lambda ifadelerinde yalnızca tek bir
+ifadenin kullanılıyor olması lambda ifadelerinin gücünü düşürebilmektedir. Ancak Python'un sentaks yapısı dikkate
+alındığında dile ayrıntılı bir lambda ifadesi yerleştirmenin zorluğu da anlaşılmaktadır.
+
