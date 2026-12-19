@@ -35760,3 +35760,3561 @@ dillerin bazılarında lambda ifadelerinde deyimler kullanılabilmektedir. Pytho
 ifadenin kullanılıyor olması lambda ifadelerinin gücünü düşürebilmektedir. Ancak Python'un sentaks yapısı dikkate
 alındığında dile ayrıntılı bir lambda ifadesi yerleştirmenin zorluğu da anlaşılmaktadır.
 
+Sınıflarda Eleman Erişimi ve Property Kavramı
+=============================================
+
+Sınıfın \_\_getattr\_\_ Metodu
+------------------------------
+
+Sınıfların eleman erişiminde kullanılan ``__getattr__`` isimli bir metodu vardır. Bir sınıf türünden değişkenle o
+sınıfın olmayan bir örnek özniteliğine ya da bir metoduna erişildiğinde yorumlayıcı tarafından sınıfın ``__getattr__``
+metodu çağrılmaktadır. ``__getattr__`` metodunun ``self`` parametresi dışında erişilmek istenen elemanın ismini alan bir
+``name`` parametresi (ismi ``name`` olmak zorunda değildir) de vardır. ``__getattr__`` metodunun geri dönüş değeri
+erişim sonucunda elde edilen değerdir. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __getattr__(self, name):
+            print(name)
+            return 0
+
+    s = Sample()
+    x = s.val
+    print(x)        # 0
+
+Burada ``s.val`` ifadesinde sınıfın olmayan bir örnek özniteliğine erişilmek istenmiştir. Bu durumda sınıfın
+``__getattr__`` metodu çağrılacak ve ``name`` parametresine erişimde kullanılan gerçekte olmayan *val* ismi
+geçirilecektir. Bu erişimden elde edilen değer ``__getattr__`` metodundan döndürülen değerdir. Eğer nesne ile zaten var
+olan bir elemana erişiliyorsa bu durumda ``__getattr__`` çağrılmamaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            self.val = 10
+
+        def __getattr__(self, name):
+            print(name)
+            return 0
+
+    s = Sample()
+    x = s.val
+    print(x)        # 10
+
+Burada ``s.val`` erişiminde ``val`` özniteliği zaten vardır. Bu durumda ``__getattr__`` hiç çağrılmayacaktır.
+
+Normal olarak eğer sınıfta ``__getattr__`` metodu yoksa biz sınıfın olmayan bir elemanına erişmeye çalıştığımızda
+``AttributeError`` isimli exception oluşur.
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            self.a = 10
+
+        def __getattr__(self, name):
+            print(f'__getattr__ called: {name}')
+            return 0
+
+    s = Sample()
+
+    print(s.x)
+    print(s.y)
+
+    result = s.x + s.y
+    print(result)
+
+Tabii nesne ile olmayan bir örnek özniteliğine değer atama işlemi zaten o örnek özniteliğinin yaratılmasına yol açtığı
+için bu durumda ``__getattr__`` metodu çağrılmamaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            self.a = 10
+
+        def __getattr__(self, name):
+            print(f'__getattr__ called: {name}')
+            return 0
+
+    s = Sample()
+
+    s.x = 100       # burada __getattr__ çağrılmayacak
+    print(s.x)      # burada da __getattr__ çağrılmayacak, çünkü artık x örnek özniteliği var
+
+Property Kavramı
+----------------
+
+Sınıfın ``__getattr__`` metodu *property* kavramını oluşturmak amacıyla ve başka birtakım amaçlarla
+kullanılabilmektedir. Nesne yönelimli programlama dillerinin bir bölümünde var olan *property* kavramı metotların adeta
+birer örnek özniteliği gibi kullanılmasını sağlayan bir mekanizmadır. Yani bu kavram sayesinde programcı nesnenin bir
+özniteliğine eriştiğinde aslında arka planda bir metot çağrılmaktadır. C++ ve Java gibi dillerde property kavramı
+yoktur. Fakat örneğin C#'ta vardır. Python'da property'ler ``__getattr__`` metodu yoluyla ya da ``property`` isimli
+dekoratör yoluyla oluşturulabilmektedir.
+
+Örneğin ``Circle`` isimli bir sınıf yazmak isteyelim. Sınıfın ``area`` isimli bir örnek özniteliğinin olmasına gerek
+yoktur. Çünkü ``area`` aslında yarıçaptan hareketle hesaplanabilmektedir. İşte biz ``__getattr__`` yoluyla sanki
+``area`` isimli örnek bir özniteliği sınıfta varmış gibi bir durum oluşturabiliriz:
+
+.. code-block:: python
+
+    class Circle:
+        def __init__(self, radius, x, y):
+            self.radius = radius
+            self.x = x
+            self.y = y
+
+        def __getattr__(self, name):
+            if name == 'area':
+                return 3.14159 * self.radius ** 2
+            raise AttributeError(f"Circle object has no attribute '{name}'")
+
+        def __repr__(self):
+            return f'radius: {self.radius}, center: ({self.x},{self.y})'
+
+    c = Circle(10, 3, 4)
+    print(c)
+
+    print(c.area)
+
+Bu örnekte nesne yoluyla aslında olmayan ``area`` özniteliğine erişildiğinde ``__getattr__`` çağrılacak ve dairenin
+alanı o anda hesaplanarak sanki bu ``area`` örnek özniteliğinin değeriymiş gibi verilecektir. Örneğimizde ``area`` ismi
+dışında olmayan başka bir örnek öznitelik kullanılırsa ``AttributeError`` exception'ının oluşturulduğuna dikkat ediniz.
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, radius, x, y):
+            self.radius = radius
+            self.x = x
+            self.y = y
+
+        def __getattr__(self, name):
+            if name == 'area':
+                return math.pi * self.radius ** 2
+            raise AttributeError(f"Circle object has no attribute '{name}'")
+
+        def __repr__(self):
+            return f'radius: {self.radius}, center: ({self.x},{self.y})'
+
+    c = Circle(10, 3, 4)
+    print(c)
+
+    print(c.area)
+    print(c.xxxxxxxx)       # exception oluşacak
+
+Peki property kavramına neden gereksinim duyulmaktadır? Bunu basit bir örnekle açıklayabiliriz. Biz ``__getattr__``
+metodu ile property oluşturmadan aynı işlemi sınıfa ``area`` isimli örnek özniteliğini yerleştirerek yaptığımızı
+düşünelim:
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, radius, x, y):
+            self.radius = radius
+            self.x = x
+            self.y = y
+            self.area =  math.pi * radius ** 2
+
+        def __repr__(self):
+            return f'radius: {self.radius}, center: ({self.x},{self.y})'
+
+    c = Circle(10, 3, 4)
+    print(c)
+    print(c.area)
+
+Burada sınıfı kullanan programcı dışarıdan ``radius`` örnek özniteliğini değiştirirse ``area`` bilgisi
+değiştirilmeyecektir. Örneğin:
+
+.. code-block:: python
+
+    c = Circle(10, 3, 4)
+    print(c.area)
+    c.radius = 20
+    print(c.area)
+
+Halbuki biz ``area`` örnek özniteliğine erişildiğinde bir metodun çağrılmasını sağlarsak bu metot o andaki ``radius``
+değerini kullanacağı için sorun olmayacaktır. İşte sınıfın birbirleriyle ilişkili veri elemanları varsa onların
+arasındaki koordinasyon property'lerle sağlanabilmektedir. C++ ve Java gibi dillerde property kavramı olmadığı için bu
+tür işlemler getter/setter metotlarıyla yapılmaktadır.
+
+Olmayan Elemanların Başka Amaçlarla Kullanılması
+------------------------------------------------
+
+Sınıfta olmayan elemanların kullanılması teması property dışında başka yerlerde de karşımıza çıkabilmektedir. Örneğin
+biz ``__getattr__`` sayesinde sınıf nesnesini yaratırken verdiğimiz isimli argümanları sanki onlar birer örnek
+özniteliğiymiş gibi kullanabiliriz. Aşağıdaki örnekte sınıfın ``__init__`` metodunda olmayan isimli argümanlar
+saklanmış, ``__getattr__`` metodunda da bunlara erişildiğinde bunların değerleri geri döndürülmüştür. Yani adeta
+nesnenin öznitelikleri ``__init__`` metodunda yaratılmış gibi bir etki oluşturulmuştur.
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+        def __getattr__(self, name):
+            if (val := self.kwargs.get(name)) != None:
+                return val
+            raise AttributeError(f"Sample object has no attribute '{name}'")
+
+    s = Sample(x = 10, y = 20, z = 30)
+
+    print(s.x)
+    print(s.y)
+    print(s.z)
+
+Sınıfın \_\_getattribute\_\_ Metodu
+-----------------------------------
+
+Sınıfın ``__getattr__`` metoduna benzer bir de ``__getattribute__`` metodu vardır. ``__getattribute__`` metodu bir sınıf
+türünden değişken ile sınıfın bir elemanına erişilirken eleman olsa da olmasa da çağrılmaktadır. Halbuki ``__getattr__``
+metodunun eleman yoksa çağrıldığını anımsayınız. Tabii nesnenin olmayan bir elemanına değer atandığında
+``__getattribute__`` metodu da yine çağrılmamaktadır. Çünkü olmayan elemana değer atama işlemi aslında onun
+yaratılmasına yol açmaktadır. Tabii yine tıpkı ``__getattr__`` metodunda olduğu gibi eleman olsa da olmasa da erişimden
+``__getattribute__`` metodunun geri dönüş değeri elde edilmektedir.
+
+Spyder'da çalışırken IPython nedeniyle nesnenin bazı özniteliklerine bizim dışımızda erişim de yapılabilmektedir. Bu
+ortamda bir özniteliğe erişildiğinde ``__getattribute__`` metodunun birden fazla kez çağrılabileceğini belirtmek
+istiyoruz. Bu durum kafanızı Spyder'a özgüdür. Bu nedenle kafanızı karıştırmasın.
+
+.. code-block:: python
+
+    class Sample:
+        def __getattribute__(self, name):
+            print(f'__getattr__ called: {name}')
+            return 0
+
+        def _foo(self):
+            print('foo')
+
+    s = Sample()
+    s.x = 10        # __getattribute__ çağrılmayacak
+    print(s.x)      # __getattribute__ çağrılacak, ekrana 0 basılacak
+    print(s.y)      # __getattribute__ çağrılacak, ekrana 0 basılacak
+
+Sınıfın ``__getattribute__`` metodunda sınıfın bir elemanına erişmeye çalışırsak yeniden ``__getattribute__``
+çağrılacağı için özyinelemeli bir durum oluşacaktır. Programcı genellikle böyle bir durumun oluşmasını istemez. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, x, y, radius):
+            self.x = x
+            self.y = y
+            self.radius = radius
+
+        def __getattribute__(self, name):
+            if name == 'area':
+                return math.pi * self.radius ** 2
+            raise AttributeError(f"Circle object has no attribute '{name}'")
+
+    c = Circle(10, 12, 5)
+    print(c.area)       # AttributeError oluşacak!
+
+Burada ``c.area`` erişiminde sınıfın ``__getattribute__`` metodu çağrılacaktır. Bu metotun içinde de aynı nesne ile
+``radius`` özniteliğine erişildiği için yeniden ``__getattribute__`` metodu çağrılır. İkinci çağrım ``AttributeError``
+oluşmasına yol açacaktır.
+
+``__getattribute__`` metodu içerisinde özyineleme yapmadan nesnenin özniteliğine erişmenin tek yolu ``object`` sınıfının
+``__getattribute__`` metodunu kullanmaktır. Eğer ``object`` sınıfının ``__getattribute__`` metodu kullanılırsa artık
+ilgili sınıfın ``__getattribute__`` metodu çağrılmaz. ``object`` sınıfının ``__getattribute__`` metodu aynı nesneyi
+kullandığına göre ilgili özniteliğe erişebilecektir. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, x, y, radius):
+            self.x = x
+            self.y = y
+            self.radius = radius
+
+        def __getattribute__(self, name):
+            if name == 'area':
+                return math.pi * object.__getattribute__(self, 'radius') ** 2
+            raise AttributeError(f"Circle object has no attribute '{name}'")
+
+    c = Circle(10, 12, 5)
+    print(c.area)
+
+Burada ``object.__getattribute__(self, 'area')`` çağrısı ile artık özyineleme yapmadan ``area`` isimli örnek
+özniteliğinin değerine erişilmiştir.
+
+Peki sınıfın hem ``__getattr__`` hem de ``__getattribute__`` metotları varsa ne olur? İşte bu durumda ``__getattr__``
+hiç devreye girmez. Olan elemana erişimde zaten ``__getattr__`` devreye girmeyecektir. Olmayan elemana erişimde de
+``__getattr__`` devreye girmez. Yani bu durumda ``__getattr__`` metodunu yazmanın bir anlamı kalmaz. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __getattr__(self, name):
+            print('__getattribute__ called')
+            return 0
+
+        def __getattribute__(self, name):
+            print('__getattribute__ called')
+            return 0
+
+    s = Sample()
+
+    s.x = 10
+    val = s.x           # __getattribute__ çağrılır
+    val = s.y           # __getattribute__ çağrılır
+
+Sınıfın \_\_setattr\_\_ Metodu
+------------------------------
+
+``__getattr__`` metotlarının yanı sıra sınıfların ``__setattr__`` isimli metotları da olabilmektedir. ``__setattr__``
+metotları bir sınıf nesnesi ile nesnenin olan ya da olmayan elemanlarına değer atandığı durumda çağrılmaktadır. Bu
+anlamda ``__setattr__`` adeta ``__getattribute__`` metodunun set yapan biçimi gibidir. Ayrıca bir ``__setattribute__``
+metodu bulunmamaktadır. ``__setattr__`` metodunun ``self`` parametresi dışında iki parametresi daha vardır. Bunlardan
+ilki atama yapılmak istenen elemanın ismini belirtir. İkincisi ise o elemana atanmak istenen değeri belirtmektedir. Yani
+``__setattr__`` metodunun parametrik yapısı şöyle olmalıdır:
+
+.. code-block:: python
+
+    def __setattr__(self, name, value):
+        pass
+
+Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self):
+            self.a = 10             # dikkat! yine __setattr__ çağrılacak
+
+        def __setattr__(self, name, value):
+            print(name, value)
+
+    s = Sample()
+
+    s.a = 20        # dikkat! __setattr__ çağrılacak
+
+``__setattr__`` metodu çağrıldığında artık elemana atama yapılmamaktadır. Elemana atama yapılmak isteniyorsa bunu
+programcının ``__setattr__`` metodu içerisinde yapması gerekmektedir. Tabii ``__setattr__`` içerisinde nesnenin bir
+örnek özniteliğine atama yapılırsa yine *özyineleme (recursion)* oluşur. Bunun oluşması istenmiyorsa atama izleyen
+paragraflarda açıklayacağımız nesnenin ``__dict__`` elemanı yoluyla ya da ``object`` sınıfının ``__setattr__`` metodu
+yoluyla yapılmalıdır. Örneğin biz daha önce yazmış olduğumuz ``Circle`` sınıfındaki ``area`` property'sini read/write
+hale getirmeye çalışalım. Yani nesnenin ``area`` özniteliğine atama yaptığımızda ``radius`` elemanı değişecek olsun.
+Bunu aşağıdaki gibi yapamayız:
+
+.. code-block:: python
+
+    class Circle:
+        def __init__(self, x, y, radius):
+            self.x = x
+            self.y = y
+            self.radius = radius
+
+        def __getattr__(self, name):
+            if name == 'area':
+                return math.pi * self.radius ** 2
+            raise AttributeError(f"Circle object has no attribute '{name}'")
+
+        def __setattr__(self, name, value):
+            if name == 'area':
+                self.radius = math.sqrt(value / math.pi)
+
+Burada iki kusur vardır. Birincisi ``__init__`` metodu içerisinde ve ``__setattr__`` metodu içerisinde ``self.radius``
+erişimlerinde yine ``__setattr__`` metodu çağrılacaktır. Nesne yaratılırken ``__init__`` içerisinde ``self.radius``
+atamasında ``__setattr__`` çağrılır. Bu durumda öznitelik hiç yaratılmaz. Dolayısıyla ``AttributeError`` oluşur.
+``__setattr__`` kullanıldığında artık sınıf içerisinde öznitelik atamalarının ``object`` sınıfının ``__setattr__``
+metoduyle yapılması gerekir. Böylece sınıftaki ``__setattr__`` fonksiyonu devreden çıkacaktır. İkinci kusur
+``__setattr__`` metodunda eğer atanan öznitelik ``area`` değilse bu atama etkisinin oluşturulmamış olmasıdır. Kodun
+düzeltilmiş biçimi şöyledir:
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, x, y, radius):
+            self.x = x
+            self.y = y
+            object.__setattr__(self, 'radius', radius)
+
+        def __getattr__(self, name):
+            if name == 'area':
+                return math.pi * self.radius ** 2
+            raise AttributeError(f"Circle object has no attribute '{name}'")
+
+        def __setattr__(self, name, value):
+            if name == 'area':
+                object.__setattr__(self, 'radius', math.sqrt(value / math.pi))
+            else:
+                object.__setattr__(self, name, value)
+
+    c = Circle(10, 12, 5)
+    print(c.area)
+    c.area = 100;
+    print(c.radius)
+
+    c.x = 10
+    print(c.x)
+
+Burada da gördüğünüz gibi sınıf için ``__setattr__`` metodu yazılmışsa artık örnek özniteliklerine atama işlemi
+``object`` sınıfının ``__setattr__`` metodu ile yapılmalıdır.
+
+Aslında ``__setattr__`` metodunun yazıldığı durumda nesnenin bir özniteliğine eleman atamak için ``__dict__``
+özniteliğini de kullanabiliriz. ``__dict__`` örnek özniteliği izleyen bölümde ele alınmaktadır. Ancak burada bir örnek
+vermek amacıyla bunu kullanmak istiyoruz:
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, x, y, radius):
+            self.x = x
+            self.y = y
+            self.__dict__['radius'] = radius
+
+        def __getattr__(self, name):
+            if name == 'area':
+                return math.pi * self.radius ** 2
+            raise AttributeError(f"Circle object has no attribute '{name}'")
+
+        def __setattr__(self, name, value):
+            if name == 'area':
+                self.__dict__['radius'] = math.sqrt(value / math.pi)
+            else:
+                self.__dict__[name] = value
+
+    c = Circle(10, 12, 5)
+    print(c.area)
+    c.area = 100;
+    print(c.radius)
+
+    c.x = 10
+    print(c.x)
+
+Yukarıda da belirttiğimiz gibi sınıfın ``__setattr__`` metodu read/write property oluşturmak için kullanılabilmektedir.
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, x, y, radius):
+            self.x = x
+            self.y = y
+            self.__dict__['radius'] = radius
+
+        def __getattr__(self, name):
+            if name == 'area':
+                return math.pi * self.radius ** 2
+            raise AttributeError(f"Circle object has no attribute '{name}'")
+
+        def __setattr__(self, name, value):
+            if name == 'area':
+                self.__dict__['radius'] = math.sqrt(value / math.pi)
+            else:
+                self.__dict__[name] = value
+
+    c = Circle(10, 12, 5)
+    print(c.area)
+    c.area = 100;
+    print(c.radius)
+
+    c.x = 10
+    print(c.x)
+
+Property'lerin Amacı ve Veri Elemanlarının Gizlenmesi
+-----------------------------------------------------
+
+Daha önce de bahsettiğimiz gibi property'ler veri elemanı gibi kullanılan metotlardır. Biz yukarıda ``Circle`` sınıfı
+örneğinde ``Circle`` sınıfının ``area`` isimli bir örnek özniteliğini kullandık. Ancak gerçekte böyle bir örnek
+özniteliği sınıfta yoktu. Aslında böyle bir örnek özniteliğinin sınıfta olmasına gerek de yoktu. Çünkü eğer biz dairenin
+yarıçapını biliyorsak zaten alanını hesaplayabiliriz. Onun için ayrıca yer kaplayan bir eleman bulundurmamıza gerek
+yoktur. İşte yukarıdaki örnekte ``Circle`` sınıfında gereksiz bir ``area`` örnek özniteliğini tutmak yerine biz sanki bu
+örnek özniteliği varmış gibi durum oluşturduk.
+
+Ancak property kullanımının diğer bir amacı da (birinci amaçtan daha aşağı bir amaç değildir) *veri elemanlarının
+(Python'daki nesne özniteliklerinin) gizlenmesi (data hiding)* prensibinin uygulanmasını sağlamaktır. Daha önce de
+belirttiğimiz gibi veri elemanlarının gizlenmesi NYPT'nin önemli prensiplerinden biridir. Genellikle Python'da
+programcılar bu prensibi kullanmazlar. Ancak bazı programcılar property'ler yoluyla bu prensibi kullanabilmektedir.
+
+Veri elemanlarının gizlenmesi (data hiding) veri elemanlarının dışarıdan kullanımını engelleyip onlara kodlar yoluyla
+erişimi mümkün hale getirmek anlamına gelmektedir. Python'da dışarıdan erişilmesini istemediğimiz özniteliklerin başına
+``_`` ve ``__`` ekliyorduk. Tabii bu ekleme erişimi engellemiyordu. Yalnızca dışarıya *erişme* biçiminde mesaj
+veriyordu. Halbuki C++, Java ve C# gibi diğer dillerde dışarıdan erişimin tamamen engellenmesi için sınıflarda *private*
+bölüm bulundurulmuştur.
+
+NYPT'de sınıfın örnek öznitelikleri (veri elemanları) iç işleyişe ilişkin olma eğilimindedir. Özniteliklere dışarıdan
+erişilmesinin engellenmesinin ve onlara kodlar yoluyla erişilmesine izin verilmesinin dört temel neden vardır:
+
+1) Örnek özniteliklerine dışarıdan erişilirse onlar üzerinde yapılacak değişikliklerden onları kullanan kodlar
+   etkilenir. Örneğin:
+
+   .. code-block:: python
+
+       class Date:
+           def __init__(self, day, month, year):
+               self.day = day
+               self.month = month
+               self.year = year
+           # ...
+
+       d = Date(10, 20, 2007)
+       print(d.day, d.month, d.year)
+
+   Burada tarih bilgisi nesnenin ``day``, ``month`` ve ``year`` özniteliklerinde tutulmuştur. Ancak programcı daha sonra
+   fikrini değiştirip bu tarih bilgisini örneğin tek bir öznitelikle */dd/mm/yyyy* biçiminde bir yazı ile tutmak
+   isteyebilir. İşte eğer programcı bu örnek özniteliklerini değiştirirse onları kullanmış olan programlar geçersiz
+   kalır. Halbuki bu örnek özniteliklerine doğrudan erişim engellenip onlara kodlarla erişim mümkün hale getirilirse bu
+   durumda biz sınıfın bu örnek özniteliklerinde değişiklik yapsak bile bu değişiklikten onları kullanmış olan kodların
+   etkilenmesini engelleyebiliriz.
+
+2) Sınıfın bir örnek özniteliğine programcı geçersiz değerler atayabilir. Bu da tamamen sınıfın hatalı çalışmasına yol
+   açabilir. Örneğin:
+
+   .. code-block:: python
+
+       d.day = 100
+
+   Burada aslında gün bilgisi geçersiz bir biçimde oluşturulmuştur. Muhtemelen bu durum geçiştirilirse nesnenin
+   davranışı bozulacaktır. Halbuki sınıfın örnek özniteliklerine bir kod ile değer atanırsa sınır kontrolü
+   uygulanabilir.
+
+3) Sınıfın birbirleriyle ilişkili örnek öznitelikleri olabilir. Yani bunlardan birine değer atandığında diğerlerinin de
+   değiştirilmesi gerekebilir. İşte bu tür işlemlerin kodla yapılması bu karmaşık ilişkinin arka planda doğru bir
+   biçimde oluşturulmasını sağlayabilmektedir.
+
+4) Bazen nesnenin bir özniteliğinden değer alırken ya da ona değer yerleştirirken aynı zamanda başka bir işlemin de
+   yapılması gerekebilmektedir. İşte örnek özniteliklerine doğrudan değil kodla erişilirse arka planda bu işlemler
+   yapılabilmektedir.
+
+Python nesne yönelimlilik bakımından minimal biçimde tasarlanmıştır. Bu nedenle Python'daki sınıf özelliklerini C++,
+Java ve C# gibi dillerdeki sınıf özellikleriyle karşılaştırmayınız. Python programcılarının çoğu veri elemanlarının
+gizlenmesi (data hiding) için bir çaba sarf etmemektedir. Halbuki C++, Java ve C# gibi dillerde o dillerin programcıları
+buna oldukça önem vermektedir. Bu tür özelliklerin Python'da gelişkin olmaması Python savunucuları tarafından *Python
+for adults* esprisiyle açıklanmaktadır. Bu espride vurgulanan şey Python'da bu tür mekanizmalarla önlem almaya
+gereksinim duyulmamış olmasıdır.
+
+Property Dekoratör Sınıfı
+-------------------------
+
+Property'ler aslında yukarıda da örneklerini verdiğimiz gibi sınıfın ``__getattr__`` ve ``__setattr__`` metotları
+yoluyla oluşturulabilmektedir. Ancak bu yöntem biraz zahmetlidir. Bu nedenle Python'da property oluşturulmasını
+kolaylaştırmak için ``property`` isminde bir dekoratör sınıf bulundurulmuştur.
+
+Python'da property kullanımı aslında ``property`` isimli bir dekoratör sınıf yoluyla kolay bir biçimde
+yapılabilmektedir. ``property`` sınıfı built-in bir sınıftır. Sınıfın ``__init__`` metodunun parametrik yapısı şöyledir:
+
+.. code-block:: python
+
+    property(fget=None, fset=None, fdel=None, doc=None)
+
+Bunu sınıfsal olarak aşağıdaki gibi de gösterebiliriz:
+
+.. code-block:: python
+
+    class property:
+        def __init__(self, fget = None, fset = None, fdel = None, doc = None):
+            pass
+
+Property kullanımı tipik olarak şöyle yapılmaktadır:
+
+1) Programcı sınıfında gizlediği örnek özniteliğinin değerini alacak ve değerini set edecek iki metot bulundurur.
+   (Aslında delete işlemi ve doc işlemi için de iki metot daha bulundurabilmektedir.) get metodunun yalnızca ``self``
+   parametresi olur ve bu metot get edilecek değer ile geri döndürülür. set metodunun ise ``self`` dışında bir
+   parametresi daha vardır. Bu parametre örnek özniteliğine atanacak değeri belirtmektedir. set metodunun bir geri dönüş
+   değeri yoktur.
+
+2) Programcı sonra ``property`` sınıfı türünden bir sınıf değişkeni ekler. Bu sınıf değişkeni aslında değişken yoluyla
+   erişimde kullanılacak örnek özniteliğini belirtmektedir. Artık bu sınıf türünden bir değişken oluşturup, o değişken
+   ile ilgili özniteliğe onun değerini alacak bir ifadeyle erişildiğinde get metodu, ona değer yerleştirmek istendiğinde
+   de set metodu çalışacaktır. Örneğin:
+
+   .. code-block:: python
+
+       class Sample:
+           def _get_x(self):
+               pass
+
+           def _set_x(self, value):
+               pass
+
+           x = property(_get_x, _set_x)
+
+Burada artık adeta nesnenin ``x`` isimli bir örnek özniteliği varmış gibi bir durum oluşturulmuştur. Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+
+    s.x = 10            # _set_x metodu çağrılır
+    print(s.x)          # _get_x metodu çağrılacak
+
+Şimdi de daha önce ``__getattr__`` ve ``__setattr__`` kullanarak yapmış olduğumuz ``Circle`` sınıfın ``area``
+property'sini bu yöntemle gerçekleştirelim:
+
+.. code-block:: python
+
+    import math
+
+    class Circle:
+        def __init__(self, x, y, radius):
+            self.x = x
+            self.y = y
+            self.radius = radius
+
+        def _get_area(self):
+            return math.pi * self.radius ** 2
+
+        def _set_area(self, value):
+            self.radius = math.sqrt(value / math.pi)
+
+        area = property(_get_area, _set_area)
+
+        def __repr__(self):
+            return f'center = ({self.x}, {self.y}), radius = {self.radius}'
+
+    c = Circle(10, 12, 5)
+    print(c.area)
+    c.area = 100
+    print(c.radius)
+    print(c)
+
+Burada ``Circle`` sınıfına ``area`` isimli bir property eklenmiştir. Bu property bir örnek özniteliği gibi
+kullanılmaktadır. Ancak aslında bu property kullanıldığında sınıfın ``_get_area`` ve ``_set_area`` metotları
+çalıştırılmaktadır.
+
+Tabii sınıfa property eklendiğinde sınıfın örnek özniteliklerine artık bu property yoluyla erişilecektir. Bu durumda
+sınıfın property'si olan örnek özniteliklerinin başına ``_`` karakteri getirilerek isimlendirilmesi uygun olur. Benzer
+biçimde ``property`` fonksiyonuna verdiğimiz getter, setter ve deleter metotları da bu biçimde isimlendirilmelidir.
+
+Read-Only Property'ler
+~~~~~~~~~~~~~~~~~~~~~~
+
+Tabii property'lerin read/write olması gerekmez. Örneğin *read-only* property'ler söz konusu olabilmektedir. Read-only
+property demek yalnızca get yapılan ama set yapılamayan property demektir.
+
+Aşağıdaki örnekte ``Date`` sınıfına tarih bilgisinin gün, ay ve yıl bileşenlerinin elde edildiği ``day``, ``month`` ve
+``year`` property'leri eklenmiştir. Bu property'lerin read-only olduğuna dikkat ediniz.
+
+.. code-block:: python
+
+    class Date:
+        def __init__(self, day, month, year):
+            self._day = day
+            self._month = month
+            self._year = year
+
+        def _get_day(self):
+            return self._day
+
+        def _get_month(self):
+            return self._month
+
+        def _get_year(self):
+            return self._year
+
+        day = property(_get_day)
+        month = property(_get_month)
+        year = property(_get_year)
+
+    d = Date(9, 1, 2024)
+
+    print(d.day, d.month, d.year)
+
+Property için Delete Metodu
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``property`` sınıfının ``__init__`` metodunun üçüncü parametresi (başka bir deyişle ``property`` fonksiyonunun üçüncü
+parametresi) ilgili örnek özniteliğini ``del`` deyimi ile silmeye çalıştığımızda çağrılacak metodu belirtmektedir.
+Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a):
+            self._a = a
+
+        def _get_a(self):
+            return self._a
+
+        def _set_a(self, value):
+            self._a = value
+
+        def _del_a(self):
+            print('deleting self._a')
+            del self._a
+
+        a = property(_get_a, _set_a, _del_a)
+
+    s = Sample(10)
+
+    print(s.a)
+
+    s.a = 20
+    print(s.a)
+
+    del s.a
+
+Property için delete metodunun yazılmasına seyrek bir biçimde gereksinim duyulmaktadır. Çünkü mantıksal olarak
+özniteliğin delete edilmesi gibi bir istekle çok seyrek karşılaşılır.
+
+Property için Doküman Yazısı
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``property`` fonksiyonunun son parametresi olan ``doc`` ilgili property ile doküman yazısı elde edilmek istendiğinde
+verilecek yazıyı belirtmektedir. Yani bu son parametre bir string olmalıdır. ``help`` gibi fonksiyonlarla yardım bilgisi
+alındığında burada belirtilen yazı görüntülenir. Doküman yazıları ileride ayrı bir başlık içerisinde ele alınmaktadır.
+
+Property Dekoratörü ve \_\_new\_\_ Metodu
+=========================================
+
+Property'lerin Dekoratör Sentaksıyla Oluşturulması
+--------------------------------------------------
+
+Aslında property'ler dekoratör sentaksıyla çok daha kolay bir biçimde oluşturulabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a):
+            self._a = a
+
+        @property
+        def a(self):
+            return self._a
+
+Anımsanacağı gibi burada ``@property`` dekoratörünün eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a):
+            self._a = a
+
+        def a(self):
+            return self._a
+
+        a = property(a)
+
+Yani biz yine ``property`` fonksiyonuna ``a`` metodunu verip property ismi olarak ``a`` ismini oluşturmuş olmaktayız. Bu
+sentaks property oluşturmak için oldukça kolaydır. Tabii burada biz yalnızca örnek özniteliğini get ettik. Bunun set
+edilmesini izleyen paragrafta ele alacağız.
+
+.. code-block:: python
+
+    class Date:
+        def __init__(self, day, month, year):
+            self._day = day
+            self._month = month
+            self._year = year
+
+        @property
+        def day(self):
+            return self._day
+
+        @property
+        def month(self):
+            return self._month
+
+        @property
+        def year(self):
+            return self._year
+
+    d = Date(9, 1, 2024)
+
+    print(d.day, d.month, d.year)
+
+Setter ve Deleter Metotlarının Dekoratörle Oluşturulması
+--------------------------------------------------------
+
+Peki dekoratör yoluyla setter metodu nasıl yazılmaktadır? İşte setter metodu için dekoratör fonksiyonu görevini
+``property`` sınıfının ``setter`` metodu yapmaktadır. Programcı önce ``property`` dekoratörü ile getter metodunu
+oluşturur. Sonra da getter ismini kullanarak ``property`` sınıfının ``setter`` metodunu dekoratör yapar. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a):
+            self._a = a
+
+        @property
+        def a(self):
+            return self._a
+
+        # a = property(a)
+
+        @a.setter
+        def a(self, val):
+            self._a = val
+
+        # a = a.setter(a)
+
+    s = Sample(10)
+
+    print(s.a)
+
+    s.a = 20
+    print(s.a)
+
+Burada aşağıdaki dekoratöre dikkat ediniz:
+
+.. code-block:: python
+
+    @a.setter
+    def a(self, val):
+        self._a = val
+
+Bu dekoratörün eşdeğer kodu şöyledir:
+
+.. code-block:: python
+
+    a = a.setter(a)
+
+.. code-block:: python
+
+    class Date:
+        def __init__(self, day, month, year):
+            self._day = day
+            self._month = month
+            self._year = year
+
+        @property
+        def day(self):
+            return self._day
+
+        @day.setter
+        def day(self, value):
+            self._day = value
+
+        # day = day.setter(day)
+
+        @property
+        def month(self):
+            return self._month
+
+        @month.setter
+        def month(self, value):
+            self._month = value
+
+        # month = month.setter(month)
+
+        @property
+        def year(self):
+            return self._year
+
+        @year.setter
+        def year(self, value):
+            self._year = value
+
+        # year = year.setter(year)
+
+    d = Date(9, 1, 2024)
+
+    print(d.day, d.month, d.year)
+
+    d.day = 10
+    d.month = 12
+    d.year = 2003
+
+    print(d.day, d.month, d.year)
+
+Property Sınıfının Basitleştirilmiş Bir Benzeri
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``property`` sınıfının kendisinin tam olarak yazılması izleyen paragraflarda ele alacağımız *descriptor* kullanımı ile
+mümkün olabilmektedir. Ancak biz yukarıdaki setter işleminde ``property`` nesnesinin nasıl oluşturulduğu konusunda bir
+fikir vermek istiyoruz. Bunun için ``property`` sınıfının ``myproperty`` isminde eksik bir halini oluşturalım:
+
+.. code-block:: python
+
+    class myproperty:
+        def __init__(self, fget = None, fset = None, fdel = None, fdoc = None):
+            self._fget = fget
+            self._fset = fset
+            self._fdel = fdel
+            self._fdoc = fdoc
+
+        def setter(self, fset):
+            self._fset = fset
+            return self
+
+Tabii burada oluşturduğumuz ``myproperty`` sınıfı yalnızca ``setter`` metodunun nasıl property nesnesine eklendiğini
+açıklamak için oluşturulmuştur. Yukarıda da belirttiğimiz gibi property işlevinin yerine getirilmesi için *descriptor*
+konusunun kullanılması gerekmektedir. Buradaki ``myproperty`` sınıfının aşağıdaki gibi kullanıldığını varsayalım:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a):
+            self._a = a
+
+        @myproperty
+        def a(self):
+            return self._a
+
+        @a.setter
+        def a(self, value):
+            self._a = value
+            return self
+
+Burada yorumlayıcı önce ``myproperty`` dekoratörünü görecektir. Bu dekoratörün eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    a = myproperty(a)
+
+Böylece aslında ``myproperty`` nesnesinin ``_fget`` özniteliğine bu ``a`` metodu yerleştirilmiş olacaktır. Yani bu metot
+bir getter olarak ``myproperty`` nesnesine yerleştirilecektir. Sonra yorumlayıcı diğer dekoratörü görecektir. Onun da
+eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    a = a.setter(a)
+
+Burada aslında ``myproperty`` sınıfının ``setter`` metodu çalıştırılmaktadır. Bu metot ``self`` ile geri döndürüldüğü
+için ``a``'ya yine aynı ``myproperty`` nesnesi atanmış olacaktır. Böylece aslında yine ``myproperty`` nesnesinin
+içerisinde getter ve setter metotları bulunuyor olacaktır.
+
+Burada bir yer kafa karıştırabilir. ``a`` eğer ``myproperty`` sınıfı türündense aşağıdaki metotta ``a`` ismi
+değişmeyecek midir?
+
+.. code-block:: python
+
+    @a.setter
+    def a(self, val):
+        self._a = val
+
+Çünkü bu kodun eşdeğerinin aşağıdaki gibi olduğunu görmüştük:
+
+.. code-block:: python
+
+    def a(self, val):
+        self._a = val
+
+    a = a.setter(a)
+
+Bu eşdeğerlilikten hareketle ``a`` metodunu gören yorumlayıcı ``a`` değişkenine değer atadığında ``a`` değişkeninin
+içinin bozulacağını düşünebilirsiniz. İşte dekoratörler konusunda da belirttiğimiz gibi dekoratör sentaksında aslında
+dekoratöre konu olan değişken boşuna hiç oluşturulmamaktadır. Yani burada ``a`` ismi aslında bozulmamaktadır. Başka bir
+deyişle aslında yukarıdaki dekoratörün eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    def some_temporary_name(self, val):
+        self._a = val
+
+    a = a.setter(some_temporary_name)
+
+Başka bir deyişle örneğin:
+
+.. code-block:: python
+
+    @foo
+    def bar():
+        pass
+
+Burada aslında ``bar`` değişkenine iki kere değer atanmamaktadır. Yani yorumlayıcı önce fonksiyon nesnesinin adresini
+``bar`` değişkenine atayıp sonra onu dekoratöre vermemektedir. Fonksiyon nesnesini yaratıp henüz ``bar`` değişkenine
+atamadan dekoratöre vermektedir. Dolayısıyla aslında ``bar`` değişkenine yalnızca dekoratörün döndürdüğü değer
+atanmaktadır.
+
+``deleter`` metodu da yine property nesnesinin ``deleter`` isimli metoduyla oluşturulmaktadır. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a):
+            self._a = a
+
+        @property
+        def a(self):
+            return self._a
+
+        # a = myproperty(a)
+
+        @a.setter
+        def a(self, value):
+            self._a = value
+
+        # a = a.setter(a)
+
+        @a.deleter
+        def a(self):
+            print('a deleter')
+
+        # a = a.deleter
+
+    s = Sample(10)
+
+    del s.a
+
+Bu dekoratörün oluşturulma biçimi de tamamen setter property'sinde olduğu gibidir. Örneğin:
+
+.. code-block:: python
+
+    class myproperty:
+        def __init__(self, fget = None, fset = None, fdel = None, doc = None):
+            self._fget = fget
+            self._fset = fset
+            self._fdel = fdel
+            self._doc = doc
+
+        def setter(self, fset):
+            self._fset = fset
+            return self
+
+        def deleter(self, fdel):
+            self._del = fdel
+            return self
+
+Sınıfın \_\_new\_\_ Metodu
+--------------------------
+
+Sınıfların diğer bir özel metodu ise ``__new__`` isimli metottur. Biz bir sınıf türünden nesne yarattığımızda aslında bu
+nesne iki aşamada kullanıma hazır hale getirilmektedir:
+
+1) Önce ilgili sınıfın ``__new__`` isimli static metodu çağrılır. Bu işlem sonucunda nesnenin bellekte tahsis edilmesi
+   sağlanır.
+
+2) Nesne için bellekte yer tahsis edildikten sonra onun örnek özniteliklerinin yaratılması ve birtakım gerekli ilk
+   işlemlerin yapılması için sınıfın ``__init__`` metodu çağrılır.
+
+Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+
+Burada aslında yorumlayıcı önce ``Sample`` sınıfının ``__new__`` isimli static metodunu çağırır, daha sonra ``__init__``
+metodunu çağırır. ``__new__`` metodunun amacı tahsisat yapmak, ``__init__`` ise amacı nesnenin özniteliklerini
+yaratmaktır.
+
+Aslında nesne için tahsisat ``object`` sınıfının ``__new__`` static metodu ile yapılmaktadır. Yani programcı kendi
+sınıfı için ``__new__`` static metodunu yazmış olsa bile aslında tahsisatın yine ``object`` sınıfının ``__new__``
+metoduyla yapılmasını sağlamalıdır. O halde programcı aslında *tahsisatı yapmak için değil, yalnızca araya girmek için*
+bu ``__new__`` static metodunu yazmak ister.
+
+Programcılar sınıfları için ``__new__`` metodunu genellikle yazmazlar. ``__new__`` metodunun yazılmasına seyrek olarak
+gereksinim duyulmaktadır. Yukarıda da belirttiğimiz gibi ``__new__`` metodu static bir metottur ve bu metodun bir
+parametresi olmak zorundadır. Bu parametre yaratılmak istenen sınıfın bilgilerini belirten o sınıfa ilişkin ``type``
+nesnesini almaktadır. ``__new__`` metodu tahsis edilen nesne ile geri dönmelidir. Tabii yukarıda belirttiğimiz gibi asıl
+tahsisat ``object`` sınıfının ``__new__`` metodu ile yapıldığından programcının kendi sınıfı için yazdığı ``__new__``
+metodunun ``object`` sınıfının ``__new__`` metodunun geri dönüş değeri ile geri dönmesi gerekir. Bu durumda sınıfın
+``__new__`` metodu tipik olarak şöyle yazılmalıdır:
+
+.. code-block:: python
+
+    @staticmethod
+    def __new__(cls):
+        # araya girme işlemi
+        return object.__new__(cls)
+
+Görüldüğü gibi programcı tahsisatı kendisi yapmamaktadır. Tahsisat ``object`` sınıfının ``__new__`` metodu tarafından
+yapılmaktadır. Programcı yalnızca bu mekanizmada araya girmektedir.
+
+Peki biz sınıfımız için ``__new__`` metodunu yazmadığımızda ne olmaktadır? Bu durumda taban sınıfın yani ``object``
+sınıfının ``__new__`` metodu çağrılacaktır. Zaten tahsisat da bu ``object`` sınıfının ``__new__`` metodu tarafından
+yapılmaktadır. Ancak burada ince bir nokta üzerinde durmak istiyoruz. Bizim ``__new__`` metodunu yazdığımız sınıfın
+taban sınıfı da ``__new__`` metodunu araya girme amaçlı yazmış olabilir. Bu durumda bizim doğrudan ``object`` sınıfının
+``__new__`` metodunu çağırmak yerine taban sınıfın ``__new__`` metodunu çağırmamız daha uygun olur. Yani ``__new__``
+metodu aslında aşağıdaki gibi yazılmalıdır:
+
+.. code-block:: python
+
+    @staticmethod
+    def __new__(cls):
+        # araya girme işlemi
+        return super().__new__(cls)
+
+Biz burada taban sınıfın ``__new__`` metodunu çağırmış olduk. Aynı işlemi taban sınıflar da yapacağına göre yine
+tahsisat ``object`` sınıfının ``__new__`` metodu tarafından yapılmış olacaktır. Örneğin:
+
+.. code-block:: python
+
+    class A:
+        def __init__(self):
+            print('A.__init__')
+
+        @staticmethod
+        def __new__(cls):
+            print('A.__new__')
+            return super().__new__(cls)
+
+    class B(A):
+        def __init__(self):
+            super().__init__()
+            print('B.__init__')
+
+        @staticmethod
+        def __new__(cls):
+            print('B.__new__')
+            return super().__new__(cls)
+
+    s = B()
+
+Nesne Yaratımında type Sınıfının \_\_call\_\_ Metodu
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sınıf nesnesinin tahsis edilmesi sürecinde bazı ayrıntılar vardır. Anımsanacağı gibi bir sınıf türünden değişkenle
+fonksiyon çağırma operatörü kullanıldığında sınıfın ``__call__`` isimli metodu çağrılmaktaydı. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        def __call__(self):
+            print('__call__')
+
+    s = Sample()
+
+    s()     # s.__call__()
+
+Yine anımsanacağı gibi bir sınıfın tanımlamasını gören yorumlayıcı önce ``type`` sınıfı türünden bir nesne yaratıp
+sınıfın bilgilerini o nesneye yerleştiriyordu ve o nesnenin adresini de sınıf ismine ilişkin değişkene atıyordu. Yani
+sınıf isimleri aslında ``type`` sınıfı türünden bir nesneyi gösteren değişken biçimindeydi. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+Burada ``Sample`` değişkeni ``type`` sınıfı türündendir. Bir sınıf türünden nesneyi fonksiyon çağırma operatörü ile
+yarattığımızı anımsayınız:
+
+.. code-block:: python
+
+    s = Sample(...)
+
+O halde aslında bir sınıf nesnesi ``type`` sınıfının ``__call__`` metodu ile yaratılmaktadır. İşte ``type`` sınıfının
+``__call__`` metodu aşağıdaki gibi yazılmıştır:
+
+.. code-block:: python
+
+    class type:
+        def __call__(self, *args, **kwargs):                        # 1
+            instance = self.__new__(self, *args, **kwargs)          # 2
+            if isinstance(instance, self):
+                instance.__init__(*args, **kwargs)                  # 3
+            return instance                                         # 4
+
+Burada önemli noktaları tek tek belirtelim:
+
+1) Bir sınıf türünden nesne yaratılmak istendiğinde aslında ``type`` sınıfının ``__call__`` metodu çağrılmaktadır.
+   Nesneyi yaratırken kullandığımız tüm isimsiz ve isimli argümanlar bu ``__call__`` metoduna geçirilmektedir.
+
+2) ``type`` sınıfının ``__call__`` metodunda ilgili sınıfın static ``__new__`` metodu çağrılmaktadır. Tahsisat bu çağrı
+   ile yapılmaktadır. ``__new__`` metoduna nesneyi yaratırken geçirilen argümanların da geçirildiğine dikkat ediniz. O
+   halde aslında ``__new__`` metodunun nesneyi yaratırken kullanılan argümanların hepsini alabilecek biçimde yazılması
+   gerekir. Örneğin:
+
+   .. code-block:: python
+
+       @staticmethod
+       def __new__(cls, *args, **kwargs):
+           # araya giren kod
+           return super().__new__(cls)
+
+   Burada ``__new__`` metodu nesnenin yaratılması sırasında kullanılan argümanları da almıştır. Bu argümanlara bazı
+   uygulamalarda gereksinim duyulabilmektedir. Asıl tahsisatı yapan ``object`` sınıfının ``__new__`` metodunun yalnızca
+   tahsisat yapılacak sınıfı alan parametreye (yani yalnızca ``cls`` parametresine) sahip olduğunu da belirtmek
+   istiyoruz. Bu nedenle türemiş sınıfın ``__new__`` metodu içerisinde taban sınıfın ``__new__`` metodu çağrılırken
+   taban sınıfın ``__new__`` metoduna taban sınıfın ``__init__`` metodundaki parametrelerin aktarılması uygun
+   olmaktadır.
+
+3) İlgili sınıfın ``__new__`` metodunun çağrılması sonucunda tahsis edilen nesne ilgili sınıf türündense bu kez aynı
+   argümanlarla o sınıfın ``__init__`` metodu çağrılmaktadır. Başka bir deyişle eğer ``__new__`` metodundan elde edilen
+   nesne başka bir sınıf türünden olursa ilgili sınıfın ``__init__`` metodu çağrılmamaktadır.
+
+4) Nihayet ``__call__`` metodu tahsis edilen nesnenin adresiyle geri dönmektedir.
+
+Örneğin:
+
+.. code-block:: python
+
+    s = Sample(10, 20)
+
+Burada aslında ``type`` sınıfının ``__call__`` metodu çağrılmaktadır. ``type`` sınıfının ``__call__`` metodu ``Sample``
+sınıfının ``__new__`` metodunu çağırır. Eğer ``__new__`` metodunun geri dönüş değeri ``Sample`` sınıfı türündense
+(genellikle böyle olur) bu kez ``Sample`` sınıfının ``__init__`` metodu çağrılır. Nihayet tahsis edilen nesnenin adresi
+``s`` değişkenine atanacaktır.
+
+Burada bir noktayı yeniden vurgulamak istiyoruz: Biz bir sınıf için ``__new__`` metodunu yazdığımızda eğer bu metodu o
+sınıf türünden bir nesneyle geri döndürmezsek bu durumda o sınıfın ``__init__`` metodu çağrılmayacaktır. Aşağıdaki
+örnekte ``Sample`` sınıfının ``__init__`` metodu çağrılmayacaktır.
+
+.. code-block:: python
+
+    class Mample:
+        def __init__(self):
+            print('Mample.__init__')
+
+    class Sample:
+        @staticmethod
+        def __new__(cls, *args, **kwargs):
+            print('Sample.__new__')
+            instance = object.__new__(Mample)
+            return instance
+
+        def __init__(self):
+            print('Sample.__init__')
+
+    s = Sample(10, 20)
+
+type Sınıfı ile object Sınıfı Arasındaki İlişki
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``type`` sınıfı ile ``object`` sınıfı arasında mantıksal bir ilişki yoktur. ``type`` sınıfı bir *meta sınıf*\ tır. Yani
+bir sınıfın bilgilerini tutan sınıftır. Meta sözcüğü üst kavram olarak kullanılmaktadır. Sınıf bilgi tutar, ancak
+sınıfın kendi bilgileri de bir sınıf tarafından tutulmaktadır. İşte o ``type`` sınıfıdır. Bu durumda ``type`` meta bir
+sınıftır. ``object`` sınıfı ise her sınıfın taban sınıfı görevinde olan nesne yaratma işlemini yapan sınıftır. Kaldı ki
+``type`` sınıfı da ``object`` sınıfından türetilmiştir.
+
+Singleton Kalıbı
+~~~~~~~~~~~~~~~~
+
+Peki biz neden bir sınıf için ``__new__`` metodunu yazmak isteriz? İşte bunun nedeni biraz ileri düzey konularla
+ilgilidir. Örneğin *singleton kalıbı* ``__new__`` metodu kullanılarak oluşturulabilir. NYPT'de singleton kalıbı bir
+sınıf türünden tek bir nesnenin yaratıldığı (yani kişiler nesne yarattığını sansalar da aslında yaratımdan hep aynı
+nesnenin elde edildiği) bir kalıptır. Singleton kalıbında belli bir anda ilgili sınıf türünden toplamda tek bir nesne
+bulunmaktadır. Singleton kalıbı bazı işlemlerin gerçekleştirilmesi için kullanılabilmektedir.
+
+Aşağıda singleton kalıbına örnek verilmiştir.
+
+.. code-block:: python
+
+    class Sample:
+        @staticmethod
+        def __new__(cls, *args, **kwargs):
+            if Sample._singleton is None:
+                Sample._singleton = object.__new__(cls)
+            return Sample._singleton
+
+        _singleton = None
+
+    s = Sample()
+    print(s, id(s))
+
+    k = Sample()
+    print(k, id(k))
+
+    m = Sample()
+    print(m, id(m))
+
+Betimleyiciler, Paketler ve Doküman Yazıları
+============================================
+
+Betimleyici (Descriptor) Kavramı
+--------------------------------
+
+Daha önce görmüş olduğumuz ``property`` isimli dekoratör bir sınıf olarak mevcut bilgiler kullanılarak yazılamaz. Bu tür
+sınıfların yazılabilmesi için dile *betimleyici (descriptor)* denilen bir özellik eklenmiştir. Betimleyicilere çok
+seyrek gereksinim duyulmaktadır. Bu nedenle bu konu genellikle Python programcıları tarafından bilinen bir konu
+değildir.
+
+Betimleyici Sınıfın Metotları
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Bir sınıfın betimleyici sınıf olması için o sınıfta ``__get__``, ``__set__`` ya da ``__delete__`` metotlarının en az bir
+tanesinin bulunuyor olması gerekir. Genellikle betimleyici sınıflarda ``__get__`` ve ``__set__`` metotları birlikte
+bulunurlar. Ancak bazı sınıflarda yalnızca ``__get__`` metodu bulunuyor olabilir. Betimleyici sınıflarda ``__delete__``
+bulundurulmasına nadiren gereksinim duyulmaktadır.
+
+``__get__`` metodunun ``self`` dışında iki parametresi olmalıdır. Bu parametreler genellikle ``instance`` ve ``owner``
+biçiminde isimlendirilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def __get__(self, instance, owner):
+        pass
+
+``__set__`` metodunun da ``self`` dışında iki parametresi bulunur. Bu parametreler de genellikle ``instance`` ve
+``value`` biçiminde isimlendirilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def __set__(self, instance, value):
+        pass
+
+``__delete__`` metodunun ise ``self`` parametresi dışında tek bir parametresi olmalıdır. Bu parametre de genellikle
+``instance`` biçiminde isimlendirilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def __delete__(self, instance):
+        pass
+
+.. code-block:: python
+
+    class MyDescriptor:
+        def __get__(self, instance, owner):
+            pass
+
+        def __set__(self, instance, value):
+            pass
+
+        def __delete__(self, instance):
+            pass
+
+Betimleyici Sınıfların Kullanımı
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Betimleyici sınıflar başka sınıflarda kullanılsın diye oluşturulurlar. Betimleyici sınıf türünden bir nesne yaratılır ve
+ilgili sınıfın bir sınıf değişkenine atanır. Betimleyici sınıfların bu kullanım dışında başka anlamlı kullanımları
+yoktur. Örneğin:
+
+.. code-block:: python
+
+    class MyDescriptor:
+        def __get__(self, instance, owner):
+            pass
+
+        def __set__(self, instance, value):
+            pass
+
+        def __delete__(self, instance):
+            pass
+
+    class Sample:
+        a = MyDescriptor()
+
+Burada ``a`` ``Sample`` sınıfının bir özniteliğidir yani bir sınıf değişkenidir. Bilindiği gibi sınıf değişkenlerine
+normalde ismiyle erişilir. Ancak onlara ilgili sınıf türünden değişkenlerle de erişebiliriz.
+
+Bir betimleyici nesne (yani betimleyici sınıf türünden yaratılmış olan sınıf değişkeni) adeta yerleştirildiği sınıfın
+bir örnek özniteliği gibi davranmaktadır. Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+
+    s.a = 10
+
+    val = s.a
+    print(val)
+
+    del s.a
+
+Bir betimleyici sınıf elemanına sahip olan bir sınıf türünden nesne yaratıldıktan sonra bu sınıf değişkeni ile
+betimleyici elemana değer almak amacıyla erişimde betimleyici sınıfın ``__get__`` metodu, değer yerleştirmek amacıyla
+erişimde betimleyici sınıfın ``__set__`` metodu ve ``del`` operatörü ile silme amaçlı kullanımda da betimleyici sınıfın
+``__delete__`` metodu çağrılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    s = Sample()
+
+Burada şöyle kod yazmış olalım:
+
+.. code-block:: python
+
+    result = s.a
+
+Burada ``s`` nesnesi yoluyla sınıfın ``a`` isimli betimleyici elemanına erişilmektedir. Bu erişim değer almak amacıyla
+yapılmıştır. O zaman betimleyici sınıfın ``__get__`` metodu çağrılacaktır. ``__get__`` metodunun ``self`` parametresi
+``a`` sınıf değişkenini belirten ``MyDescriptor`` sınıfı türünden olur. ``instance`` parametresine betimleyiciye
+erişmekte kullanılan nesne (yani örneğimizde ``s`` nesnesi) geçirilecektir ve ``owner`` parametresine de ``Sample``
+sınıfının ``type`` nesne referansı geçirilecektir. Genellikle bu ``owner`` parametresine ``__get__`` metodunda
+gereksinim duyulmamaktadır. Betimleyiciye erişimden elde edilen değer ``__get__`` metodundan elde edilen değerdir. Daha
+açık bir anlatımla örneğin:
+
+.. code-block:: python
+
+    result = s.a
+
+Burada adeta şu işlem yapılıyor gibidir:
+
+.. code-block:: python
+
+    result = a.__get__(s, type(s))
+
+Şimdi ``s.a`` ifadesine atama yapmak isteyelim. Örneğin:
+
+.. code-block:: python
+
+    s.a = 100
+
+Burada artık betimleyici sınıfın ``__set__`` metodu çağrılacaktır. Metodun ``self`` parametresine yine ``a`` betimleyici
+nesnesi geçirilecektir. ``s`` nesnesi yine ``instance`` parametresine geçirilecektir. ``value`` parametresine ise atanan
+değer olan 100 değeri geçirilecektir. Yani yukarıdaki atama işleminin eşdeğeri şöyledir:
+
+.. code-block:: python
+
+    a.__set__(s, 100)
+
+Şimdi de bu ``s.a`` ifadesini ``del`` operatörü ile silmeye çalışalım. Örneğin:
+
+.. code-block:: python
+
+    del s.a
+
+Burada da betimleyici sınıfın ``__delete__`` metodu çağrılacaktır. (Bu metodu ``__del__`` metoduyla karıştırmayınız.
+``__del__`` metodu çöp toplayıcı tarafından çağrılmaktadır.) ``__delete__`` metodunun ``self`` parametresine yine ``a``
+betimleyici nesnesi geçirilir. ``s`` yine metodun ``instance`` parametresine aktarılmaktadır. Yani bu işlemin eşdeğeri
+şöyledir:
+
+.. code-block:: python
+
+    a.__delete__(s)
+
+Aşağıdaki örnekte çıkan sonuçlara dikkat ediniz.
+
+.. code-block:: python
+
+    class MyDescriptor:
+        def __get__(self, instance, owner):
+            print(instance, owner)
+            print(type(instance), type(owner))
+            return 100
+
+        def __set__(self, instance, value):
+            print(instance, value)
+            print(type(instance), type(value))
+
+        def __delete__(self, instance):
+            print(instance)
+
+    class Sample:
+        a = MyDescriptor()
+
+        def __repr__(self):
+            return 'Sample object'
+
+    s = Sample()
+
+    val = s.a         # val = a.__get__(s, type(s))
+    print(val)
+
+    print('-' * 10)
+
+    s.a = 200       # a.__set__(s, 200)
+
+    print('-' * 10)
+
+    del s.a
+
+Betimleyicilerin Neden Kullanıldığı
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Peki betimleyici sınıflar ve değişkenler neden kullanılmaktadır? İşte bazı işlemler ancak bu betimleyici konusu ile
+yapılabilmektedir. Örneğin daha önceki konumuzda ``property`` isimli bir sınıf görmüştük ve o sınıfı dekoratör olarak da
+kullanmıştık. İşte ``property`` gibi bir sınıf yazabilmek için mecburen bir betimleyici sınıfa gereksinimimiz olur.
+
+Aşağıdaki ``property`` kullanımına bir daha dikkat ediniz:
+
+.. code-block:: python
+
+    class Sample:
+        def __init__(self, a):
+            self._a = a
+
+        def get_a(self):
+            print('get_a called ')
+            return self._a
+
+        def set_a(self, val):
+            print('set_a called ')
+            self._a = val
+
+        def del_a(self):
+            print('del_a called')
+
+        a = property(get_a, set_a, del_a)
+
+    s = Sample(100)
+
+    result = s.a
+    print(result)
+
+    s.a = 20
+
+    del s.a
+
+Buradaki ``property`` sınıfı bir betimleyici sınıftır. Ve böyle bir betimleyici işlevi olmadan daha önceki
+bilgilerimizle biz ``property`` gibi bir sınıf yazamayız.
+
+Aşağıda orijinal ``property`` sınıfının tamamen bir benzeri yazılmıştır. Yazıma dikkat ediniz. Betimleyici olmadan
+``property`` sınıfını yazmaya çalışınız ve yazamadığınızı görünüz.
+
+.. code-block:: python
+
+    class myproperty:
+        def __init__(self, fget = None, fset = None, fdel = None, fdoc = None):
+            self._fget = fget
+            self._fset = fset
+            self._fdel = fdel
+            self._fdoc = fdoc
+
+        def setter(self, fset):
+            self._fset = fset
+            return self
+
+        def deleter(self, fdel):
+            self._fdel = fdel
+            return self
+
+        def __get__(self, instance, owner):
+            if self._fget is not None:
+                return self._fget(instance)
+
+            raise AttributeError('unreadable attribute')
+
+        def __set__(self, instance, value):
+            if self._fset is not None:
+                self._fset(instance, value)
+            else:
+                raise AttributeError("can't set attribute")
+
+        def __delete__(self, instance):
+            if self._fdel is not None:
+                self._fdel(instance)
+            else:
+                raise AttributeError("can't delete attribute")
+
+    class Sample:
+        def __init__(self, a):
+            self._a = a
+
+        @myproperty                 # a = property(a)
+        def a(self):
+            return self._a
+
+        @a.setter                   # a = a.setter(a)
+        def a(self, value):
+            self._a = value
+
+        @a.deleter                  # a = a.deleter(a)
+        def a(self):
+            print('delete _a')
+
+    s = Sample(10)
+
+    print(s.a)              # 10
+
+    s.a = 20
+
+    print(s.a)              # 20
+
+    del s.a                 # delete _a
+
+Üçüncü Parti Kütüphaneler ve pip Programı
+-----------------------------------------
+
+Python install edildiğinde onun bütün standart kütüphaneleri yerel makineye çekilmektedir. Ancak programcılar başkaları
+tarafından yazılmış olan yüzlerce farklı kütüphaneyi kullanabilmektedir. İşte bu üçüncü parti kütüphaneler Internet'te
+ismine İngilizce *repository* denilen server'larda tutulmaktadır. Bir kütüphaneyi bu server'lardan indirip yerel
+makinede kullanıma hazır hale getirmek için *pip (python installer program)* denilen bir program kullanılmaktadır.
+``pip`` programı tipik olarak komut satırından şöyle kullanılır:
+
+.. code-block:: bash
+
+    pip install kütüphane_ismi
+
+``pip`` programı bu üçüncü parti kütüphaneyi indirir ve onu kullanıma hazır hale getirir. Mevcut bir paketi yerel
+makineden silmek için ise ``pip`` komutu şöyle kullanılmaktadır:
+
+.. code-block:: bash
+
+    pip uninstall kütüphane_ismi
+
+Yerel makinede kurulmuş olan üçüncü parti kütüphaneleri görebilmek için ise ``pip`` komutu şöyle kullanılmaktadır:
+
+.. code-block:: bash
+
+    pip list kütüphane_ismi
+
+``pip`` programı otomatik olarak ilgili kütüphanenin en son versiyonunu indirip kurmaktadır. Kütüphanenin belli bir
+versiyonu ``==`` ile versiyon numarası belirtilerek kurulabilmektedir. Örneğin:
+
+.. code-block:: bash
+
+    pip install kütüphane_ismi == versiyon_numarası
+
+``pip`` komutunun ayrıntıları vardır. Biz bu ayrıntılar üzerinde burada durmayacağız. Bunun için Python dokümanlarına
+başvurabilirsiniz.
+
+Paketler (Packages)
+-------------------
+
+Paket Kavramı
+~~~~~~~~~~~~~
+
+Paketler (packages), içerisinde birden fazla Python kaynak dosyası bulunan dizinlere denilmektedir. Genellikle
+kütüphaneler tek bir kaynak dosya olarak yazılmazlar. Birden fazla dosya biçiminde organize edilirler. İşte bir paket,
+içerisinde birden fazla kaynak dosyadan oluşan bir dizini belirtmektedir. Örneğin ``pip`` programıyla bir kütüphaneyi
+indirip kurmak istediğinizi düşünelim:
+
+.. code-block:: bash
+
+    pip install paket_ismi
+
+``pip`` programı Internet'te üçüncü parti kütüphanelerin bulunduğu server'lara başvurur oradan kütüphanenin içeriğini
+yerel makineye indirir ve kütüphaneyi oluşturan Python dosyalarını bir dizine yerleştirir. Yerel makinedeki bu dizin
+Python bakış açısıyla birden fazla Python dosyasından oluşan bir pakettir.
+
+\_\_init\_\_.py Dosyası ve Paketlerin Import Edilmesi
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Python'da bir dizin'in bir paket olarak ele alınması için tek gereken şey o dizin'in içinde `__init__.py` isimli özel
+bir dosyanın bulunuyor olmasıdır. Python 3.3'ten itibaren bu zorunluluk da ortadan kaldırılmıştır. Python 3.3'ten
+itibaren her dizin bir paket olarak ele alınabilmektedir. Paketler de tamamen modüller gibi import edilmektedir. Örneğin
+bulunduğumuz dizin'in altında ``mypackage`` isimli bir dizin yaratıp onun içerisine `__init__.py` dosyasını
+yerleştirelim. Dosyanın içi boş olabilir. Biz nasıl bir dosyayı import ediyorsak paketi de aynı biçimde import
+edebiliriz. Örneğin:
+
+.. code-block:: python
+
+    import mypackage
+
+Yine import işlemi sırasında ``as`` cümleciği de kullanılabilir. Örneğin:
+
+.. code-block:: python
+
+    import mypackage as mp
+
+Bir paket import edildiğinde paketin içerisindeki `__init__.py` dosyası otomatik olarak çalıştırılmaktadır. Örneğin
+``mypackage`` isimli paketteki `__init__.py` dosyasının içeriği şöyle olsun:
+
+.. code-block:: python
+
+    # __init__.py
+
+    print('__init__.py')
+
+Biz aşağıdaki gibi paketi import ettiğimizde bu dosyanın içindekiler çalıştırılacaktır:
+
+.. code-block:: python
+
+    import mypackage
+
+Tabii paketi iki kere import edersek paket yalnızca ilk import edildiğinde `__init__.py` dosyası çalıştırılır.
+
+Şimdi ``mypackage`` dizini içerisine `__init__.py` dosyasının yanı sıra `a.py` ve `b.py` dosyalarını da yerleştirelim.
+Dosyaların içeriği şöyle olsun:
+
+.. code-block:: python
+
+    # a.py
+
+    print('this is mypackage.a module')
+
+    def foo():
+        print('a.foo')
+
+.. code-block:: python
+
+    # b.py
+
+    print('this is mypackage.b module')
+
+    def bar():
+        print('b.bar')
+
+Paketler import edildiğinde tıpkı kaynak dosyalar gibi ``module`` nesneleri oluşturulmaktadır. Paket isimleri de bu
+``module`` nesnelerini gösteren değişken durumunda olurlar. Örneğin:
+
+.. code-block:: python
+
+    import mypackage
+
+    print(type(mypackage))      # <class 'module'>
+
+Paket İçerisindeki Dosyaların Import Edilmesi
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Bir paketin içerisindeki spesifik bir dosya da import edilebilir. Örneğin:
+
+.. code-block:: python
+
+    import mypackage.a
+
+Bu biçimde bir paketin içerisindeki dosyayı import etmeden önce paketin import edilmesine gerek yoktur. Bu tür
+durumlarda zaten paketin kendisi de otomatik olarak import edilmektedir. Yani yukarıdaki import işleminde sanki önce
+paketin kendisi import edilmiş sonra da paketin içerisindeki dosya import edilmiş gibi bir etki oluşacaktır. Dolayısıyla
+yine ``__init__.py`` dosyasının içeriği ve ``a.py`` dosyasının içeriği çalıştırılacaktır. Yukarıdaki gibi bir paketin
+içerisindeki bir modül import edildiğinde iki modül nesnesi oluşturulacaktır. Birinci ``module`` nesnesi ``mypackage``
+ismine atanacak, ikinci ``module`` nesnesi ise ``mypackage.a`` ismine atanacaktır. Örneğin:
+
+.. code-block:: python
+
+    import mypackage.a
+    import mypackage.b
+
+Burada ilk import işleminde paketin ``__init__.py`` dosyası çalıştırılır. Ancak ikinci import işleminde artık
+çalıştırılmaz. Yani burada ekrana şunlar çıkacaktır:
+
+.. code-block:: text
+
+    __init__.py
+    this is mypackage.a module
+    this is mypackage.b module
+
+Bir paketteki bir dosyanın içerisindeki değişkenleri (örneğin fonksiyonları) kullanabilmek için önce o paketin
+içerisindeki dosyanın import edilmesi gerekir. Sonra ``paket_ismi.modül_ismi.değişken_ismi`` biçiminde paketteki modül
+içerisinde bulunan değişken kullanılabilir. Örneğin:
+
+.. code-block:: python
+
+    import mypackage.a
+    import mypackage.b
+
+    mypackage.a.foo()
+    mypackage.b.bar()
+
+Yalnızca paketi import edip dosyayı import etmeden o dosyanın içerisindeki değişkenleri kullanamayız. Örneğin:
+
+.. code-block:: python
+
+    import mypackage
+
+    mypackage.a.foo()       # error!
+    mypackage.b.bar()       # error!
+
+Burada ``mypackage`` import edildiğinde ``a`` ve ``b`` modül isimleri oluşturulmamaktadır.
+
+Tabii ``import`` deyimindeki ``as`` cümleciği ile paket içerisindeki modül ismini kısaltabiliriz. Örneğin:
+
+.. code-block:: python
+
+    import mypackage.a as a
+    import mypackage.b as b
+
+    a.foo()
+    b.bar()
+
+Örneğin ``matplotlib`` paketinin içerisindeki ``pyplot`` kütüphanesini programcılar genellikle aşağıdaki biçimde import
+ederek kullanırlar:
+
+.. code-block:: python
+
+    import matplotlib.pyplot as plt
+
+    plt.plot(...)
+
+Paketin içerisindeki bir dosyayı *from import* deyimiyle de import edebiliriz. Böylece bu ismi daha kolay
+kullanabiliriz. Örneğin:
+
+.. code-block:: python
+
+    from mypackage import a
+
+Burada yine ``mypackage`` paketindeki ``__init__.py`` dosyası çalıştırılacaktır. Tabii ``a.py`` import edildiğine göre
+onun da içi çalıştırılacaktır. Ancak burada ``mypackage`` ismi artık kullanılmaz fakat ``a`` ismi kullanılabilir.
+Örneğin:
+
+.. code-block:: python
+
+    a.foo()                     # geçerli
+    mypackage.a.foo()           # error! çünkü mypackage ismini kullanamayız
+
+Paketteki dosyanın içerisinde bulunan spesifik bir değişkeni *from import* deyimi ile de import edebiliriz. Tabii bu
+durumda yine paketin ``__init__.py`` dosyası ve paket içerisindeki dosyanın içerisindeki kodlar çalıştırılacaktır.
+Örneğin:
+
+.. code-block:: python
+
+    from mypackage.a import foo
+    from mypackage.b import bar
+
+    foo()
+    bar()
+
+Ekrana şu yazılar çıkacaktır:
+
+.. code-block:: text
+
+    __init__.py
+    this is mypackage.a module
+    this is mypackage.b module
+    foo
+    bar
+
+\_\_init\_\_.py Dosyasında Import İşlemleri
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Bir paketin ``__init__.py`` dosyasında paketin içerisindeki dosyalar import edilebilir. Bu durumda biz o paketi import
+ettiğimizde o dosyaları da import etmiş gibi oluruz. Örneğin ``mypackage`` dizinindeki ``__init__.py`` dosyası şöyle
+yazılmış olsun:
+
+.. code-block:: python
+
+    # __init__.py
+
+    print('__init__.py')
+
+    import mypackage.a
+    import mypackage.b
+
+Şimdi biz paketi import edelim:
+
+.. code-block:: python
+
+    import mypackage
+
+Artık paketin içerisindeki dosyaların içerisindeki değişkenleri paket ismi ve dosya ismi belirterek kullanabiliriz.
+Örneğin:
+
+.. code-block:: python
+
+    import mypackage
+
+    mypackage.a.foo()
+    mypackage.b.bar()
+
+Ancak ``__init__.py`` içerisinde o paketteki dosyalar import edilirken yine paket ismi kullanılmak zorundadır. Yani
+import işlemi aşağıdaki gibi yapılamaz:
+
+.. code-block:: python
+
+    # __init__.py
+
+    print('__init__.py')
+
+    import a                # error!
+    import b                # error!
+
+Örneğin ``numpy`` kütüphanesini import ettiğimizde onun ``__init__.py`` dosyasında paket içerisindeki birtakım dosyalar
+zaten import edilmektedir. Biz de aşağıdaki gibi işlemleri yapabilmekteyiz:
+
+.. code-block:: python
+
+    import numpy
+
+    a = numpy.random.randint(0, 10, 100)
+    print(a)
+
+Burada ``numpy`` bir pakettir. ``random`` ise bir dosyadır. Bu ``random`` dosyasının import işlemi paketin ``__init__``
+dosyasında yapıldığı için biz ``randint`` fonksiyonunu ``numpy.random.randint`` biçiminde kullanabildik.
+
+Bazen programcı paketin ``__init__.py`` dosyasında *from import* deyimi ile ilgili modülün içerisindeki değişkenleri
+paketin içerisine taşır. Böylece artık yalnızca paket ismi ile o değişkenlere erişilebilir. Örneğin ``mypackage``
+paketindeki ``__init__.py`` dosyasının içeriği şöyle olsun:
+
+.. code-block:: python
+
+    # mypackage.__init__.py
+
+    print('__init__.py')
+
+    from mypackage.a import foo
+    from mypackage.b import *
+
+Şimdi biz bu paketi import ettiğimizde buradaki *from import* deyimleri çalıştırılacak (tabii bu deyimler çalışırken
+``a.py`` ve ``b.py`` dosyalarının içi de çalıştırılacaktır) ve ``foo`` ile ``b`` modülünün içerisindeki tüm değişken
+isimleri sanki bu paketin içerisindeymiş gibi bir etki oluşacaktır. Şimdi paketi aşağıdaki gibi kullanalım:
+
+.. code-block:: python
+
+    import mypackage
+
+    mypackage.foo()
+    mypackage.bar()
+
+Artık ``foo`` ve ``bar`` değişkenlerine ``mypackage`` ismiyle eriştik. Ekranda şu yazılar görünecektir:
+
+.. code-block:: text
+
+    __init__.py
+    this is mypackage.a module
+    this is mypackage.b module
+    foo
+    bar
+
+Burada dikkat edilecek nokta artık ``mypackage`` dizininin içerisindeki ``a`` dosyasının içerisinde bulunan ``foo``
+fonksiyonunun sanki ``mypackage`` içerisindeymiş gibi kullanılabildiğidir. Bu da kullanım kolaylığı oluşturmaktadır.
+
+Burada kullandığımız teknik aslında çok yaygın kullanılmaktadır. Yani biz bir paketi import ettiğimizde o paketin
+``__init__.py`` dosyası içerisinde *from import* deyimleriyle aslında o paketin içerisindeki modüllerin (dosyaların)
+içerisindeki isimler paket isim alanına taşınmaktadır. Örneğin aslında ``pandas`` içerisinde yüzlerce dosyanın olduğu
+bir pakettir. Ancak biz sanki bütün isimler ``pandas`` isim alanındaymış gibi onları kullanırız. Örneğin:
+
+.. code-block:: python
+
+    import pandas
+
+    s = pandas.Series([1, 2, 3, 4, 5])
+    print(s)
+
+Aslında ``Series`` sınıfı ``pandas`` paketinin içerisindeki bir dosyanın içerisinde bulunmaktadır. Ancak ``pandas``
+dizinindeki ``__init__.py`` dosyasına yerleştirilmiş *from import* deyimleri sayesinde bu isimler paket isim alanına
+taşınmıştır.
+
+Yukarıdaki örnekte ``mypackage`` paketinin ``__init__.py`` dosyasında *import as* uygulamanın kısaltma bakımından bir
+faydasının olmayacağına dikkat ediniz:
+
+.. code-block:: python
+
+    # __init__.py
+
+    print('__init__.py')
+
+    import mypackage.a as a
+
+Burada ``a`` ismi yine paket ismiyle kullanılmak zorundadır.
+
+İç İçe Paketler
+~~~~~~~~~~~~~~~
+
+İç içe paketler de oluşturulabilmektedir. Bir paketin içerisindeki pakete *alt paket (subpackage)* de denilmektedir.
+Yani paketlerin içerisinde modüller (python dosyaları) olabileceği gibi başka paketler de olabilmektedir.
+
+Şimdi yukarıda oluşturmuş olduğumuz ``mypackage`` isimli paketin içerisinde ``util`` isimli bir paket daha oluşturalım.
+``util`` paketinin içerisinde de ``__init__.py`` dosyası ve bir de `c.py` dosyası olsun. Bu dosyaların içeriği de şöyle
+olsun:
+
+.. code-block:: python
+
+    # mypackage/util/__init__.py
+
+    print('util.__init__.py')
+
+.. code-block:: python
+
+    # mypackage/util/c.py
+
+    print('this is mypackage.util.c module')
+
+    def tar():
+        print('tar')
+
+Örneğimizdeki dizin yapısı şöyledir:
+
+.. code-block:: text
+
+    mypackage
+        __init__.py
+        a.py
+        b.py
+        util
+            __init__.py
+            c.py
+
+Şimdi bu alt paket içerisindeki `c.py` dosyasını import edecek olalım:
+
+.. code-block:: python
+
+    import mypackage.util.c
+
+Burada her ne kadar biz ``c`` modülünü import etmek istiyorsak da aslında ``mypackage`` ve ``util`` paketleri de import
+edilmektedir. Yani burada önce ``mypackage`` içerisindeki ``__init__.py`` dosyası, sonra `mypackage/util` içerisindeki
+``__init__.py`` dosyası nihayet `mypackage/util` içerisindeki `c.py` dosyası çalıştırılacaktır.
+
+Aynı durum *from import* deyimi için de geçerlidir:
+
+.. code-block:: python
+
+    from mypackage.util.c import tar
+
+Tabii biz dış paketin ``__init__.py`` dosyasında iç paketlerdeki isimleri de *from import* deyimi ile dış paketin isim
+alanına taşıyabiliriz. Örneğin ``mypackage`` paketinin ``__init__.py`` dosyası şöyle olsun:
+
+.. code-block:: python
+
+    print('__init__.py')
+
+    from mypackage.a import *
+    from mypackage.b import *
+    from mypackage.util.c import *
+
+Burada `a.py`, `b.py` ve `c.py` dosyalarının içerisindeki isimlerin hepsi sanki ``mypackage`` modülünün (paketinin)
+içerisindeymiş gibi kullanılabilecektir.
+
+Peki iç paketin ``__init__.py`` dosyası içerisinde nasıl import işlemi yapabiliriz? Biz iç pakette de import işlemi
+yaparken yine en dıştan itibaren import edeceğimiz dosyayı niteliklendirmeliyiz. Yani örneğin ``mypackage`` dizini
+içerisindeki ``util`` dizinindeki ``__init__.py`` dosyasında aşağıdaki gibi bir import işlemi yapamayız:
+
+.. code-block:: python
+
+    import c
+
+aşağıdaki gibi de bir import işlemi yapamayız:
+
+.. code-block:: python
+
+    import util.c
+
+Şöyle import işlemi yapabiliriz:
+
+.. code-block:: python
+
+    import mypackage.util.c
+
+Biz bir paketi *"pip install"* ile indirdiğimizde aslında bu paketin içindeki dosyalar paket isminde bir dizine
+çekilmektedir. O dizin de alt dizinlerden yani alt paketlerden oluşabilmektedir. Ancak paketi oluşturanlar kolay bir
+kullanım sunabilmek için ``__init__.py`` dosyaları içerisinde *from import* deyimleri ile alt paket içerisindeki ve alt
+paket içerisindeki isimleri asıl paketin isim alanına taşıyabilmektedir.
+
+Modüllerin \_\_all\_\_ Değişkeni
+--------------------------------
+
+Modüllerin (yani ``.py`` dosyalarının) ``__all__`` isminde özel bir global değişkenleri vardır. Bu global değişken
+dolaşılabilir bir nesne biçiminde olmalıdır. Bu dolaşılabilir nesne string elemanlarından oluşur. Ancak pratikte
+genellikle bu ``__all__`` değişkeni programcı tarafından bir liste biçiminde oluşturulmaktadır. İşte *from import*
+deyimi ile ``*``'lı import yapıldığında yalnızca modülün ``__all__`` değişkeninde belirtilen değişkenler dışarıya import
+edilmektedir. Örneğin `x.py` isminde bir Python dosyamız olsun ve bu dosyanın içeriği aşağıdaki gibi olsun:
+
+.. code-block:: python
+
+    # x.py
+
+    def foo():
+        print('foo')
+
+    def bar():
+        print('bar')
+
+    def tar():
+        print('tar')
+
+    a = 10
+    b = 20
+    c = 30
+
+Normal olarak biz bu modülü ``*``'lı import ettiğimizde ``foo``, ``bar``, ``tar``, ``a``, ``b``, ``c`` değişken
+isimlerinin hepsini dışarıdan doğrudan kullanabiliriz. Örneğin:
+
+.. code-block:: python
+
+    from x import *
+
+    foo()
+    bar()
+    tar()
+
+    print(a)
+    print(b)
+    print(c)
+
+Şimdi ``x`` modülüne ``__all__`` global değişkenini aşağıdaki gibi ekleyelim:
+
+.. code-block:: python
+
+    __all__ = ['foo', 'bar', 'a', 'b']
+
+    def foo():
+        print('foo')
+
+    def bar():
+        print('bar')
+
+    def tar():
+        print('tar')
+
+    a = 10
+    b = 20
+    c = 30
+
+Şimdi biz bu modülü ``*``'lı bir biçimde import edersek yalnızca ``foo``, ``bar``, ``a`` ve ``b``'yi kullanabiliriz.
+
+``__all__`` global değişkeni yalnızca ``*``'lı *from import* deyiminde etkili olmaktadır. Modül normal olarak import
+edilirse bu ``__all__`` değişkeninde belirtilmeyen modül değişkenleri yine modül ismi ile niteliklendirilerek
+kullanılabilir.
+
+Doküman Yazıları (Document Strings)
+-----------------------------------
+
+Python dünyası diğer dillere ve framework'lere kıyasla nispeten zayıf dokümantasyon içermektedir. Bu zayıf dokümantasyon
+diğer dillerden Python'a geçenler tarafından bazen şaşkınlıkla karşılanmaktadır. Zayıf dokümantasyon adeta bu dilde
+doğal karşılanan bir durum haline gelmiştir. Pek çok Python programcısı yazdığı fonksiyonların, sınıfların ve modüllerin
+dokümantasyonlarını kodun içerisine gömmektedir. Bunu sağlamak için Python'da *doküman yazıları (document strings)*
+denilen bir dil özelliği kullanılmaktadır. Yani Python'da kodu yazan kişi aynı zamanda temel bir dokümantasyon da
+oluşturmaktadır.
+
+Bir fonksiyon için doküman yazısı fonksiyonun hemen suit'inin başında (yani ikinci satırında) bir string olarak
+belirtilir. Bu string tek tırnaklı ya da üç tırnaklı olabilir. Bilindiği gibi üç tırnaklı string'ler birden fazla satır
+üzerine yazılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def square(a):
+        """square fonksiyonu parametresiyle aldığı değerin karesine geri döner."""
+        return a * a
+
+Bir fonksiyonun doküman yazısı yorumlayıcı tarafından fonksiyon nesnesinin ``__doc__`` isimli değişkeninin içerisine
+yerleştirilmektedir. Dolayısıyla biz doküman yazısını ``__doc__`` değişkeni yoluyla elde edebiliriz.
+
+.. code-block:: python
+
+    def square(a):
+        """square fonksiyonu parametresiyle aldığı değerin karesine geri döner"""
+        return a * a
+
+    result = square.__doc__
+    print(result)
+
+Doküman Yazıları ve Tür Açıklamaları
+====================================
+
+Fonksiyonlar İçin Doküman Yazıları ve help Fonksiyonu
+-----------------------------------------------------
+
+Python'da bazen programcılar bir fonksiyon hakkında bir açıklama bulamayabilirler. Bu tür durumlarda fonksiyonun
+``__doc__`` elemanına başvurulabilir. Örneğin:
+
+.. code-block:: text
+
+    >>> import math
+    >>> math.floor.__doc__
+    'Return the floor of x as an Integral.\n\nThis is the largest integer <= x.'
+
+Python'da built-in ``help`` isimli fonksiyon bir değişkenin ismini alıp ona ilişkin bilgileri ekrana (stdout dosyasına)
+yazdırmaktadır. Bu yazdırma sırasında doküman yazıları da yazdırılmaktadır. Örneğin:
+
+.. code-block:: text
+
+    >>> help(math.floor)
+    Active code page: 65001
+    Help on built-in function floor in module math:
+
+    floor(x, /)
+        Return the floor of x as an Integral.
+
+        This is the largest integer <= x.
+
+``help`` fonksiyonu yalnızca doküman yazılarını değil birkaç kaynaktan toplayabildiği birtakım açıklama yazılarını da
+yazdırmaktadır.
+
+Sınıflar İçin Doküman Yazıları
+------------------------------
+
+Sınıflar için de sınıfların metotları için de doküman yazıları oluşturulabilir. Sınıflar için doküman yazısı
+oluşturulurken yine yazı sınıfı oluşturan suit'in hemen başında (yani ``class`` anahtar sözcüğünün hemen alt satırında)
+bulundurulmalıdır.
+
+Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        "Bu sınıf çok önemli işlemler yapan metotlara sahiptir."
+
+        def foo(self):
+            "foo metodu falanca işi yapar."
+
+        def bar(self):
+            "bar metodu filanca işi yapar."
+
+Yine bir sınıfın doküman yazısı sınıfın ``__doc__`` isimli sınıf değişkeni biçiminde oluşturulmaktadır. Biz bu doküman
+yazılarına sınıf isimleriyle ya da ilgili sınıf türünden değişkenlerle erişebiliriz. Örneğin:
+
+.. code-block:: python
+
+    print(Sample.__doc__)
+    print(Sample.foo.__doc__)
+    print(Sample.bar.__doc__)
+
+    s = Sample()
+
+    print(s.__doc__)
+    print(s.foo.__doc__)
+
+Bir sınıf için ``help`` fonksiyonu kullanılırsa hem sınıfın kendisine iliştirilen doküman yazısı hem de metotlarına
+ilişkin doküman yazıları görüntülenir.
+
+Üç tırnaklı yazıların satırın başından itibaren boşluklu bir yazı oluşturacağına dikkat ediniz. Dolayısıyla ilgili
+deyimin doküman yazısını ``__doc__`` özniteliği ile elde ettikten sonra bunu yazdırmadan önce baştaki boşlukları
+atabilirsiniz. Built-in ``help`` fonksiyonu zaten bu işlemleri yaparak doküman yazılarını düzgün bir biçimde
+yazdırmaktadır.
+
+.. code-block:: python
+
+    class Sample:
+        "Bu sınıf çok önemli işlemler yapan metotlara sahiptir."
+
+        def foo(self):
+            "foo metodu falanca işi yapar."
+
+        def bar(self):
+            "bar metodu filanca işi yapar."
+
+    print(Sample.__doc__)
+    print(Sample.foo.__doc__)
+    print(Sample.bar.__doc__)
+
+    s = Sample()
+
+    print(s.__doc__)
+    print(s.foo.__doc__)
+    print(s.bar.__doc__)
+
+Modüller İçin Doküman Yazıları
+------------------------------
+
+Programcı isterse tüm modüle de doküman yazısı iliştirebilir. Modülün doküman yazıları hemen modülün ilk string'i olmak
+zorundadır. Örneğin:
+
+.. code-block:: python
+
+    # x.py
+
+    """Bu modül falanca işleri yapar """
+
+    def foo():
+        print('foo')
+
+    def bar():
+        print('bar')
+
+Biz yine modülün doküman yazısını modülün ``__doc__`` değişkeni ile elde edebiliriz. Örneğin:
+
+.. code-block:: python
+
+    import x
+
+    print(x.__doc__)
+
+Kendi modülümüzün doküman yazısını ise doğrudan ``__doc__`` değişkeni ile yazdırabiliriz.
+
+Yine ``help`` fonksiyonuyla modüle ilişkin bilgileri yazdırabiliriz. ``help`` fonksiyonu modülün doküman yazılarını da
+görüntüleyecektir.
+
+Doküman Yazısı Standartları
+---------------------------
+
+Doküman yazıları için herkes tarafından kabul edilen bir standart yoktur. Değişik proje grupları doküman yazılarını
+kendilerine özgü bir oluşturabilmektedir. Örneğin NumPy'ın doküman yazı standardına ilişkin bağlantı aşağıda
+verilmiştir:
+
+https://numpydoc.readthedocs.io/en/latest/format.html
+
+Google genel stili de aşağıda bağlantıda açıklanmıştır:
+
+https://google.github.io/styleguide/pyguide.html
+
+Tabii programcı kendi proje grubu tarafından benimsenmiş olan stili kullanabilir.
+
+Tür Açıklamaları (Type Annotations)
+-----------------------------------
+
+Tür Açıklamalarının Amacı
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Bu bölümde gittikçe daha fazla kullanılır hale gelmekte olan *tür açıklamaları (type annotations / type hinting)* konusu
+üzerinde duracağız. Tür açıklamaları konusu Python'un 3'lü versiyonlarıyla birlikte eklenmiş olan bir özelliktir. Bu
+özellik Python'un neredeyse her sürümünde genişletile genişletile bugünkü haline gelmiştir. Dolayısıyla kursumuzda
+güncel son versiyondaki tür açıklamaları üzerinde duracağız.
+
+Python dinamik tür sistemine sahip bir programlama dili olduğu için değişkenlerin, fonksiyon parametrelerinin,
+fonksiyonların geri dönüş değerlerinin türleri programın çalışma zamanı sırasında değişebilmektedir. Dinamik tür
+sistemine sahip programlama dillerinde en önemli sorunlardan biri tür kontrolünün çalışma zamanı sırasında
+yapılabilmesidir. Örneğin bir fonksiyon yanlış türden bir argümanla çağrıldığında problem kod çalışırken akış o noktaya
+geldiğinde ortaya çıkmaktadır. Bu da kodu yazanın çok dikkatli olmasını gerektirmektedir. İşte tür açıklamaları bir
+değişkenin niyet edilen türünün program çalışmadan önce üçüncü parti araçlar tarafından kontrol edilmesini sağlamak
+amacıyla dile eklenmiştir. Tür açıklamaları yorumlayıcı için bir direktif ya da kontrol sağlamamaktadır. Yalnızca
+insanlar ve üçüncü parti statik analiz araçları için kontrol imkanları sunmaktadır. Başka bir deyişle tür açıklamaları
+tamamen yorumlayıcı tarafından görmezden gelinmektedir.
+
+Aşağıdaki ``banner`` fonksiyonuna dikkat ediniz:
+
+.. code-block:: python
+
+    def banner(s, ch='-'):
+        print(ch * len(s))
+        print(s)
+        print(ch * len(s))
+
+Bu fonksiyonun bir string ile çağrılması gerekir. Eğer bu fonksiyon bir string ile çağrılmazsa muhtemelen bir exception
+oluşacaktır. Peki dalgın bir programcı bu fonksiyonu aşağıdaki gibi ``int`` bir değerle çağıramaz mı?
+
+.. code-block:: python
+
+    banner(123)
+
+İşte bu durumda yukarıda da belirttiğimiz gibi kod çalışırken exception oluşacaktır (çünkü ``int`` türü ``len``
+fonksiyonuna sokulamaz). Eğer biz yukarıdaki fonksiyonu örneğin bir listeyle çağırırsak exception oluşmaz ancak
+fonksiyon istediğimizi de yapmaz. Aslında bu durum exception oluşmasından da kötüdür.
+
+Peki biz bir Python programında yukarıdaki gibi hataları nasıl tespit edebiliriz? Bu tür hatalar yazılımın iyi bir
+biçimde test edilmesiyle büyük ölçüde düzeltilebilmektedir. Örneğin *birim testleri (unit testing)* bu tür işlemlerin
+test edilmesi için kullanılabilir. İşte tür uyumluluğu üçüncü parti statik analiz araçları tarafından da belirli
+koşullar sağlanırsa tür açıklamaları sayesinde kontrol edilebilmektedir.
+
+Statik Analiz Araçları
+~~~~~~~~~~~~~~~~~~~~~~
+
+Tür kontrolü için kullanılan statik analiz araçlarının en yaygınları şunlardır: ``mypy``, Pytype, Pyright, Pyre. Biz
+kursumuzda ``mypy`` kullanacağız. ``mypy`` programını şöyle kurabilirsiniz:
+
+.. code-block:: bash
+
+    pip install mypy
+
+Bu analiz araçlarının tür kontrollerini yapabilmesi için kodun *tür açıklamaları (type annotations)* ile oluşturulmuş
+olması gerekir. Bu nedenle bizim tür açıklamalarının nasıl oluşturulacağını bilmemiz gerekmektedir.
+
+Tür Açıklamalarının Genel Biçimi
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Tür açıklamalarının genel biçimi şöyledir:
+
+.. code-block:: text
+
+    <değişken_ismi>: <ifade> [= <ilkdeğer>]
+
+Aslında tür açıklamaları daha genel olarak düşünülmüştür. Yukarıdaki genel biçimde *ifade* yerine tür bilgisi yazılırsa
+(``int``, ``str``, ``float`` gibi tür isimleri Python'da birer ifadedir) tür açıklaması yapılmış olur. Aslında bu
+açıklamalar tür açıklaması biçiminde olmak zorunda değildir. Ancak pratikte açıklamaların (annotations) en yaygın
+kullanımı tür açıklamaları biçimindedir. Örneğin:
+
+.. code-block:: python
+
+    a: int = 123
+    b: float = 12.3
+
+Yukarıda da belirttiğimiz gibi ``:`` atomundan sonra tipik olarak bir tür ismi getirilmektedir. Ancak tasarımda daha
+genel bir yol izlenmiş ve buradaki ifadenin herhangi bir türden olabilmesi sağlanmıştır. Örneğin:
+
+.. code-block:: python
+
+    a: 'ankara' = 123
+
+Bu ifade sentaks olarak geçerlidir. Ancak tür açıklaması için kullanılan ``'ankara'`` ifadesi ``mypy`` ya da diğer
+araçlar tarafından tanınmayacaktır. Yani tür açıklamaları sentaks bakımından geniş bir biçimde tasarlanmıştır. Fakat
+mevcut araçlar tür açıklamaları için tür isimlerini kullanmaktadır.
+
+Değişkenler İçin Tür Açıklamaları
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Global ya da yerel değişkenler için tür açıklaması yapılırken onun ilkdeğer verilerek yaratılması zorunlu değildir.
+Örneğin:
+
+.. code-block:: python
+
+    x: int
+
+    x = 10
+    print(x)
+
+    x = 2.3
+    print(x)
+
+Burada ``x`` değişkeninin ``int`` türden olduğu belirtilmiştir. Biz bir değişkeni tür açıklamasıyla aşağıdaki gibi
+belirtmiş olalım:
+
+.. code-block:: python
+
+    a: int
+
+Burada biz bu ``a`` değişkenini yaratmış değiliz. Yani ``a`` değişkenini henüz kullanamayız. Ancak Python yorumlayıcısı
+bunun bir tür açıklaması olduğunu anlar ve bunun için herhangi bir error mesajı vermez. Tabii bir değişkeni yaratmadan
+aşağıdaki gibi bir kullanım geçerli değildi:
+
+.. code-block:: python
+
+    a
+
+Python'da bu tür etkisiz kodların oluşturulmasının yasak olmadığını anımsayınız. Ancak buradaki sorun ``a``'nın
+yaratılmamış olmasıdır.
+
+Yukarıda da belirttiğimiz gibi bir program çalıştırılırken Python yorumlayıcısı tür açıklamalarını dikkate almaz. Bu tür
+açıklamaları üçüncü parti programlar tarafından (örneğin *mypy*) dikkate alınmaktadır. Yukarıdaki `sample.py` dosyasını
+``mypy`` ile şöyle işleme sokabiliriz:
+
+.. code-block:: bash
+
+    mypy sample.py
+
+Spyder IDE'sindeki IPython içerisinden de şu biçimde işleme sokabiliriz:
+
+.. code-block:: text
+
+    !mypy sample.py
+
+Burada ``mypy`` şöyle bir çıktı oluşturmuştur:
+
+.. code-block:: text
+
+    C:\Study\Python>mypy sample.py
+    sample.py:6: error: Incompatible types in assignment (expression has type "float", variable has type "int")
+    Found 1 error in 1 file (checked 1 source file)
+
+Tabii biz tür açıklaması yaparken genellikle aynı zamanda ona değer atayarak aynı zamanda değişkeni yaratabiliriz.
+Örneğin:
+
+.. code-block:: python
+
+    x: int = 10
+
+Tür İsimlerinin Önceden Tanımlanmış Olması
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Tür açıklamasındaki ifade içerisindeki tür isimlerinin daha önceden tanımlanmış olması gerekir. Örneğin:
+
+.. code-block:: python
+
+    a: Sample
+
+Burada tür açıklamasında ``a`` değişkeninin ``Sample`` türünden olması gerektiği belirtilmiştir. Eğer bu noktaya kadar
+``Sample`` türü henüz oluşturulmadıysa yorumlayıcı da bu işlemi error olarak değerlendirir. Tabii built-in türler hiçbir
+import işlemi yapılmadan da tanımlanmış kabul edilmektedir. Örneğin:
+
+.. code-block:: python
+
+    a: list
+
+Burada ``list`` built-in bir tür olduğu için bir sorun ortaya çıkmayacaktır.
+
+mypy Programının IDE Entegrasyonu ve Exit Kodu
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Tür açıklamaları IDE'lere entegre edilmiş araçlar tarafından da dikkate alınabilmektedir. Örneğin PyCharm IDE'sinde
+`Code/Inspect Code` menüsü ile tür kontrolü yapılabilir. Mypy aynı zamanda PyCharm IDE'sine bir plugin olarak
+eklenebilmektedir. Bunun için `File/Settings/Plugins` sekmesine gelinir. Burada *mypy* seçilerek araç IDE'ye dahil
+edilir. Visual Studio Code IDE'sine de bir plugin olarak ``mypy`` eklenebilmektedir. Maalesef henüz tür kontrolü yapmak
+için Spyder IDE'sine entegre edilmiş bir araç yoktur. VSCode Editöründe de *mypy* bir plugin biçiminde bulunmaktadır.
+
+``mypy`` programı başarısız olursa sıfır dışında bir exit kodu üretmektedir. Başarı durumunda ``mypy`` programının exit
+kodu 0'dır. Örneğin:
+
+.. code-block:: text
+
+    C:\Study\Python>mypy sample.py
+    sample.py:3: error: Incompatible types in assignment (expression has type "float", variable has type "int")
+        [assignment]
+    Found 1 error in 1 file (checked 1 source file)
+
+    C:\Study\Python>echo %errorlevel%
+    1
+
+Ancak örneğin:
+
+.. code-block:: text
+
+    C:\Study\Python>mypy sample.py
+    Success: no issues found in 1 source file
+
+    C:\Study\Python>echo %errorlevel%
+    0
+
+UNIX/Linux ve macOS sistemlerinde son çalıştırılan programın exit kodu ``$?`` ile elde edilebilmektedir. Örneğin:
+
+.. code-block:: text
+
+    $ mypy sample.py
+    Success: no issues found in 1 source file
+    $ echo $?
+    0
+
+Böylece build araçları ya da programcının oluşturduğu make dosyaları önce ``mypy`` programını çalıştırıp eğer bir hata
+varsa programı Python yorumlayıcısına hiç vermeyebilirler.
+
+Parametre ve Geri Dönüş Değeri İçin Tür Açıklamaları
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Parametre değişkenlerine tür açıklaması yapılırken de aynı sentaks kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    def banner(s: str, ch: str = '-'):
+        print(ch * len(s))
+        print(s)
+        print(ch * len(s))
+
+    banner('ankara')
+    banner(123)
+
+Bu programı ``mypy`` programına sokalım:
+
+.. code-block:: text
+
+    C:\Study\Python>mypy sample.py
+    sample.py:7: error: Argument 1 to "banner" has incompatible type "int"; expected "str"
+    Found 1 error in 1 file (checked 1 source file)
+
+Görüldüğü gibi ``mypy`` fonksiyonun yanlışlıkla ``int`` bir değerle çağrıldığını tespit edip bize bildirebilmiştir.
+
+Fonksiyonun geri dönüş değeri hakkında açıklama oluşturmak için ``->`` sembolü kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    def square(a: int) -> int:
+        return a * a
+
+Burada biz fonksiyonun parametresinin ``int`` türden, geri dönüş değerinin de ``int`` türden olması gerektiğini
+belirtiyoruz. Şimdi `sample.py` programının aşağıdaki gibi olduğunu kabul edelim:
+
+.. code-block:: python
+
+    def square(a: int) -> int:
+        return a * a
+
+    result = square(1.2)
+    print(result)
+
+Programı ``mypy``'a sokalım:
+
+.. code-block:: text
+
+    C:\Study\Python>mypy sample.py
+    sample.py:4: error: Argument 1 to "square" has incompatible type "float"; expected "int"
+    Found 1 error in 1 file (checked 1 source file)
+
+Şimdi program şöyle olsun:
+
+.. code-block:: python
+
+    def square(a: int) -> int:
+        return a * a
+
+    result: str
+
+    result = square(1)
+    print(result)
+
+Buradaki hata ``square``'in geri dönüş değerinin ``str`` türünden olması gereken bir değişkene atanmasıdır. Bu kodu
+aşağıdaki gibi ``mypy``'a sokalım:
+
+.. code-block:: text
+
+    C:\Study\Python>mypy sample.py
+    sample.py:6: error: Incompatible types in assignment (expression has type "int", variable has type "str")
+    Found 1 error in 1 file (checked 1 source file)
+
+Tabii yukarıdaki örnekten de gördüğünüz gibi eğer tür açıklaması yapılmamışsa değişken yaratılırken ``mypy`` ve üçüncü
+parti statik analiz araçları herhangi bir hata rapor etmemektedir. Örneğin:
+
+.. code-block:: python
+
+    def square(a: float) -> float:
+        return a * a
+
+    result = square(10.2)
+    print(result)
+
+Burada biz ``result`` değişkeni için bir tür açıklaması yapmadık. Ancak ``square`` fonksiyonunun geri dönüş değerinin
+``float`` türden olması gerektiğini belirttik. ``result`` değişkenine atama için ``mypy`` bir hata rapor etmeyecektir.
+
+``mypy`` programı da versiyondan versiyona genişletilmektedir. Örneğin artık biz bir değişkene ilk kez değer atayıp onu
+yarattığımızda ``mypy`` sanki o değişken için atanan türe ilişkin tür açıklaması yapılmış gibi işlem uygulamaktadır.
+Örneğin:
+
+.. code-block:: python
+
+    a = 10
+    print(a)
+
+    a = 3.14
+    print(a)
+
+``mypy`` sanki burada ``a`` için ``int`` açıklaması yapılmış gibi bir işlem uygulamaktadır. Dolayısıyla ``a``
+değişkenine daha sonra ``float`` bir değer atandığında bunu hata olarak rapor etmektedir:
+
+.. code-block:: text
+
+    sample.py:4: error: Incompatible types in assignment (expression has type "float", variable has type "int")
+        [assignment]
+    Found 1 error in 1 file (checked 1 source file)
+
+Kendi Sınıflarımız İçin Tür Açıklamaları
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Tür açıklamalarında kendi sınıflarımızı da kullanabiliriz. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+    def foo(a: Sample):
+        print(a)
+
+    s = Sample()
+    foo(s)
+
+Burada ``foo`` fonksiyonu ``Sample`` sınıfı türünden parametre almaktadır. Biz onu başka türden bir argümanla çağırırsak
+``mypy`` hata verecektir. Tabii türemiş sınıf taban sınıf gibi de kullanılabildiği için biz buradaki ``foo``
+fonksiyonuna ``Sample`` sınıfından türetilmiş bir sınıf türünden değişken de geçebiliriz. Örneğin:
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+    class Mample(Sample):
+        pass
+
+    def foo(a: Sample):
+        print(a)
+
+    m = Mample()
+    foo(m)
+
+Burada ``mypy`` herhangi bir hata mesajı vermeyecektir.
+
+.. code-block:: python
+
+    class Sample:
+        pass
+
+    class Mample(Sample):
+        pass
+
+    def foo(a: Sample):
+        print(a)
+
+    m = Mample()
+
+    foo(m)
+
+list Türü İçin Tür Açıklamaları
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Örneğin biz bir değişkenin ``list`` türünden olması gerektiğini benzer biçimde açıklayabiliriz:
+
+.. code-block:: python
+
+    def foo(a: list):
+        pass
+
+Burada ``a`` parametre değişkeni, elemanları herhangi bir biçimde olan bir ``list`` nesnesini alabilir. Ancak istersek
+listenin elemanlarının belli bir türden olmasını da sağlayabiliriz. Bunun için ``list`` isminden sonra köşeli
+parantezler içerisinde ilgili tür ismi belirtilir. Örneğin:
+
+.. code-block:: python
+
+    a: list[int]
+
+Burada ``a`` ``int`` elemanlardan oluşan bir liste olmalıdır. Örneğin:
+
+.. code-block:: python
+
+    a = [1, 2, 'ali']
+
+Böyle bir atama ``mypy`` tarafından hata olarak değerlendirilecektir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a: list[int]):
+        print(a)
+
+    a = [10, 20, 30, 40, 50]
+    foo(a)
+
+    b = [10, 20, 'ali', 'veli']
+    foo(b)
+
+Burada ``foo`` fonksiyonu elemanları ``int`` türden olan bir listeyi parametre olarak almaktadır. Bu nedenle ``foo(b)``
+çağrısı için ``mypy`` hata rapor edecektir:
+
+.. code-block:: text
+
+    sample.py:8: error: Argument 1 to "foo" has incompatible type "list[object]"; expected "list[int]"  [arg-type]
+    Found 1 error in 1 file (checked 1 source file)
+
+``mypy`` gibi araçların *statik analiz araçları* olduğuna dikkat ediniz. Bu tür statik kod analizi yapan araçlar
+programı çalıştırarak bir kontrol yapamadığı için her türlü ihlali de kontrol edememektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(x):
+        x.append(1.2)
+
+    a: list[int]
+
+    a = [1, 2, 3, 4]
+    foo(a)
+    print(a)
+
+Burada ``foo`` fonksiyonunun ``a`` listesine ekleme yaptığını dolayısıyla kuralın ihlal edildiğini ``mypy`` gibi statik
+analiz araçları genellikle tespit edememektedir. Dolayısıyla burada ``mypy`` kodda bir ihlal olmadığına yönelik çıktı
+verecektir.
+
+typing Modülündeki List, Tuple ve Dict Sınıfları
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``list``, ``tuple``, ``dict`` gibi türlerin köşeli parantezlerle tür açıklamalarında kullanılabilmesi Python 3.9 (Ekim
+2020) ile eklenmiştir. Python 3.8 ve öncesinde ``list``, ``tuple`` ve ``dict`` sınıfları için tür açıklamaları
+``typing`` modülü içerisindeki ``List``, ``Tuple``, ``Dict`` isimli sınıflar kullanılarak yapılabiliyordu. Ancak Python
+3.9 ile birlikte artık bu işlemler için orijinal ``list``, ``tuple`` ve ``dict`` sınıfları doğrudan kullanılabilir hale
+gelmiştir. ``typing`` modülündeki ``List``, ``Tuple`` ve ``Dict`` sınıfları orijinal ``set``, ``tuple`` ve ``dict``
+sınıfları değildir. Bunlar yalnızca tür açıklamaları için bulundurulmuş olan sınıflardır. Tabii eski sistem geçmişe
+doğru uyumu korumak için ``typing`` modülündeki bu sınıflar muhafaza edilmektedir. Örneğin ``list`` sınıfı için tür
+açıklamaları aşağıdaki gibi de yapılabilmektedir:
+
+.. code-block:: python
+
+    from typing import List
+
+    def foo(a: List[int]):
+        pass
+
+    foo([10, 20])
+
+Eski programlarda bu temel veri yapıları için ``typing`` modülündeki yukarıda belirttiğimiz özel isimlerin
+kullanıldığını görürseniz şaşırmayınız. Ancak artık yeni programlarda doğrudan orijinal sınıf isimleri tercih
+edilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a: list[int]):
+        pass
+
+    foo([10, 20])
+
+set ve tuple Türleri İçin Tür Açıklamaları
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Benzer biçimde ``set`` ve ``tuple`` sınıfları için de tür açıklamaları kullanılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(s: set):
+        pass
+
+Burada ``s`` ``set`` türünden olmalıdır. Örneğin:
+
+.. code-block:: python
+
+    def bar(t: tuple):
+        pass
+
+Burada da ``t`` ``tuple`` türünden olmalıdır.
+
+Tabii tıpkı ``list`` örneğinde olduğu gibi aslında biz bu ``set`` ve ``tuple`` türlerinin elemanları hakkında da
+açıklama yapabiliriz. Örneğin:
+
+.. code-block:: python
+
+    def foo(s: set[int]):
+        pass
+
+Burada ``s`` ``int`` değerleri tutan bir küme türünden olmalıdır.
+
+Demetlerde elemanların türleri sırasıyla tek tek belirtilir. Örneğin:
+
+.. code-block:: python
+
+    def foo(t: tuple[int, str]):
+        pass
+
+Burada ``t`` parametre değişkenine iki elemanlı demetler aktarılmalıdır. Bu demetlerin birinci elemanları ``int`` türden
+ikinci elemanları ``str`` türünden olmalıdır. Örneğin:
+
+.. code-block:: python
+
+    foo((10, 'ankara'))
+
+Şimdi fonksiyonu şöyle çağıralım:
+
+.. code-block:: python
+
+    foo((10, 20))
+
+Mypy şöyle bir hata verecektir:
+
+.. code-block:: text
+
+    C:\Study\Python> mypy sample.py
+    sample.py:4: error: Argument 1 to "foo" has incompatible type "tuple[int, int]"; expected "tuple[int, str]"
+        [arg-type]
+    Found 1 error in 1 file (checked 1 source file)
+
+``tuple`` türü için genel bir eleman türü bu biçimde belirtilememektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a: tuple[int]):
+        pass
+
+Burada ``a`` için yapılan açıklama *elemanları int türden olan demet* biçiminde bir açıklama değildir. *Tek bir elemanı
+olan, o elemanın da int türden olduğu demet* açıklamasıdır.
+
+``set`` ve ``tuple`` türlerinin bu biçimde doğrudan kullanılması yine Python 3.9 ile birlikte mümkün hale getirilmiştir.
+Yukarıda da belirttiğimiz gibi Python 3.8 ve aşağısında bunların yerine ``typing`` modülündeki ``Set`` ve ``Tuple``
+sınıfları kullanılıyordu. Ancak Python 3.9 ile birlikte artık bu sınıfların kullanılmasına gerek kalmamıştır. Örneğin:
+
+.. code-block:: python
+
+    from typing import Set, Tuple
+
+    def foo(s: Set[int]):
+        pass
+
+    def bar(t: Tuple[int, str]):
+        pass
+
+    foo({1, 2, 3})
+    bar((10, 'ankara'))
+
+Örneğin:
+
+.. code-block:: python
+
+    from typing import Set, Tuple
+
+    def foo(s: Set[int]):
+        pass
+
+    def bar(t: Tuple[int, str]):
+        pass
+
+    s: Set[int] = {1, 2, 3}
+    t: Tuple[int, str] = 10, 'ankara'
+
+    foo(s)
+    bar(t)
+
+Demetler için şöyle bir sentaks da eklenmiştir. Eğer demetleri belirtirken yalnızca tek tür belirtirsek ve sonra da
+``...`` (ellipsis) getirirsek bu durum ilk belirttiğimiz türden olmak koşulu ile demetin istenildiği sayıda elemandan
+oluşabileceği anlamına gelir. Örneğin:
+
+.. code-block:: python
+
+    def foo(t: tuple[int, ...]):
+        pass
+
+Bu örnekte ``foo`` fonksiyonunun ``t`` parametre değişkeni tüm elemanları ``int`` olan bir demet almaktadır. Aşağıdaki
+çağrılar bu tür açıklamalarına uygundur:
+
+.. code-block:: python
+
+    foo((10, 20, 30))
+    foo((10, 20))
+
+Ancak aşağıdaki çağrılar tür açıklamalarına uygun değildir:
+
+.. code-block:: python
+
+    foo((10.2, 20, 'ali'))
+    foo(('veli', 'selami'))
+
+Bu tür durumlarda boş demetler de soruna yol açmamaktadır.
+
+Köşeli parantez içerisinde birden fazla türden sonra ``...`` kullanımının böyle bir anlamı yoktur.
+
+dict Türü İçin Tür Açıklamaları
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sözlüklerde de tür açıklamaları benzer biçimde ``dict`` sınıfı ile yapılabilmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(d: dict):
+        pass
+
+Bu durumda fonksiyonun ``d`` parametre değişkenine bir sözlük geçirilmelidir. Ancak istenirse yine köşeli parantezler
+içerisinde sözlüğün anahtar ve değer türleri ayrı ayrı belirtilebilir. Örneğin:
+
+.. code-block:: python
+
+    def foo(d: dict[int, str]):
+        pass
+
+Burada sözlüğün anahtarları ``int``, değerleri ise ``str`` türünden olmalıdır. Aşağıdaki çağrıda ``mypy`` bir hata rapor
+etmeyecektir:
+
+.. code-block:: python
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami'}
+    foo(d)
+
+Yukarıda da belirttiğimiz gibi Python 3.9'un öncesinde bu işlem ``typing`` modülü içerisindeki ``Dict`` sınıfı ile
+yapılıyordu. Örneğin:
+
+.. code-block:: python
+
+    from typing import Dict
+
+    def foo(d: Dict[int, str]):
+        pass
+
+    d = {10: 'ali', 20: 'veli', 30: 'selami'}
+
+    foo(d)
+
+Ancak artık bu ``Dict`` sınıfına gerek kalmamıştır.
+
+Sözlüklerde tür açıklaması yapılırken yalnızca anahtar ya da yalnızca değer türü belirtilemez. Aşağıdaki tür açıklaması
+``mypy`` tarafından hata olarak rapor edilecektir:
+
+.. code-block:: python
+
+    def foo(d: dict[str]):
+        pass
+
+Tabii Python yorumlayıcısı aslında tür açıklamalarını yalnızca sentaks bakımından denetlemektedir. Yukarıdaki açıklama
+``mypy`` tarafından bir hata olarak değerlendirilecek olsa da yorumlayıcı tarafından bir hata olarak
+değerlendirilmeyecektir.
+
+Any Sınıfı
+~~~~~~~~~~
+
+``typing`` modülündeki ``Any`` sınıfı tür açıklamalarında *herhangi bir tür olabilir* anlamına gelmektedir. ``Any``
+kullanmak bazı durumlarda gereksizdir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a: Any):
+        pass
+
+Biz zaten burada tür açıklaması yapmasaydık da ``mypy`` tarafından ``a`` herhangi bir türü kabul edecekti. Yani
+aşağıdaki fonksiyon yukarıdakiyle eşdeğerdir:
+
+.. code-block:: python
+
+    def foo(a):
+        pass
+
+Örneğin:
+
+.. code-block:: python
+
+    def bar(a: list[Any]):
+        pass
+
+Burada da aslında yalnızca ``list`` biçiminde tür açıklaması yapsaydık da değişen bir şey olmayacaktı:
+
+.. code-block:: python
+
+    def bar(a: list):
+        pass
+
+Ancak bazı durumlarda ``Any`` gerçekten gerekebilmektedir. Örneğin:
+
+.. code-block:: python
+
+    from typing import Any
+
+    def foo(d: dict[int, Any]):
+        pass
+
+Burada artık ``foo`` fonksiyonun parametresi sözlük olmalıdır. Ancak sözlüğün anahtarları ``int`` olmak zorundayken
+değerleri herhangi bir türden olabilir. Örneğin aşağıdaki çağrı tür açıklamalarına uygundur:
+
+.. code-block:: python
+
+    foo({10: 'ali', 20: 100, 30: 2.3})
+
+Örneğin:
+
+.. code-block:: python
+
+    def foo(t: tuple[int, Any, float]):
+        pass
+
+Burada parametre değişkeni olan ``t`` için bizim üç elemanlı bir demet geçirmemiz gerekir. Bu demetin ilk elemanı
+``int`` türden, üçüncü elemanı ``float`` türden ancak ikinci elemanı herhangi bir türden olabilir. Dolayısıyla aşağıdaki
+çağrılarda ``mypy`` bir hata rapor etmeyecektir:
+
+.. code-block:: python
+
+    foo((100, 'ali', 12.4))
+    foo((100, 200, 12.4))
+
+Ancak aşağıdaki bir çağrıda ``mypy`` hata rapor edecektir:
+
+.. code-block:: python
+
+    foo(('ankara', 'ali', 12.4))
+
+Burada demetin ilk elemanı için verilen açıklamaya uyulmamıştır.
+
+None ve Birleşik Türler
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Bir fonksiyonun geri dönüş değerinin olmadığı ya da ``None`` olduğunu belirtmek için tür açıklamalarında ``None``
+kullanılmalıdır. Örneğin:
+
+.. code-block:: python
+
+    def foo() -> None:
+        pass
+
+Biz burada ``foo`` fonksiyonunu geri dönüş değeri varmış gibi kullanırsak ``mypy`` bu durumu error ile rapor edecektir.
+Örneğin:
+
+.. code-block:: python
+
+    result = foo()
+
+Burada ``mypy`` şöyle bir error rapor eder:
+
+.. code-block:: text
+
+    C:\Study\Python> mypy sample.py
+    sample.py:4: error: "foo" does not return a value
+    Found 1 error in 1 file (checked 1 source file)
+
+Ya da geri dönüş değeri ``None`` olarak açıklanmış bir fonksiyonu başka bir değerle geri döndürürsek de ``mypy`` yine
+hata rapor edecektir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a: int) -> None:
+        if a < 0:
+            return 'a must not be negative'
+        print('ok')
+
+Burada ``mypy`` şöyle bir hata rapor etmektedir:
+
+.. code-block:: text
+
+    sample.py:3: error: No return value expected  [return-value]
+    Found 1 error in 1 file (checked 1 source file)
+
+Tabii geri dönüş değeri de ``|`` operatörü ile seçeneklendirilebilir. Örneğin:
+
+.. code-block:: python
+
+    import math
+
+    def getroots(a: float, b: float, c: float) -> tuple[float, float]|None:
+        delta = b ** 2 - 4 * a * c
+        if delta < 0:
+            return None
+        x1 = (-b + math.sqrt(delta)) / (2 * a)
+        x2 = (-b - math.sqrt(delta)) / (2 * a)
+        return x1, x2
+
+    result: tuple[float, float]|None = getroots(1, 0, -4)
+
+    if result is None:
+        print('kök yok')
+    else:
+        x1, x2 = result
+        print(f'x1 = {x1}, x2 = {x2}')
+
+Burada ikinci derece denklemin köklerini bulan ``getroots`` fonksiyonu ya elemanları ``float`` olan iki elemanlı bir
+demet ile ya da ``None`` değeri ile geri dönmektedir. Fonksiyonun tanımlamasına dikkat ediniz:
+
+.. code-block:: python
+
+    def getroots(a: float, b: float, c: float) -> tuple[float, float]|None:
+        pass
+
+.. code-block:: python
+
+    import math
+
+    def getroots(a: float, b: float, c: float) -> tuple[float, float]|None:
+        delta = b ** 2 - 4 * a * c
+        if delta < 0:
+            return None
+        x1 = (-b + math.sqrt(delta)) / (2 * a)
+        x2 = (-b - math.sqrt(delta)) / (2 * a)
+        return x1, x2
+
+    result: tuple[float, float]|None = getroots(1, 0, -4)
+
+    if result is None:
+        print('kök yok')
+    else:
+        x1, x2 = result
+        print(f'x1 = {x1}, x2 = {x2}')
+
+Optional Sınıfı
+~~~~~~~~~~~~~~~
+
+``typing`` modülündeki ``Optional`` ismi *ilgili türden ya da None (NoneType türünden)* anlamına gelmektedir. Örneğin:
+
+.. code-block:: python
+
+    from typing import Optional
+
+    a: Optional[int]
+
+Burada biz ``a``'ya ``int`` ya ``None`` atayabiliriz. Ancak başka bir türden değer atayamayız. Örneğin:
+
+.. code-block:: python
+
+    from typing import Optional
+
+    def foo(a: int) -> Optional[int]:
+        if a > 0:
+            return a
+        return None
+
+    result: Optional[int] = foo(10)
+    print(result)
+
+Burada biz ``result`` değişkenine ``int`` türden ya da ``None`` atayabiliriz.
+
+Yukarıda yazmış olduğumuz ``getroots`` fonksiyonunda fonksiyonun geri dönüş değeri için ``tuple[float, float]|None``
+açıklamasını yapmıştık. Aynı açıklamayı ``Optional`` kullanarak ``Optional[tuple[float, float]]`` biçiminde de
+yapabilirdik.
+
+.. code-block:: python
+
+    import math
+    from typing import Optional
+
+    def get_roots(a: float, b: float, c: float) -> Optional[tuple[float, float]]:
+        delta: float = b ** 2 - 4 * a * c
+        if delta < 0:
+            return None
+        x1 = (-b + math.sqrt(delta)) / (2 * a)
+        x2 = (-b - math.sqrt(delta)) / (2 * a)
+        return x1, x2
+
+    result: Optional[tuple[float, float]] = get_roots(1, 0, -4)
+    if result:
+        print(result[0], result[1])
+    else:
+        print('Kök yok')
+
+Callable Sınıfı
+~~~~~~~~~~~~~~~
+
+Bir değişkene bir fonksiyon gibi çağrılabilecek (callable) bir ifade atanacaksa tür açıklamasında ``typing`` modülündeki
+``Callable`` sınıfı kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    from typing import Callable
+
+    def foo(f: Callable, *args, **kwargs):
+        f(*args, **kwargs)
+
+    def bar():
+        print('bar')
+
+    class Sample:
+        def __call__(self, *args, **kwargs):
+            print('Sample.__call__')
+
+    s = Sample()
+
+    foo(bar)            # geçerli, foo callable bir nesneyle çağrılmış
+    foo(s)              # geçerli, foo callable bir nesneyle çağrılmış
+
+    foo(100)            # geçerli değil! mypy hata rapor edecek
+
+Örneğin:
+
+.. code-block:: python
+
+    from typing import Callable
+
+    def square(a: int) -> int:
+        return a * a
+
+    def foo(f: Callable, val: int):
+        result = f(val)
+        print(result)
+
+    foo(square, 10)     # geçerli
+
+Burada ``bar`` fonksiyonun birinci parametresi çağrılabilen bir nesne, ikinci parametresi ise ``int`` bir nesne
+almaktadır. Dolayısıyla burada ``mypy`` herhangi bir hata rapor etmeyecektir.
+
+Ancak istenirse değişkene atanacak çağrılabilen nesnenin parametrik yapısı ve geri dönüş değeri için de tür açıklaması
+yapılabilmektedir. Bunun için ``Callable`` isminden sonra köşeli parantezler içerisinde *bir liste biçiminde parametre
+türleri, sonra da geri dönüş değerinin türü* girilmelidir. Örneğin:
+
+.. code-block:: python
+
+    from typing import Callable
+
+    def foo(a: int, b: str) -> int:
+        return a + int(b)
+
+    f: Callable[[int, str], int]
+
+Burada ``f`` değişkenine parametreleri sırasıyla ``int`` ve ``str`` olan, geri dönüş değeri ise ``int`` olan
+çağrılabilen nesneler atanabilir. Eğer buna uygun atama yapılmazsa ``mypy`` hata verecektir. Örneğin:
+
+.. code-block:: python
+
+    f = foo
+
+    result: int = f(10, 20)     # tür açıklamasına uyulmamış
+    print(result)
+
+Burada tür açıklamasına uyulmamıştır. ``mypy`` şöyle bir hata rapor etmektedir:
+
+.. code-block:: text
+
+    sample.py:22: error: Argument 2 to "foo" has incompatible type "int"; expected "str"  [arg-type]
+    Found 1 error in 1 file (checked 1 source file)
+
+Örneğin:
+
+.. code-block:: python
+
+    def square(a: int) -> int:
+        return a * a
+
+    def foo(f: Callable[[int], int], val: int):
+        result = f(val)
+        print(result)
+
+    foo(square, 10)
+
+Burada ``foo`` fonksiyonunun birinci parametresi *parametresi int, geri dönüş değeri int olan* bir fonksiyon nesnesi
+almaktadır. Örneğimizde bu tür açıklamasına uyulduğuna dikkat ediniz.
+
+.. code-block:: python
+
+    from typing import Callable
+
+    def square(a: int) -> int:
+        return a * a
+
+    def foo(f: Callable[[int], int], val: int):
+        result = f(val)
+        print(result)
+
+    foo(square, 10)     # geçerli
+    foo(len)            # geçerli değil
+
+Union Sınıfı
+~~~~~~~~~~~~
+
+``typing`` modülü içerisindeki ``Union`` isimli sınıf birden fazla türü belirtmek için kullanılmaktadır. Örneğin:
+
+.. code-block:: python
+
+    a: Union[int, str]
+
+Burada ``a``'ya ``int`` ya da ``str`` türünden nesneler atanabilir. Yani ``a`` bu iki türden değeri de kabul etmektedir.
+Örneğin:
+
+.. code-block:: python
+
+    from typing import Union
+
+    a : Union[int, str]
+
+    a = 10
+    print(a)
+
+    a = 'ali'
+    print(a)
+
+Burada ``a``'ya yapılan atamalar tür açıklamasıyla uyumludur. Ancak örneğin:
+
+.. code-block:: python
+
+    a = 2.3
+    print(a)
+
+Burada ``a``'ya yapılan atama tür açıklamasıyla uyumlu değildir. Örneğin:
+
+.. code-block:: python
+
+    from typing import Union
+
+    def foo(a: Union[int, str]):
+        pass
+
+Burada aşağıdaki iki çağrı tür açıklamalarıyla uyumludur.
+
+.. code-block:: python
+
+    foo(10)
+    foo('ali')
+
+Ancak aşağıdaki çağrı tür açıklamalarıyla uyumsuzdur:
+
+.. code-block:: python
+
+    foo(1.2)
+
+Daha önce de belirttiğimiz gibi Python 3.10 ile birlikte ``Union`` işlemi ``|`` operatörü ile de yapılır hale
+getirilmiştir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a: int|str):
+        pass
+
+Bu açıklama aşağıdakiyle tamamen eşdeğerdir:
+
+.. code-block:: python
+
+    def foo(a: Union[int, str]):
+        pass
+
+.. code-block:: python
+
+    from typing import Union
+
+    a: Union[int, float]
+
+    a = 100             # geçerli
+    print(a)
+
+    a = 31.14           # geçerli
+    print(a)
+
+    a = 'ankara'        # geçersiz
+
+cast Fonksiyonu
+~~~~~~~~~~~~~~~
+
+``typing`` modülü içerisindeki ``cast`` fonksiyonu belli bir tür açıklamasına sahip bir değişkene başka türden bir
+değerin atanması için kullanılmaktadır. ``cast`` fonksiyonu birinci parametre olarak bir tür açıklamasını, ikinci
+parametre olarak bir değeri almaktadır. Bu değer açıklanmış bir değişken de olabilir.
+
+Biz ``cast`` fonksiyonu sayesinde bir değişkene hem bir açıklama yapıp hem de bir değer arayabiliriz. Örneğin:
+
+.. code-block:: python
+
+    a: float = 12.2
+    b = cast(int, a)
+
+``cast`` fonksiyonu aynı zamanda atanan hedef değişkende bir tür açıklaması da oluşturmaktadır. Yukarıdaki örnekte artık
+``b`` de ``int`` türü olarak açıklanmıştır. Burada önemli bir nokta ``cast`` fonksiyonun bir açıklama amacıyla
+kullanılmasıdır. ``cast`` fonksiyonu bir dönüştürme yapmaz. Örneğimizde her ne kadar ``b`` ``int`` olarak açıklanmışsa
+da içerisinde yine 12.2 değeri bulunacaktır. Yani biz burada ``b``'ye hem bir ``float`` değer atamış olduk hem de
+``a``'yı ``int`` olarak açıklamış olduk.
+
+Yorumlayıcı ``cast`` işleminde dönüştürme yapmamaktadır. Örneğin:
+
+.. code-block:: python
+
+    from typing import cast
+
+    a: float = 12.2
+    b = cast(str, a)
+    print(b, type(a))       # 12.2 <class 'float'>
+
+Burada ``b`` ``str`` olarak açıklanmıştır ancak ``b`` içerisine ``float`` bir değer atanmıştır.
+
+Peki ``cast`` fonksiyonu tam olarak ne amaçla kullanılmaktadır? İşte bazen bir değişken belli bir türle açıklanmış
+olabilir. Biz de ona başka bir türü atamak isteyebiliriz. Bu durumda ``mypy`` gibi araçların sorun bildirmemesi için bu
+``cast`` fonksiyonundan faydalanabiliriz. Örneğin:
+
+.. code-block:: python
+
+    def foo(a: str):
+        print(a)
+
+Burada ``foo`` fonksiyonuna ``str`` türünden bir argüman geçirilmelidir. Eğer ``foo`` fonksiyonuna ``str`` türünden bir
+argüman geçirilmezse ``mypy`` gibi araçlar sorun bildirecektir. Örneğin bu fonksiyonu şöyle çağırmış olalım:
+
+.. code-block:: python
+
+    foo(123)
+
+Burada ``mypy`` aşağıdaki gibi sorun bildirmektedir:
+
+.. code-block:: text
+
+    sample.py:7: error: Argument 1 to "foo" has incompatible type "int"; expected "str"  [arg-type]
+    Found 1 error in 1 file (checked 1 source file)
+
+Peki biz hem bu atamayı yapmak isteyelim hem de bu ``mypy`` gibi araçların sorun bildirmemesini isteyelim. İşte bu
+durumda ``cast`` fonksiyonundan faydalanırız:
+
+.. code-block:: python
+
+    foo(cast(str, 123))
+
+Artık ``mypy`` bir sorun bildirmeyecektir.
+
+.. code-block:: python
+
+    from typing import cast
+
+    a: int
+
+    a = 100
+    print(a)
+
+    a: cast(float, 3.14)        # geçerli
+
+    print(a)
+
+Iterable Sınıfı
+~~~~~~~~~~~~~~~
+
+Bir değişkenin dolaşılabilir bir tür olduğu ``typing`` modülündeki ``Iterable`` sınıfı ile açıklanmaktadır. Örneğin:
+
+.. code-block:: python
+
+    from typing import Iterable
+
+    def foo(a: Iterable):
+        pass
+
+Burada ``foo`` fonksiyonunun ``a`` parametre değişkeni dolaşılabilir bir nesne almalıdır. Aşağıdaki çağrılarda argüman
+olarak dolaşılabilir nesneler kullanıldığı için tür açıklamasına uygundur. Örneğin:
+
+.. code-block:: python
+
+    foo(range(10))
+    foo([1, 2, 3, 4, 5])
+    foo('ankara')
+
+Örneğin:
+
+.. code-block:: python
+
+    def gen():
+        for i in range(10):
+            yield i
+
+    foo(gen())
+
+Üretici nesneler de dolaşılabilir nesneler olduğu için çağrı tür açıklamasına uygundur. Ancak aşağıdaki çağrılarda
+argümanlar dolaşılabilir nesne belirtmediği için tür açıklamasına uygun değildir:
+
+.. code-block:: python
+
+    foo(10)
+
+    class Sample:
+        pass
+
+    s = Sample()
+    foo(s)
+
+.. code-block:: python
+
+    from typing import Iterable
+
+    def foo(a: Iterable):
+        for x in a:
+            print(x)
+
+    foo([1, 2, 3, 4, 5])    # geçerli
+    foo(range(10))          # geçerli
+    foo(123)                # geçerli değil
+
+``Iterable`` sınıfı da köşeli parantezler içerisinde tür bilgisi alabilmektedir. Örneğin ``Iterable[int]`` biçiminde bir
+açıklama değişkenin dolaşılabilir nesne alacağını ancak bu nesne dolaşıldıkça ``int`` nesnelerin elde edileceğini
+belirtmektedir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a: Iterable[int]):
+        pass
+
+Burada aşağıdaki gibi bir çağrı tür açıklamasına uygundur:
+
+.. code-block:: python
+
+    foo([1, 2, 3, 4, 5])
+
+Çünkü fonksiyona geçirilen dolaşılabilir nesnenin elemanları ``int`` türdendir. Ancak aşağıdaki bir çağrı tür
+açıklamasına uygun değildir:
+
+.. code-block:: python
+
+    foo([1, 2, 3., 4, 5.0])
+
+Örneğin:
+
+.. code-block:: python
+
+    a: Iterable[int|str]
+
+Burada ``a`` değişkenine elemanları ``int`` ya da ``float`` olabilen dolaşılabilir nesneler atanabilir. Dolayısıyla
+aşağıdaki atama tür açıklamasına uygundur:
+
+.. code-block:: python
+
+    a = [1, 2, 3, 4, 'ankara', 'izmit']
+
+Örneğin:
+
+.. code-block:: python
+
+    a: Iterable[tuple[int, str]]
+
+Burada ``a`` değişkenine demetlerden oluşan dolaşılabilir bir nesne atanabilir. Ancak bu demetlerin de ilk elemanları
+``int`` ikinci elemanları ``str`` türünden olmak zorundadır. Örneğin aşağıdaki atama tür açıklamasına uygundur:
+
+.. code-block:: python
+
+    a = [(6, 'Ankara'), (26, 'Eskişehir'), (35, 'İzmir')]
+
+İç İçe Tür Açıklamaları
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Tür açıklamaları iç içe yapıldığı zaman biraz karmaşık bir görüntü oluşturabilmektedir. Bu biçimdeki tür açıklamalarını
+oluştururken parantezlere dikkat ediniz. Örneğin:
+
+.. code-block:: python
+
+    from typing import Callable, Iterable
+
+    def foo(a: Iterable[tuple[Callable[[int, int], int], float]]):
+            pass
+
+Burada ``a`` değişkeninin parametresi dolaşılabilir bir nesne olmalıdır. Bu dolaşılabilir nesne bize iki elemanlı demet
+vermelidir. Demetin birinci elemanı parametreleri ``int``, ``int`` olan, geri dönüş değeri ``int`` olan bir çağrılabilir
+nesneden ikinci elemanı ise ``float`` bir nesneden oluşmalıdır. Örneğin:
+
+.. code-block:: python
+
+    def bar(a: int, b: int) -> int:
+        return 0
+
+    def tar(a: int, b: int) -> int:
+        return 0
+
+    a = [(bar, 3.4 ), (tar, 4.34)]
+    foo(a)
+
+Burada ``foo`` fonksiyonuna geçirilen argüman için ``mypy`` bir sorun bildirmeyecektir.
+
+Sequence Sınıfı
+~~~~~~~~~~~~~~~
+
+``typing`` modülü içerisindeki ``Sequence`` sınıfı da string gibi liste gibi ``__getitem__``, ``__len__`` metotları
+bulunan *reversible sequence* türlerini belirtmek için kullanılmaktadır. Anımsanacağı gibi tipik *sequence* türleri
+``list``, ``range``, ``tuple``, ``str`` türleridir. ``dict`` türünün ``__getitem__`` metodu olsa da ``dict`` türü bir
+*sequence türü* değildir. ``Sequence`` ile açıklama yaparken köşeli parantez içerisinde o türün tuttuğu nesnelerin
+türleri de belirtilebilmektedir. Örneğin:
+
+.. code-block:: python
+
+    from typing import Sequence
+
+    def foo(a: Sequence):
+        pass
+
+Burada biz ``foo`` fonksiyonunu bir listeyle, bir demetle, string'le ya da bir ``range`` nesnesiyle çağırabiliriz. Bu
+durumda tür açıklamasına uygun çağrılar oluşturulmuş oluruz. Örneğin:
+
+.. code-block:: python
+
+    foo([1, 2, 3, 4, 5])
+    foo('ali')
+    foo(range(10))
+
+Ancak örneğin biz buradaki ``foo`` fonksiyonunu bir kümeyle ya da sözlükle çağırırsak bu durum tür açıklamasıyla uyumlu
+olmaz:
+
+.. code-block:: python
+
+    foo({1, 2, 3, 4, 5})
+    foo({1: 'ali', 2: 'veli'})
+
+``Sequence`` sınıfı için köşeli parantezler içerisinde tür de belirtilebilir. Örneğin:
+
+.. code-block:: python
+
+    def foo(a: Sequence[int]):
+        pass
+
+Burada ``a`` parametre değişkenine biz ``int`` elemanlardan oluşan bir *sequence türü* geçirebiliriz. Örneğin:
+
+.. code-block:: python
+
+    foo([1, 2, 3, 4, 5])
+    foo(range(100))
+
+Çağrıları tür açıklamasına uygundur. Ancak örneğin:
+
+.. code-block:: python
+
+    foo(['ali', 'veli', 'selami'])
+
+çağrısı tür açıklamasına uygun değildir.
+
+PEP Dokümanları
+~~~~~~~~~~~~~~~
+
+Python'daki tür açıklamaları için birkaç PEP dokümanı oluşturulmuştur. Bu dokümanları da gözden geçirebilirsiniz:
+
+* https://peps.python.org/pep-0484/
+* https://peps.python.org/pep-0526/
+* https://peps.python.org/pep-0593/
