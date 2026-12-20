@@ -19,6 +19,8 @@ templates_path = ['_templates']
 exclude_patterns = []
 
 language = 'tr'
+html_baseurl = "https://pythonlangbook.readthedocs.io/tr/latest/"   
+html_title = "Python Programlama Dili"
 
 # -- HTML çıktı seçenekleri ----------------------------------------------
 html_theme = 'sphinx_rtd_theme'

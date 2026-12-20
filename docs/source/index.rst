@@ -4,6 +4,10 @@
 **Python Programlama Dili**
 ###########################
 
+.. meta::
+   :description: Python programlama dili: temel konulardan yapay zeka uygulamalarına uzanan, C ve Sistem Programcıları Derneği tarafından hazırlanan Türkçe kitap.
+   :keywords: Python, Python Programlama Dili, Python Programlama, Python dersleri, Python öğrenmek, Yapay Zeka, C ve Sistem Programcıları Derneği
+
 .. rst-class:: lead
 
    Bu kitap **Kaan ASLAN** ve **Sebahat ERSOY** tarafından *C ve Sistem Programcıları Derneği*'ndeki **Kaan ASLAN** tarafından verilen 
